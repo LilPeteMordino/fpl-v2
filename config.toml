@@ -1,0 +1,8 @@
+# FPL v2 configuration
+entry_id = 313412
+base_url = "https://fantasy.premierleague.com/api/"
+user_agent = "fpl-v2-pipeline/0.1"
+min_interval_s = 1.0
+max_retries = 4
+timeout_s = 30
+data_root = "data"

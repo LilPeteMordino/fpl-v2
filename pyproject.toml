@@ -1,0 +1,12 @@
+[project]
+name = "fpl-v2"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["requests>=2.32", "pandas>=2.2", "pyarrow>=16"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
