@@ -1,0 +1,63 @@
+"""The Streamlit app: reads the decision file, falls back to working it out live."""
+import json
+import shutil
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("streamlit")
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+NOW = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
+APP = Path(__file__).resolve().parent.parent / "app" / "streamlit_app.py"
+
+
+@pytest.fixture
+def root(tmp_path):
+    if not (DATA / "manifest.jsonl").exists():
+        pytest.skip("no snapshot data")
+    for p in ("tables", "manifest.jsonl"):
+        src = DATA / p
+        (shutil.copytree if src.is_dir() else shutil.copy)(src, tmp_path / p)
+    return tmp_path
+
+
+def test_load_decision_prefers_file(root):
+    from app.data import load_decision
+    from jobs.decide import write_decision
+    write_decision(root, NOW, log=lambda *_: None)
+    payload, live = load_decision(root, NOW)
+    assert live is False and payload["schema"] == 1
+
+
+@pytest.mark.parametrize("breakage", ["missing", "not_json", "old_schema", "old_snapshot"])
+def test_load_decision_fallbacks(root, breakage):
+    from app.data import load_decision
+    from jobs.decide import write_decision
+    latest = root / "decisions" / "latest.json"
+    if breakage != "missing":
+        write_decision(root, NOW, log=lambda *_: None)
+        p = json.loads(latest.read_text(encoding="utf-8"))
+        if breakage == "not_json":
+            latest.write_text("{not json", encoding="utf-8")
+        elif breakage == "old_schema":
+            p["schema"] = 0
+            latest.write_text(json.dumps(p), encoding="utf-8")
+        else:
+            p["meta"]["snapshot_ts"] = "20261201T0600Z"
+            latest.write_text(json.dumps(p), encoding="utf-8")
+    payload, live = load_decision(root, NOW)
+    assert live is True and payload["schema"] == 1 and len(payload["xi"]) == 11
+
+
+def test_app_runs(root, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    from jobs.decide import write_decision
+    write_decision(root, NOW, log=lambda *_: None)
+    monkeypatch.setenv("FPL_DATA_ROOT", str(root))
+    at = AppTest.from_file(str(APP)).run(timeout=60)
+    assert not at.exception
+    page = "".join(e.proto.body for e in at.get("html"))
+    assert "couldn't load" not in page
+    assert "Captain" in page and "Bench, in order" in page
