@@ -21,6 +21,9 @@ RATES = {"xg": "expected_goals", "xa": "expected_assists", "bonus": "bonus",
          "saves": "saves", "yc": "yellow_cards", "rc": "red_cards", "dc": "dc_hit"}
 DEFAULT_BASE = (1.45, 1.15)  # league xG per match, home / away
 UNAVAILABLE_STATUS = {"i", "s", "u", "n"}
+# points by source, summed per (element, gw); they add up to xpts
+PARTS = ("pts_app", "pts_att", "pts_cs", "pts_gc", "pts_saves", "pts_bonus", "pts_cards",
+         "pts_dc")
 
 
 def _add_dc(df: pd.DataFrame) -> pd.DataFrame:
@@ -219,7 +222,7 @@ def project(view: HistoryView, gws, cfg: ModelConfig | None = None,
             availability: dict | None = None) -> pd.DataFrame:
     """Expected points for every rostered player for each GW in `gws`.
 
-    Returns columns: element, gw, xpts, xmins, n_fix, p_start, avail, why.
+    Returns columns: element, gw, xpts, xmins, n_fix, p_start, avail, why, and PARTS.
     """
     cfg = cfg or ModelConfig()
     gws = list(gws)
@@ -256,28 +259,37 @@ def project(view: HistoryView, gws, cfg: ModelConfig | None = None,
     m90 = mm["e_min"].to_numpy() / 90
     p60, pplay = mm["p60"].to_numpy(), mm["p_play"].to_numpy()
 
-    pts = 2 * p60 + 1 * np.clip(pplay - p60, 0, None)
+    zero = np.zeros(len(pf))
     goal_pts = pd.Series(pos).map(SCORING["goals_scored"]).to_numpy()
-    pts = pts + (rr["xg"].to_numpy() * goal_pts + rr["xa"].to_numpy() * SCORING["assists"]) \
-        * m90 * mult
     cs_pts = pd.Series(pos).map(SCORING["clean_sheets"]).to_numpy()
-    pts = pts + p60 * np.exp(-lam_against) * cs_pts
     gc_pts = pd.Series(pos).map(SCORING["goals_conceded_per_2"]).to_numpy()
-    pts = pts + gc_pts * _e_half_floor(lam_against) * m90
-    pts = pts + np.where(pos == "GK", rr["saves"].to_numpy() / 3, 0) * m90
-    pts = pts + rr["bonus"].to_numpy() * m90
-    pts = pts + (rr["yc"].to_numpy() * SCORING["yellow_cards"]
-                 + rr["rc"].to_numpy() * SCORING["red_cards"]) * m90
+    parts = {
+        "pts_app": 2 * p60 + 1 * np.clip(pplay - p60, 0, None),
+        "pts_att": (rr["xg"].to_numpy() * goal_pts + rr["xa"].to_numpy() * SCORING["assists"])
+        * m90 * mult,
+        "pts_cs": p60 * np.exp(-lam_against) * cs_pts,
+        "pts_gc": gc_pts * _e_half_floor(lam_against) * m90,
+        "pts_saves": np.where(pos == "GK", rr["saves"].to_numpy() / 3, 0) * m90,
+        "pts_bonus": rr["bonus"].to_numpy() * m90,
+        "pts_cards": (rr["yc"].to_numpy() * SCORING["yellow_cards"]
+                      + rr["rc"].to_numpy() * SCORING["red_cards"]) * m90,
+        "pts_dc": zero,
+    }
     if view.rules.defcon and cfg.defcon:
         dc_pts = pd.Series(pos).map(SCORING["defensive_contribution"]).to_numpy()
-        pts = pts + np.nan_to_num(rr["dc"].to_numpy()) * dc_pts * m90
-    pf = pf.assign(xpts=np.nan_to_num(pts), xmins=m90 * 90)
+        parts["pts_dc"] = np.nan_to_num(rr["dc"].to_numpy()) * dc_pts * m90
+    # as before: a player whose total is undefined (missing rates) projects 0 overall
+    bad = ~np.isfinite(sum(np.asarray(parts[k], dtype=float) for k in PARTS))
+    parts = {k: np.where(bad, 0.0, np.asarray(v, dtype=float)) for k, v in parts.items()}
+    pts = sum(parts[k] for k in PARTS)
+    pf = pf.assign(xpts=pts, xmins=m90 * 90, **parts)
 
     per_gw = pf.groupby(["element", "gw"], as_index=False).agg(
-        xpts=("xpts", "sum"), xmins=("xmins", "sum"), n_fix=("fixture", "size"))
+        xpts=("xpts", "sum"), xmins=("xmins", "sum"), n_fix=("fixture", "size"),
+        **{k: (k, "sum") for k in PARTS})
     grid = pd.MultiIndex.from_product([roster["element"], gws], names=["element", "gw"])
     out = per_gw.set_index(["element", "gw"]).reindex(grid).reset_index()
-    out[["xpts", "xmins"]] = out[["xpts", "xmins"]].fillna(0.0)
+    out[["xpts", "xmins", *PARTS]] = out[["xpts", "xmins", *PARTS]].fillna(0.0)
     out["n_fix"] = out["n_fix"].fillna(0).astype(int)
     m = mins.reindex(out["element"])
     out["p_start"] = m["p_start"].to_numpy()

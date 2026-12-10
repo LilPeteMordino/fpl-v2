@@ -1,0 +1,112 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+{{ css | safe }}</style>
+<div class="fl{% if passed %} passed{% endif %}">
+<div class="wrap">
+
+<header>
+  <div class="brand"><div class="mark num">v2</div>Decision Screen<span class="pill num">GW{{ p.meta.gw }}</span>
+    {% if live_computed %}<span class="tag">worked out live</span>{% endif %}</div>
+  <div class="meta">
+    <span style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:{{ 'var(--warn)' if stale else 'var(--ok)' }}"></span>Data from {{ data_txt }}</span>
+    <span>Deadline {{ deadline_txt }}</span>
+    <span class="count num">{{ count }}</span>
+  </div>
+</header>
+
+{% if stale %}<div class="banner">Data is {{ age }}h old, so this advice may be out of date. The next refresh should fix it; check the refresh workflow if it doesn't.</div>{% endif %}
+{% if passed %}<div class="banner">GW{{ p.meta.gw }} deadline passed. The next advice appears after the next data refresh; the last advice is shown below.</div>{% endif %}
+
+<section class="row act" style="align-items:stretch">
+  <div class="card hero">
+    <div class="lbl" style="color:var(--accent)">This week</div>
+    <h1 class="num">{{ head1 }}<br>{{ head2 }}</h1>
+    {% if p.summary.n_transfers %}
+    <p>Worth about <strong>{{ '%+.1f' % p.summary.gain_points }} points</strong> over GW{{ p.meta.horizon[0] }}–{{ p.meta.horizon[1] }}, projected. {% if p.summary.hits %}Costs {{ p.summary.hits }} hit{{ 's' if p.summary.hits > 1 }} (−{{ 4 * p.summary.hits }}).{% else %}Uses free transfers only, no hits.{% endif %} Leaves {{ bank }} in the bank.</p>
+    {% else %}
+    <p>No move clears the bar this week. Save the transfer: you'll have {{ p.summary.ft_after }} next week.</p>
+    {% endif %}
+  </div>
+  <div class="tiles">
+    <div class="card tile"><div class="lbl">Free transfers</div><div class="v num">{{ p.summary.ft_before }} <small>→ {{ ft_left }} left</small></div></div>
+    <div class="card tile"><div class="lbl">Bank after</div><div class="v num">{{ bank }}</div></div>
+    <div class="card tile"><div class="lbl">Projected GW{{ p.meta.gw }}</div><div class="v num">{{ '%.0f' % p.summary.projected_points }} <small>pts</small></div></div>
+    <div class="card tile"><div class="lbl">Chip</div><div class="t">{{ p.chip.text }}</div></div>
+  </div>
+</section>
+
+<section class="row act">
+<div class="col">
+
+  <div class="card" style="display:flex;flex-direction:column;gap:14px">
+    <div class="head"><div class="lbl">Transfers</div><div class="muted">next {{ p.meta.horizon[1] - p.meta.horizon[0] + 1 }} GWs, projected</div></div>
+    {% for t in p.transfers %}
+    <div class="tr">
+      <div class="trline">
+        <div class="side"><div class="muted">Out</div><div class="pname outn">{{ t.out.name }}</div><div class="muted">{{ t.out.team }} · {{ t.out.pos }} · {{ money(t.out.price) }}</div></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="side"><div class="muted">In</div><div class="pname inn">{{ t.in.name }}</div><div class="muted">{{ t.in.team }} · {{ t.in.pos }} · {{ money(t.in.price) }}</div></div>
+        <div class="gain num">{{ '%+.1f' % t.gain }}</div>
+      </div>
+      <details><summary>Why</summary><div class="body">
+        <div>{{ t.why }}</div>
+        <div class="muted" style="margin-top:6px">{{ t.in.name }}: {{ t.in.why }}</div>
+        <div class="muted">{{ t.out.name }}: {{ t.out.why }}</div>
+      </div></details>
+    </div>
+    {% else %}
+    <div class="tr"><div style="font-size:15px">Save your free transfer: {{ p.summary.ft_after }} banked next week.</div></div>
+    {% endfor %}
+    <div class="muted">Based on your squad at the GW{{ p.meta.gw - 1 }} deadline. Already made these? You're done.</div>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:14px">
+    <div class="lbl">Captaincy</div>
+    <div class="caps">
+      <div class="cap"><div class="k">Captain</div><div class="big num">{{ p.captain.name }}</div><div style="font-size:13px;margin-top:2px">{{ p.captain.fixture }} · <strong>{{ '%.1f' % p.captain.xpts }}</strong> pts</div></div>
+      <div class="vc"><div class="lbl">Vice</div><div class="big num">{{ p.vice.name }}</div><div style="font-size:13px;margin-top:2px;color:var(--soft)">{{ p.vice.fixture }} · <strong>{{ '%.1f' % p.vice.xpts }}</strong> pts</div></div>
+    </div>
+    <details><summary>Why</summary><div class="body"><div>{{ p.captain.why }}</div><div class="muted" style="margin-top:6px">{{ p.captain.name }}: {{ cap_detail }}</div></div></details>
+    <div class="muted">Ownership (EO) and Protect/Chase arrive in Step 4.</div>
+  </div>
+
+</div>
+<div class="col">
+
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="head" style="padding:20px 20px 0"><div class="lbl">Starting XI</div><div class="muted">projected points · opponent</div></div>
+    <div class="pitch">
+      {% for line in lines %}<div class="line">{% for x in line %}
+        <div class="pl"><div class="shirt{% if x.new %} new{% endif %}{% if x.role == 'C' %} c{% endif %}">{{ '%.1f' % x.xpts }}</div><div class="pn">{{ x.name }}{% if x.role == 'C' %} (C){% endif %}</div><div class="po">{{ x.fixture }}{% if x.new %} · new{% endif %}</div></div>
+      {% endfor %}</div>{% endfor %}
+    </div>
+    <div class="list">
+      {% for x in p.xi %}<div class="lr"><span class="po" style="width:32px">{{ x.pos }}</span><span style="flex:1{% if x.new %};color:var(--accent){% endif %}">{{ x.name }}{% if x.role == 'C' %} (C){% endif %}</span><span class="po">{{ x.fixture }}</span><span class="num" style="width:34px;text-align:right">{{ '%.1f' % x.xpts }}</span></div>{% endfor %}
+    </div>
+    <div style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:10px">
+      <div class="lbl">Bench, in order</div>
+      <div class="bench">{% for x in p.bench %}
+        <div class="b"><div class="po">{{ 'GK' if x.pos == 'GK' else bench_labels[loop.index0] }}</div><div class="pn">{{ x.name }}</div><div class="po num">{{ '%.1f' % x.xpts }} · {{ x.fixture }}</div></div>
+      {% endfor %}</div>
+      {% if p.near_ties %}<div class="muted">Coin flips: {{ p.near_ties | join(', ') }}.</div>{% endif %}
+      <details><summary>Why these eleven</summary><div class="body">
+        {% for x in p.xi + p.bench %}<div><strong>{{ x.name }}</strong> <span class="muted">{{ x.why }}</span></div>{% endfor %}
+      </div></details>
+    </div>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div class="lbl">Alerts</div>
+    {% for a in p.alerts %}<div class="alert"><span class="dot" style="background:var(--{{ a.level }})"></span><div>{{ a.text }}</div></div>{% endfor %}
+  </div>
+
+</div>
+</section>
+
+<footer>
+  {% for n in p.notes %}<div>Note: {{ n }}.</div>{% endfor %}
+  <div>Snapshot {{ p.meta.snapshot_ts }} ({{ p.meta.snapshot_kind }}) · model {{ p.meta.model_version }}</div>
+</footer>
+
+</div>
+</div>

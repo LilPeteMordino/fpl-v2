@@ -21,6 +21,20 @@ pip install -r requirements.txt
 | `python -m jobs.refresh --kind daily` | force a snapshot (`daily`, `pre_deadline`, `post_gw --gw N`) |
 | `python -m engine.freshness` | age of data and next deadline; exit 1 if stale |
 
+## Decision Screen (Step 3)
+The bot writes `data/decisions/latest.json` after every snapshot (`python -m jobs.decide` does
+the same by hand). The app only reads it; if it is missing or older than the newest snapshot,
+the app works the advice out itself and shows "worked out live".
+
+Run it locally:
+
+    pip install -r app/requirements.txt
+    streamlit run app/streamlit_app.py
+
+Put it online (once, with your own login): on share.streamlit.io choose "Create app", pick this
+repository, branch `main`, main file `app/streamlit_app.py`, Python 3.12. It redeploys on every
+push, so each bot snapshot commit brings new advice.
+
 ## Data
 - `data/manifest.jsonl`: one line per completed snapshot
 - `data/tables/<table>/<season>/<ts>_<kind>.parquet`: tidy tables, never overwritten
