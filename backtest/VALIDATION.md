@@ -42,3 +42,16 @@ from its looser harness: two chip sets in every season, no sell-on fee, and full
 of the fixture list.
 Chips earn about +40/season in their own weeks, yet the season total barely moves, so
 something else is costing points. The prime suspect is the Wildcard rebuild (to test in Step 5).
+
+### With the Wildcard switched off (chip_compare_2026-12-10_no_wildcard.md)
+
+| Chip logic | 4-week sight | Full sight |
+|---|---|---|
+| v2 "best week" | +31 [−11, +88] | +32 [−1, +77] |
+| v1 calendar rules | +28 [+2, +80] | +31 [+1, +84] |
+
+Free Hit, Bench Boost and Triple Captain on their own add about +30/season under any of the four
+timing logics. Adding the Wildcard costs about 40–45/season, because the weekly transfer engine
+already does what a Wildcard would. Verdict: TC/BB/FH play is **borderline validated**
+(v1 timing CI just above 0). Wildcard rebuilds as built today are **harmful**. A Wildcard
+that is not just a full rebuild is a Step 5 question.

@@ -86,7 +86,7 @@ def simulate(strategy: Strategy, season: str, initial: list | None = None,
     last = last_gw or data.last_gw
     H = max(1, strategy.policy.horizon)
     weights_all = [strategy.policy.decay ** g for g in range(H)]
-    chips = ChipState(rules) if strategy.chips else None
+    chips = ChipState(rules, allowed=tuple(strategy.chip_set)) if strategy.chips else None
     v1 = V1ChipRule(strategy.chip_sight) if chips and strategy.chip_rule == "v1" else None
     squad = None
     last_price: dict[int, int] = {}

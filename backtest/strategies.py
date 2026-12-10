@@ -24,6 +24,7 @@ class Strategy:
     chips: bool = False                 # play chips
     chip_rule: str = "best_week"        # best_week (engine/opt/chips.py) | v1 (backtest/v1_chips)
     chip_sight: int | None = 4          # GWs of doubles/blanks visible; None = final fixture list
+    chip_set: tuple = ("wildcard", "freehit", "bboost", "3xc")   # chips the strategy may play
 
 
 def fixture_counts(view: HistoryView, gws) -> pd.DataFrame:

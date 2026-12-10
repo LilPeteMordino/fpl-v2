@@ -124,3 +124,9 @@ def test_manager_history_and_table(tmp_path):
     assert (t.gws, t.you, t.model, t.model_chips) == (2, 106, 115, 125)   # same 2 GWs
     c = chip_weeks(gw, mh)
     assert list(c["who"]) == ["tool", "you"] and list(c["gw"]) == [2, 2]
+
+
+def test_switched_off_chip_is_never_available():
+    c = ChipState(R25, allowed=("freehit", "bboost", "3xc"))
+    assert not c.can_play("wildcard", 5) and "wildcard" not in c.available(5)
+    assert c.can_play("freehit", 5)

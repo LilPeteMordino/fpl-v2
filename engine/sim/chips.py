@@ -18,6 +18,7 @@ class ChipError(ValueError):
 class ChipState:
     rules: SeasonRules
     played: dict = field(default_factory=dict)   # gw -> chip
+    allowed: tuple = CHIPS                       # backtest experiments can switch chips off
 
     def half(self, gw: int) -> int:
         return 1 if gw <= self.rules.first_half_last_gw else 2
@@ -27,7 +28,7 @@ class ChipState:
                    for g, c in self.played.items())
 
     def can_play(self, chip: str, gw: int) -> bool:
-        if chip not in CHIPS or gw in self.played:
+        if chip not in CHIPS or chip not in self.allowed or gw in self.played:
             return False
         per_half = self.rules.two_chip_sets or chip == "wildcard"
         if per_half:

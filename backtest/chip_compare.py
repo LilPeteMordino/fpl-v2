@@ -21,10 +21,13 @@ from backtest.runner import simulate
 from backtest.strategies import Strategy
 
 
-def variants(cfg, pol) -> list[Strategy]:
+def variants(cfg, pol, no_wildcard: bool = False) -> list[Strategy]:
     base = Strategy("model", "model", pol, cfg)
-    mk = lambda name, rule, sight: replace(base, name=name, initial_from="model", chips=True,
-                                           chip_rule=rule, chip_sight=sight)
+    cs = ("freehit", "bboost", "3xc") if no_wildcard else base.chip_set
+    tag = "_noWC" if no_wildcard else ""
+    mk = lambda name, rule, sight: replace(base, name=name + tag, initial_from="model",
+                                           chips=True, chip_rule=rule, chip_sight=sight,
+                                           chip_set=cs)
     return [base,
             mk("v2_rule_4wk", "best_week", 4), mk("v2_rule_full", "best_week", None),
             mk("v1_rule_4wk", "v1", 4), mk("v1_rule_full", "v1", None)]
@@ -74,12 +77,13 @@ def report(gw: pd.DataFrame, seasons, h: str) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seasons", nargs="*", default=SEASONS["all"])
+    ap.add_argument("--no-wildcard", action="store_true", help="switch the Wildcard off")
     args = ap.parse_args(argv)
     cfg, pol, h = load_frozen()
     frames = []
     for season in args.seasons:
         init = None
-        for s in variants(cfg, pol):
+        for s in variants(cfg, pol, args.no_wildcard):
             t = time.time()
             df = simulate(s, season, initial=init if s.initial_from else None)
             if s.name == "model":
@@ -89,7 +93,8 @@ def main(argv=None) -> int:
                   flush=True)
     gw = pd.concat(frames, ignore_index=True)
     RESULTS.mkdir(exist_ok=True)
-    base = RESULTS / f"chip_compare_{date.today().isoformat()}"
+    tag = "_no_wildcard" if args.no_wildcard else ""
+    base = RESULTS / f"chip_compare_{date.today().isoformat()}{tag}"
     gw.to_csv(base.with_suffix(".gw.csv"), index=False)
     base.with_suffix(".md").write_text(report(gw, args.seasons, h), encoding="utf-8")
     print(f"wrote {base.with_suffix('.md')}")
