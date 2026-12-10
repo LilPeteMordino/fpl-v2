@@ -27,3 +27,9 @@ pip install -r requirements.txt
 - `data/raw/<season>/<ts>_<kind>/*.json.gz`: raw API responses (pre_deadline and post_gw only)
 - `data/app.sqlite`: predictions_log, my_transfers, my_results
 - `overrides/overrides.csv`: manual notes the engine reads (from Step 2)
+
+## If the scheduled refresh stops
+- Check the Actions tab for "refresh data" runs (one per hour at about :17 UTC).
+- GitHub can drop or delay a schedule after a repo is created or its visibility changes. Any push to `main` registers it again.
+- GitHub disables schedules in repos with no activity for 60 days. The refresh's own data commits keep this repo active.
+- You can always run it by hand: Actions → refresh data → Run workflow.
