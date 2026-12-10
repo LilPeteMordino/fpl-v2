@@ -23,9 +23,9 @@ from jobs.schedule import decide
 def after_snapshot(kind: str, root: Path, now: datetime) -> None:
     """Decision file after every snapshot; predictions before a deadline, scoring after a
     gameweek. Each step is separate and never blocks a snapshot."""
-    import jobs.decide as decide
     rec = None
     try:
+        import jobs.decide as decide
         cfg, pol, _ = decide.load_frozen()
         rec = decide.recommend(root, now, cfg, pol)
         decide.write_decision(root, now, rec)

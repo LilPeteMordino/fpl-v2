@@ -68,3 +68,21 @@ def test_after_snapshot_survives_failure(root, monkeypatch, capsys):
     monkeypatch.setattr(jobs.decide, "recommend", boom)
     after_snapshot("daily", root, NOW)
     assert "::warning::" in capsys.readouterr().out
+
+
+def test_after_snapshot_survives_import_failure(root, monkeypatch, capsys):
+    import sys
+    from jobs.tick import after_snapshot
+    monkeypatch.setitem(sys.modules, "jobs.decide", None)   # import raises ImportError
+    after_snapshot("daily", root, NOW)
+    assert "::warning::" in capsys.readouterr().out
+
+
+def test_forced_refresh_runs_after_snapshot(monkeypatch, tmp_path):
+    import jobs.refresh
+    import jobs.tick
+    calls = []
+    monkeypatch.setattr(jobs.refresh, "run", lambda kind, now, client, cfg, gw=None: None)
+    monkeypatch.setattr(jobs.tick, "after_snapshot", lambda kind, root, now: calls.append((kind, root)))
+    jobs.refresh.main(["--kind", "pre_deadline", "--data-root", str(tmp_path)])
+    assert calls == [("pre_deadline", tmp_path.resolve())]

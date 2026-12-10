@@ -61,3 +61,11 @@ def test_render_hero_uses_card_gains_and_no_vc_label():
     html = render(PAYLOAD, FRESH, BEFORE)
     assert f"{PAYLOAD['summary']['gain_points']:+.1f} points" in html
     assert "(VC)" not in html
+
+
+def test_render_survives_st_html_sanitiser():
+    # st.html strips <link> and <svg>: fonts must load from the <style>, arrows must be text
+    html = render(PAYLOAD, FRESH, BEFORE)
+    assert "<svg" not in html and "<link" not in html
+    assert "@import url('https://fonts.googleapis.com/css2?family=Inter" in html
+    assert "→" in html

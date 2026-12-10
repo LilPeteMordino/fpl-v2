@@ -1,6 +1,6 @@
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<style>{{ css | safe }}</style>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+{{ css | safe }}</style>
 <div class="fl{% if passed %} passed{% endif %}">
 <div class="wrap">
 
@@ -44,7 +44,7 @@
     <div class="tr">
       <div class="trline">
         <div class="side"><div class="muted">Out</div><div class="pname outn">{{ t.out.name }}</div><div class="muted">{{ t.out.team }} · {{ t.out.pos }} · {{ money(t.out.price) }}</div></div>
-        <svg width="28" height="16" viewBox="0 0 28 16" fill="none" stroke="#9BA5BD" stroke-width="2" aria-hidden="true"><path d="M2 8h22M18 2l6 6-6 6"/></svg>
+        <span class="arrow" aria-hidden="true">→</span>
         <div class="side"><div class="muted">In</div><div class="pname inn">{{ t.in.name }}</div><div class="muted">{{ t.in.team }} · {{ t.in.pos }} · {{ money(t.in.price) }}</div></div>
         <div class="gain num">{{ '%+.1f' % t.gain }}</div>
       </div>

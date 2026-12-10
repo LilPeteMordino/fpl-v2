@@ -98,7 +98,10 @@ def main(argv=None) -> int:
     cfg = load_config()
     if args.data_root:
         cfg = replace(cfg, data_root=args.data_root.resolve())
-    run(args.kind, datetime.now(timezone.utc), FplClient(cfg), cfg, gw=args.gw)
+    now = datetime.now(timezone.utc)
+    run(args.kind, now, FplClient(cfg), cfg, gw=args.gw)
+    from jobs.tick import after_snapshot      # decision (+ predictions/scoring), never fatal
+    after_snapshot(args.kind, Path(cfg.data_root), now)
     return 0
 
 

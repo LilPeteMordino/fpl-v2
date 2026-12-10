@@ -22,7 +22,7 @@ from engine.store.snapshots import latest_table, read_manifest  # noqa: E402
 st.set_page_config(page_title="FPL v2 · Decision", page_icon="⚽", layout="wide",
                    initial_sidebar_state="collapsed")
 st.html("""<style>
-header[data-testid="stHeader"], footer, #MainMenu, [data-testid="stToolbar"],
+header[data-testid="stHeader"], #MainMenu, [data-testid="stToolbar"],
 [data-testid="stSidebar"], [data-testid="stDecoration"] {display:none !important}
 .stApp, [data-testid="stAppViewContainer"] {background:#0B1020}
 .block-container, [data-testid="stMainBlockContainer"] {padding:0 !important; max-width:100% !important}

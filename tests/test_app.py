@@ -61,3 +61,11 @@ def test_app_runs(root, monkeypatch):
     page = "".join(e.proto.body for e in at.get("html"))
     assert "couldn't load" not in page
     assert "Captain" in page and "Bench, in order" in page
+
+
+def test_chrome_css_does_not_hide_page_footer():
+    import re
+    src = APP.read_text(encoding="utf-8")
+    style = src[src.index("<style>"):src.index("</style>")]
+    # a bare `footer` selector would also hide the screen's own footer (notes, model line)
+    assert not re.search(r"(^|[\s,])footer\s*[,{]", style)

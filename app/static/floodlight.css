@@ -36,6 +36,7 @@
 .fl .side{flex:1 1 120px}
 .fl .pname{font-weight:600;font-size:16px}
 .fl .outn{color:var(--out)}.fl .inn{color:var(--accent)}
+.fl .arrow{font-size:22px;color:var(--muted);line-height:1}
 .fl .gain{font-size:26px;font-weight:700;color:var(--accent)}
 .fl details{background:var(--inset);border-radius:10px;font-size:13px;line-height:1.5;color:var(--soft)}
 .fl summary{list-style:none;cursor:pointer;padding:10px 14px;display:flex;align-items:center;gap:8px;
