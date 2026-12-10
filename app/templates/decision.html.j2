@@ -22,7 +22,7 @@
     <div class="lbl" style="color:var(--accent)">This week</div>
     <h1 class="num">{{ head1 }}<br>{{ head2 }}</h1>
     {% if p.summary.n_transfers %}
-    <p>Worth about <strong>{{ '%+.1f' % p.summary.gain }} points</strong> over GW{{ p.meta.horizon[0] }}–{{ p.meta.horizon[1] }} as the engine counts it. {% if p.summary.hits %}Costs {{ p.summary.hits }} hit{{ 's' if p.summary.hits > 1 }} (−{{ 4 * p.summary.hits }}).{% else %}Uses free transfers only, no hits.{% endif %} Leaves {{ bank }} in the bank.</p>
+    <p>Worth about <strong>{{ '%+.1f' % p.summary.gain_points }} points</strong> over GW{{ p.meta.horizon[0] }}–{{ p.meta.horizon[1] }}, projected. {% if p.summary.hits %}Costs {{ p.summary.hits }} hit{{ 's' if p.summary.hits > 1 }} (−{{ 4 * p.summary.hits }}).{% else %}Uses free transfers only, no hits.{% endif %} Leaves {{ bank }} in the bank.</p>
     {% else %}
     <p>No move clears the bar this week. Save the transfer: you'll have {{ p.summary.ft_after }} next week.</p>
     {% endif %}
@@ -77,11 +77,11 @@
     <div class="head" style="padding:20px 20px 0"><div class="lbl">Starting XI</div><div class="muted">projected points · opponent</div></div>
     <div class="pitch">
       {% for line in lines %}<div class="line">{% for x in line %}
-        <div class="pl"><div class="shirt{% if x.new %} new{% endif %}{% if x.role == 'C' %} c{% endif %}">{{ '%.1f' % x.xpts }}</div><div class="pn">{{ x.name }}{% if x.role %} ({{ x.role }}){% endif %}</div><div class="po">{{ x.fixture }}{% if x.new %} · new{% endif %}</div></div>
+        <div class="pl"><div class="shirt{% if x.new %} new{% endif %}{% if x.role == 'C' %} c{% endif %}">{{ '%.1f' % x.xpts }}</div><div class="pn">{{ x.name }}{% if x.role == 'C' %} (C){% endif %}</div><div class="po">{{ x.fixture }}{% if x.new %} · new{% endif %}</div></div>
       {% endfor %}</div>{% endfor %}
     </div>
     <div class="list">
-      {% for x in p.xi %}<div class="lr"><span class="po" style="width:32px">{{ x.pos }}</span><span style="flex:1{% if x.new %};color:var(--accent){% endif %}">{{ x.name }}{% if x.role %} ({{ x.role }}){% endif %}</span><span class="po">{{ x.fixture }}</span><span class="num" style="width:34px;text-align:right">{{ '%.1f' % x.xpts }}</span></div>{% endfor %}
+      {% for x in p.xi %}<div class="lr"><span class="po" style="width:32px">{{ x.pos }}</span><span style="flex:1{% if x.new %};color:var(--accent){% endif %}">{{ x.name }}{% if x.role == 'C' %} (C){% endif %}</span><span class="po">{{ x.fixture }}</span><span class="num" style="width:34px;text-align:right">{{ '%.1f' % x.xpts }}</span></div>{% endfor %}
     </div>
     <div style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:10px">
       <div class="lbl">Bench, in order</div>

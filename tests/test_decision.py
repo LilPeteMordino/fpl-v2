@@ -145,3 +145,11 @@ def test_build_decision_captain_blank(real):
     p = _build(rec, {**t, "fixtures": fx[~gw15]}, snap)
     assert p["captain"]["fixture"] == "BLANK"
     assert next(x for x in p["xi"] if x["role"] == "C")["fixture"] == "BLANK"
+
+
+def test_transfers_sorted_and_points_gain(real):
+    rec, t, snap = real
+    p = _build(rec, t, snap)
+    gains = [tr["gain"] for tr in p["transfers"]]
+    assert gains == sorted(gains, reverse=True)
+    assert p["summary"]["gain_points"] == round(sum(gains) - 4 * p["summary"]["hits"], 1)

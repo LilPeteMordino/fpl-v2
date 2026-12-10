@@ -176,6 +176,7 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
         transfers.append({"out": out_e, "in": in_e, "gain": round(sum(si) - sum(so), 1),
                           "why": why})
 
+    transfers.sort(key=lambda t: -t["gain"])
     rules = rules_for(season)
     n = len(pairs)
     ft_after = roll_free_transfers(max(rec.free_transfers - n, 0), rules, gw + 1)
@@ -211,6 +212,7 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
                  "model_version": model_version, "created_at": now.isoformat(timespec="seconds"),
                  "horizon": [int(gws[0]), int(gws[-1])]},
         "summary": {"n_transfers": n, "hits": int(rec.hits), "gain": round(float(rec.gain), 1),
+                    "gain_points": round(sum(t["gain"] for t in transfers) - 4 * rec.hits, 1),
                     "ft_before": int(rec.free_transfers), "ft_after": int(ft_after),
                     "bank_after": bank_after, "projected_points": round(projected, 1),
                     "headline": headline},

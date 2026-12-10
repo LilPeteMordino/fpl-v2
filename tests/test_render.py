@@ -55,3 +55,9 @@ def test_render_states():
     assert "deadline passed" in after
     assert "worked out live" in render(PAYLOAD, FRESH, BEFORE, live_computed=True)
     assert "worked out live" not in render(PAYLOAD, FRESH, BEFORE)
+
+
+def test_render_hero_uses_card_gains_and_no_vc_label():
+    html = render(PAYLOAD, FRESH, BEFORE)
+    assert f"{PAYLOAD['summary']['gain_points']:+.1f} points" in html
+    assert "(VC)" not in html
