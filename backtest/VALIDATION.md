@@ -26,3 +26,19 @@ By season: −5, −134, +35, +41 (2026-27 holdout).
 Weak spot: the Wildcard is compared only with playing it next week, so it fires at GW2 in
 every season, when the pre-season squad looks most improvable. Chip timing is redone
 properly in Step 5 (chip planner).
+
+## Chip logic head-to-head (2026-12-10, backtest/results/chip_compare_2026-12-10.md)
+
+Same simulator, rules and projections for every variant. Points per season vs no chips:
+
+| Chip logic | 4-week sight | Full sight (hindsight) |
+|---|---|---|
+| v2 "best week" | −16 [−118, +80] | −14 [−123, +71] |
+| v1 calendar rules | −8 [−92, +83] | +3 [−86, +109] |
+
+None is validated. Under v2's rules, v1's chip logic adds +3/season even with hindsight,
+against about +44/season in v1's own backtest. That suggests most of v1's chip gain came
+from its looser harness: two chip sets in every season, no sell-on fee, and full sight
+of the fixture list.
+Chips earn about +40/season in their own weeks, yet the season total barely moves, so
+something else is costing points. The prime suspect is the Wildcard rebuild (to test in Step 5).

@@ -21,7 +21,9 @@ class Strategy:
     model_cfg: ModelConfig = field(default_factory=ModelConfig)
     captain_rule: str = "xpts"          # xpts | ppg
     initial_from: str | None = None     # reuse another strategy's GW1 squad
-    chips: bool = False                 # play chips with engine.opt.chips ("best week")
+    chips: bool = False                 # play chips
+    chip_rule: str = "best_week"        # best_week (engine/opt/chips.py) | v1 (backtest/v1_chips)
+    chip_sight: int | None = 4          # GWs of doubles/blanks visible; None = final fixture list
 
 
 def fixture_counts(view: HistoryView, gws) -> pd.DataFrame:

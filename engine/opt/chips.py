@@ -45,15 +45,19 @@ def squad_value(picks, X: pd.DataFrame, weights, positions: dict) -> float:
                      for g, w in enumerate(weights)))
 
 
-def mask_far_doubles(X: pd.DataFrame, n_fix: pd.DataFrame, gw: int) -> pd.DataFrame:
+def mask_far_doubles(X: pd.DataFrame, n_fix: pd.DataFrame, gw: int,
+                     sight: int | None = LOOKAHEAD) -> pd.DataFrame:
     """Weeks beyond the look-ahead: per-fixture value (a blank counts as one average
-    fixture from the visible window), so unannounced doubles/blanks are invisible."""
-    vis = [g for g in X.columns if g <= gw + LOOKAHEAD]
+    fixture from the visible window), so unannounced doubles/blanks are invisible.
+    sight=None: full sight of the final fixture list (no masking)."""
+    if sight is None:
+        return X
+    vis = [g for g in X.columns if g <= gw + sight]
     nf = n_fix.reindex(index=X.index, columns=X.columns).fillna(0)
     typical = (X[vis].sum(axis=1) / nf[vis].sum(axis=1).replace(0, np.nan)).fillna(0.0)
     out = X.copy()
     for g in X.columns:
-        if g > gw + LOOKAHEAD:
+        if g > gw + sight:
             per = X[g] / nf[g].replace(0, np.nan)
             out[g] = per.fillna(typical)
     return out
@@ -114,11 +118,12 @@ def _future_simple(chip, picks, Xc: pd.DataFrame, weeks, positions) -> float:
 
 def decide(gw: int, chips: ChipState, last_gw: int, picks_after_transfers: list,
            market: Market, X_long: pd.DataFrame, n_fix: pd.DataFrame,
-           wc_now: tuple[float, list] | None, wc_next: float | None) -> ChipCall:
+           wc_now: tuple[float, list] | None, wc_next: float | None,
+           sight: int | None = LOOKAHEAD) -> ChipCall:
     """X_long: projections from gw to the latest expiry. wc_now: (gain, squad) of a
     Wildcard this week vs the normal plan; wc_next: the same estimated for next week."""
     pos = market.positions
-    Xc = mask_far_doubles(X_long, n_fix, gw)
+    Xc = mask_far_doubles(X_long, n_fix, gw, sight)
     avail = chips.available(gw)
     gains, later, fh_squad = {}, {}, None
     for chip in avail:

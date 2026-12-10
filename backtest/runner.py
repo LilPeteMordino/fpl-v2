@@ -8,7 +8,8 @@ from scipy.stats import spearmanr
 from engine.history import SeasonData, load_season, previous_season
 from dataclasses import replace
 
-from engine.opt.chips import Market, decide, squad_value
+from engine.model.project import project, team_strength
+from engine.opt.chips import ChipCall, Market, decide, squad_value
 from engine.opt.milp import best_initial_squad, best_transfers, pick_lineup
 from engine.rules import RULES
 from engine.sim.chips import ChipState
@@ -17,6 +18,7 @@ from engine.sim.squad import (apply_transfers, free_transfers_after_chip, initia
                               roll_free_transfers)
 from engine.view import HistoryView
 from backtest.strategies import Strategy, fixture_counts, projections, season_ppg
+from backtest.v1_chips import V1ChipRule
 
 
 def load_with_prior(season: str) -> tuple[SeasonData, SeasonData | None]:
@@ -52,6 +54,31 @@ def _wildcard_gain(market: Market, X: pd.DataFrame, weights, plan_picks: list,
     return wc_val - normal, wc_squad
 
 
+def _v1_call(rule: V1ChipRule, gw, chips, view, data, strategy, before, after, meta_team,
+             prices, X, X_long):
+    """Gather what v1's rules read, then ask them for this week's chip."""
+    roster_teams = set(view.roster()["team"])
+    sched = view.schedule(range(1, 39))
+    counts = {g: {t: 0 for t in roster_teams} for g in range(1, 39)}
+    for r in sched[["gw", "team_h", "team_a"]].itertuples(index=False):
+        if r.gw in counts:
+            counts[r.gw][r.team_h] = counts[r.gw].get(r.team_h, 0) + 1
+            counts[r.gw][r.team_a] = counts[r.gw].get(r.team_a, 0) + 1
+    now = sched[sched["gw"] == gw]
+    home = {**{t: False for t in now["team_a"]}, **{t: True for t in now["team_h"]}}
+    opponent = {**dict(zip(now["team_h"], now["team_a"])),
+                **dict(zip(now["team_a"], now["team_h"]))}
+    att, dfn, _ = team_strength(view, strategy.model_cfg)
+    weak = set(sorted(att, key=lambda t: att[t] / max(dfn.get(t, 1.0), 1e-6))[:6]) if att else set()
+    pr = project(view, [gw], strategy.model_cfg)
+    xmins = dict(zip(pr["element"], pr["xmins"]))
+    xg = X[gw] if gw in X.columns else {}
+    ranked = sorted(after.picks, key=lambda e: float(xg.get(e, 0.0)), reverse=True)
+    captain = ranked[0]
+    return rule.decide(gw, chips, counts, list(before.picks), list(after.picks), meta_team,
+                       prices, xmins, captain, home, opponent, weak, X_long)
+
+
 def simulate(strategy: Strategy, season: str, initial: list | None = None,
              last_gw: int | None = None, progress=None) -> pd.DataFrame:
     data, prior = load_with_prior(season)
@@ -60,6 +87,7 @@ def simulate(strategy: Strategy, season: str, initial: list | None = None,
     H = max(1, strategy.policy.horizon)
     weights_all = [strategy.policy.decay ** g for g in range(H)]
     chips = ChipState(rules) if strategy.chips else None
+    v1 = V1ChipRule(strategy.chip_sight) if chips and strategy.chip_rule == "v1" else None
     squad = None
     last_price: dict[int, int] = {}
     meta_pos: dict[int, str] = {}
@@ -72,8 +100,10 @@ def simulate(strategy: Strategy, season: str, initial: list | None = None,
         last_price.update(prices)
         meta_pos.update(zip(roster["element"], roster["position"]))
         meta_team.update(zip(roster["element"], roster["team"]))
-        avail = chips.available(gw) if chips and squad is not None else []
+        avail = chips.available(gw) if chips and (squad is not None or v1) else []
         end = max([gw + H - 1] + [chips.expiry(c, gw) for c in avail]) if avail else gw + H - 1
+        if v1 is not None:
+            end = gw + H - 1 if gw < 20 else 38      # v1 scans the 2nd half for TC2
         gws = [g for g in range(gw, end + 1) if g <= 38]
         X_long = projections(strategy, view, gws)
         X = X_long[[g for g in gws if g < gw + H]]
@@ -88,6 +118,12 @@ def simulate(strategy: Strategy, season: str, initial: list | None = None,
             squad = initial_squad(elements, prices, meta_pos, meta_team, rules)
             squad.free_transfers = 0
             initial_elements = elements
+            if v1 is not None and avail:
+                chip = _v1_call(v1, gw, chips, view, data, strategy, squad, squad, meta_team,
+                                prices, X, X_long)
+                if chip:
+                    call = ChipCall(chip)
+                    chips.play(chip, gw)
         else:
             owned_missing = [e for e in squad.picks if e not in prices]
             if owned_missing:  # left the league: keep at last known price, projects 0
@@ -99,12 +135,24 @@ def simulate(strategy: Strategy, season: str, initial: list | None = None,
             sv = squad.selling_value(all_prices)
             plan = best_transfers(cands, X, squad.picks, sv, squad.bank, squad.free_transfers,
                                   rules, strategy.policy)
+            normal_squad = None
             before = squad
             if plan.ins:
                 squad, hits = apply_transfers(squad, plan.outs, plan.ins, all_prices, meta_pos,
                                               meta_team, rules)
                 n_tx = len(plan.ins)
-            if avail:
+            if avail and v1 is not None:
+                market = Market(cands, list(before.picks), sv, before.bank, rules, meta_pos)
+                chip = _v1_call(v1, gw, chips, view, data, strategy, before, squad, meta_team,
+                                prices, X, X_long)
+                if chip:
+                    sq = None
+                    if chip == "wildcard":
+                        sq = market.rebuild(X, weights_all[:X.shape[1]])[0]
+                    elif chip == "freehit":
+                        sq = market.rebuild(X[[gw]], [1.0])[0]
+                    call = ChipCall(chip, {}, {}, sq)
+            elif avail:
                 market = Market(cands, list(before.picks), sv, before.bank, rules, meta_pos)
                 weights = weights_all[:X.shape[1]]
                 wc_now = wc_next = None
@@ -124,7 +172,8 @@ def simulate(strategy: Strategy, season: str, initial: list | None = None,
                         wc_next = _wildcard_gain(m_n, Xn, wn, picks_n, hits_n)[0]
                 nf = fixture_counts(view, gws)
                 call = decide(gw, chips, 38, list(squad.picks), market, X_long, nf,
-                              wc_now, wc_next)
+                              wc_now, wc_next, strategy.chip_sight)
+            if call is not None and squad is not None and gw > 1:
                 if call.chip in ("wildcard", "freehit"):
                     target = call.squad
                     outs = [e for e in before.picks if e not in target]
