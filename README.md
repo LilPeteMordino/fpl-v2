@@ -29,7 +29,7 @@ pip install -r requirements.txt
 - `overrides/overrides.csv`: manual notes the engine reads (from Step 2)
 
 ## If the scheduled refresh stops
-- Check the Actions tab for "refresh data" runs (one per hour at about :17 UTC).
+- Check the Actions tab for "refresh data" runs (every 15 min at :07/:22/:37/:52 UTC; GitHub often skips some).
 - GitHub can drop or delay a schedule after a repo is created or its visibility changes. Any push to `main` registers it again.
 - GitHub disables schedules in repos with no activity for 60 days. The refresh's own data commits keep this repo active.
 - You can always run it by hand: Actions → refresh data → Run workflow.

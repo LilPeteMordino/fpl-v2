@@ -1,10 +1,12 @@
 name: refresh data
 
-# Hourly tick: jobs.tick decides whether a daily, pre_deadline or post_gw snapshot is due
+# Tick every 15 min: jobs.tick decides whether a daily, pre_deadline or post_gw snapshot is due
 # (see jobs/schedule.py) and commits any new snapshot to the repo.
 on:
   schedule:
-    - cron: "17 * * * *"   # minute 17 avoids the busy top of the hour
+    # Every 15 min at off-peak minutes: GitHub skips scheduled runs under load, and
+    # jobs.tick only fetches when something is due, so extra ticks are cheap.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       kind:
