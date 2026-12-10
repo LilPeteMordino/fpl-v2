@@ -101,3 +101,31 @@ def test_pick_lineup_formation():
     c = Counter(pos[e] for e in xi)
     assert c["GK"] == 1 and c["DEF"] >= 3 and c["MID"] >= 2 and c["FWD"] >= 1 and len(xi) == 11
     assert pos[bench[0]] == "GK" and cap == 14 and vice == 13
+
+
+@pytest.fixture(scope="module")
+def proj15(s25):
+    data, prior = s25
+    return project(HistoryView.build(data, 15, prior), [15, 16, 17])
+
+
+def test_parts_sum_to_xpts(proj15):
+    from engine.model.project import PARTS
+    assert set(PARTS) <= set(proj15.columns)
+    np.testing.assert_allclose(proj15[list(PARTS)].sum(axis=1), proj15["xpts"], atol=1e-9)
+
+
+def test_parts_zero_for_blank(s25):
+    from engine.model.project import PARTS
+    data, prior = s25
+    n = 15
+    fx = data.fixtures
+    t = int(fx[fx.gw == n].iloc[0].team_h)
+    fx2 = fx[~((fx.gw == n) & ((fx.team_h == t) | (fx.team_a == t)))]
+    out = project(HistoryView.build(with_fixtures(data, fx2), n, prior), [n])
+    blank = out[out["n_fix"] == 0]
+    assert len(blank) > 0 and (blank[list(PARTS)] == 0).all().all()
+
+
+def test_xpts_unchanged(proj15):
+    assert proj15["xpts"].sum() == pytest.approx(2524.942630733084, abs=1e-6)
