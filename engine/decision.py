@@ -40,6 +40,16 @@ def fixture_text(team: int, gw: int, fixtures: pd.DataFrame, short: dict) -> str
     return " + ".join(out) or "BLANK"
 
 
+def pair_transfers(outs: list, ins: list, element_type: Mapping) -> list[tuple]:
+    """Pair each sale with a purchase of the same position (in the engine's order)."""
+    left, pairs = list(ins), []
+    for o in outs:
+        i = next((i for i in left if element_type[i] == element_type[o]), left[0])
+        left.remove(i)
+        pairs.append((o, i))
+    return pairs
+
+
 def player_why(row: Mapping) -> str:
     """Flags, expected minutes, then the three biggest points sources."""
     bits = []
@@ -145,13 +155,7 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
     bench = [entry(e, role(e)) for e in rec.bench]
     bench.sort(key=lambda x: x["pos"] != "GK")      # GK first, outfield order kept
 
-    # pair each out with an in of the same position
-    ins_left, pairs = list(rec.ins), []
-    for o in rec.outs:
-        pos = pl.loc[o, "element_type"]
-        i = next((i for i in ins_left if pl.loc[i, "element_type"] == pos), ins_left[0])
-        ins_left.remove(i)
-        pairs.append((o, i))
+    pairs = pair_transfers(rec.outs, rec.ins, pl["element_type"])
 
     def series(e):
         return [round(float(by_gw.loc[e, g]) if e in by_gw.index else 0.0, 2) for g in gws]

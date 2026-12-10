@@ -12,9 +12,10 @@ from pathlib import Path
 
 from backtest.frozen import load_frozen
 from engine.config import load_config
+from engine.decision import pair_transfers
 from engine.live import recommend
 from engine.store import db
-from engine.store.snapshots import read_manifest
+from engine.store.snapshots import latest_table, read_manifest
 
 
 def model_version(frozen_hash: str) -> str:
@@ -26,9 +27,10 @@ def model_version(frozen_hash: str) -> str:
     return f"{sha or 'nogit'}+{frozen_hash}"
 
 
-def write_predictions(root: Path, now: datetime, log=print) -> int:
+def write_predictions(root: Path, now: datetime, log=print, rec=None) -> int:
+    """rec: reuse a recommendation already made (so the screen and the log match)."""
     cfg, pol, h = load_frozen()
-    rec = recommend(root, now, cfg, pol)
+    rec = rec or recommend(root, now, cfg, pol)
     ver = model_version(h)
     snap = read_manifest(root)[-1].ts
     created = now.isoformat(timespec="seconds")
@@ -44,7 +46,8 @@ def write_predictions(root: Path, now: datetime, log=print) -> int:
                  json.dumps({"xi": rec.xi, "bench": rec.bench, "squad": rec.squad,
                              "free_transfers": rec.free_transfers, "bank": rec.bank,
                              "notes": rec.notes})))
-    for i, (o, n) in enumerate(zip(rec.outs, rec.ins)):
+    etype = latest_table(root, "players").set_index("id")["element_type"]
+    for o, n in pair_transfers(rec.outs, rec.ins, etype):
         rows.append((created, rec.gw, snap, ver, "transfer", int(n), float(rec.gain),
                      json.dumps({"out": int(o), "in": int(n), "hits": rec.hits})))
     conn = db.connect(root / "app.sqlite")
@@ -56,7 +59,7 @@ def write_predictions(root: Path, now: datetime, log=print) -> int:
     names = rec.projections.drop_duplicates("element").set_index("element")["web_name"]
     log(f"  GW{rec.gw} predictions: {len(p)} players; captain {names.get(rec.captain)}, "
         f"vice {names.get(rec.vice)}; transfers "
-        f"{[(names.get(o), names.get(i)) for o, i in zip(rec.outs, rec.ins)] or 'none'}"
+        f"{[(names.get(o), names.get(i)) for o, i in pair_transfers(rec.outs, rec.ins, etype)] or 'none'}"
         f" (gain {rec.gain:+.1f} over look-ahead, hits {rec.hits}); model {ver}")
     return len(rows)
 
