@@ -1,0 +1,223 @@
+"""The Decision Screen's payload: a JSON-ready dict built from a LiveRecommendation.
+
+Pure: no I/O. jobs/decide.py writes it after every snapshot; app/ draws it.
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from typing import Mapping
+
+import pandas as pd
+
+from engine.model.project import PARTS
+from engine.rules import rules_for
+from engine.sim.squad import roll_free_transfers
+
+SCHEMA_VERSION = 1
+POS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
+POS_ORDER = ["GK", "DEF", "MID", "FWD"]
+PART_LABELS = {"pts_app": "appearance", "pts_att": "goals and assists",
+               "pts_cs": "clean sheet", "pts_gc": "goals conceded", "pts_saves": "saves",
+               "pts_bonus": "bonus", "pts_cards": "cards",
+               "pts_dc": "defensive contributions"}
+CHIP_NAMES = {"wildcard": "Wildcard", "freehit": "Free Hit", "bboost": "Bench Boost",
+              "3xc": "Triple Captain"}
+TIE = 0.1
+ROTATION_MIN = 60
+
+
+def fixture_text(team: int, gw: int, fixtures: pd.DataFrame, short: dict) -> str:
+    """'CHE (H)', 'ars (A)', 'BLANK', or a double joined with ' + '."""
+    f = fixtures[fixtures["event"] == gw]
+    f = f.sort_values("kickoff_time") if "kickoff_time" in f else f
+    out = []
+    for r in f.itertuples():
+        if int(r.team_h) == team:
+            out.append(f"{short.get(int(r.team_a), '?').upper()} (H)")
+        elif int(r.team_a) == team:
+            out.append(f"{short.get(int(r.team_h), '?').lower()} (A)")
+    return " + ".join(out) or "BLANK"
+
+
+def player_why(row: Mapping) -> str:
+    """Flags, expected minutes, then the three biggest points sources."""
+    bits = []
+    n_fix, avail = int(row.get("n_fix", 1)), float(row.get("avail", 1.0))
+    if n_fix == 0:
+        bits.append("blank GW")
+    elif n_fix > 1:
+        bits.append(f"{n_fix} fixtures")
+    if avail == 0:
+        bits.append("flagged out")
+    elif avail < 1:
+        bits.append(f"{avail:.0%} chance of playing")
+    bits.append(f"xMins {float(row.get('xmins', 0)):.0f}")
+    top = sorted(((abs(float(row.get(k, 0.0))), k) for k in PARTS), reverse=True)[:3]
+    bits += [f"{PART_LABELS[k]} {float(row[k]):.1f}" for v, k in top if v >= 0.05]
+    return " · ".join(bits)
+
+
+def _names(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _likelihood(raw) -> int:
+    try:
+        rows = json.loads(raw) if isinstance(raw, str) else (raw or [])
+        return int(next((r.get("likelihood", 0) for r in rows if r.get("offset") == 0), 0))
+    except (ValueError, TypeError, AttributeError):
+        return 0
+
+
+def build_alerts(squad: list, xi: list, players: pd.DataFrame, proj_gw: pd.DataFrame) -> list:
+    pl = players.set_index("id")
+    xmins = proj_gw.set_index("element")["xmins"]
+    alerts, fall3, fall2, rise = [], [], [], []
+    for e in squad:
+        if e not in pl.index:
+            continue
+        p = pl.loc[e]
+        name = p["web_name"]
+        cop = p.get("chance_of_playing_next_round")
+        if p.get("status", "a") != "a" or (pd.notna(cop) and cop < 100):
+            news = (p.get("news") or "").strip() or f"flagged ({p.get('status')})"
+            alerts.append({"level": "warn", "text": f"{name}: {news}"})
+        elif e in xi and e in xmins.index and xmins[e] < ROTATION_MIN:
+            alerts.append({"level": "warn",
+                           "text": f"{name}: rotation risk, about {xmins[e]:.0f} expected minutes"})
+        lk = _likelihood(p.get("price_change_projections"))
+        (fall3 if lk <= -3 else fall2 if lk == -2 else rise if lk >= 2 else []).append(name)
+    if not alerts:
+        alerts.append({"level": "ok", "text": "No injuries or doubts in your squad."})
+    if fall3:
+        alerts.append({"level": "warn", "text": f"{_names(fall3)} very likely to fall in price soon."})
+    if fall2:
+        alerts.append({"level": "warn", "text": f"{_names(fall2)} likely to fall in price."})
+    if rise:
+        alerts.append({"level": "info", "text": f"{_names(rise)} likely to rise in price."})
+    return alerts
+
+
+def chip_state(my_chips: pd.DataFrame, chips: pd.DataFrame, gw: int) -> dict:
+    live = chips[(chips["start_event"] <= gw) & (chips["stop_event"] >= gw)]
+    left = []
+    for c in live.itertuples():
+        used = my_chips[(my_chips["name"] == c.name) & my_chips["event"].between(
+            c.start_event, c.stop_event)]
+        if used.empty:
+            left.append(CHIP_NAMES.get(c.name, c.name))
+    if left:
+        return {"state": "not_advised",
+                "text": f"None advised this week. Left: {', '.join(sorted(left))}. "
+                        "The chip planner arrives in Step 5."}
+    nxt = chips[chips["start_event"] > gw]["start_event"]
+    when = f"the next set opens in GW{int(nxt.min())}" if len(nxt) else "no more this season"
+    return {"state": "none_left", "text": f"None this week. All chips for this half are used; {when}."}
+
+
+def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd.DataFrame,
+                   my_chips: pd.DataFrame, chips: pd.DataFrame, *, season: str,
+                   snapshot_ts: str, snapshot_kind: str, deadline: str, model_version: str,
+                   now: datetime) -> dict:
+    gw = rec.gw
+    short = dict(zip(teams["id"].astype(int), teams["short_name"]))
+    pl = players.set_index("id")
+    proj = rec.projections
+    gws = sorted(proj["gw"].unique())
+    now_rows = proj[proj["gw"] == gw].drop_duplicates("element").set_index("element")
+    by_gw = proj.pivot_table(index="element", columns="gw", values="xpts")
+
+    def entry(e, role=""):
+        p, r = pl.loc[e], now_rows.loc[e] if e in now_rows.index else {}
+        return {"id": int(e), "name": str(p["web_name"]), "pos": POS[int(p["element_type"])],
+                "team": short.get(int(p["team"]), "?"),
+                "fixture": fixture_text(int(p["team"]), gw, fixtures, short),
+                "price": int(p["now_cost"]), "xpts": round(float(r.get("xpts", 0.0)), 2),
+                "xmins": round(float(r.get("xmins", 0.0)), 1), "new": e in rec.ins,
+                "role": role, "why": player_why(r) if len(r) else ""}
+
+    def role(e):
+        return "C" if e == rec.captain else "VC" if e == rec.vice else ""
+
+    xi = sorted((entry(e, role(e)) for e in rec.xi),
+                key=lambda x: (POS_ORDER.index(x["pos"]), -x["xpts"]))
+    bench = [entry(e, role(e)) for e in rec.bench]
+    bench.sort(key=lambda x: x["pos"] != "GK")      # GK first, outfield order kept
+
+    # pair each out with an in of the same position
+    ins_left, pairs = list(rec.ins), []
+    for o in rec.outs:
+        pos = pl.loc[o, "element_type"]
+        i = next((i for i in ins_left if pl.loc[i, "element_type"] == pos), ins_left[0])
+        ins_left.remove(i)
+        pairs.append((o, i))
+
+    def series(e):
+        return [round(float(by_gw.loc[e, g]) if e in by_gw.index else 0.0, 2) for g in gws]
+
+    transfers = []
+    flow = {o: int(pl.loc[o, "now_cost"]) - int(pl.loc[i, "now_cost"]) for o, i in pairs}
+    for o, i in pairs:
+        so, si = series(o), series(i)
+        out_e, in_e = entry(o), entry(i)
+        out_e.update(xpts_by_gw=so, total=round(sum(so), 1))
+        in_e.update(xpts_by_gw=si, total=round(sum(si), 1))
+        diffs = " ".join(f"{b - a:+.1f}" for a, b in zip(so, si))
+        why = (f"{in_e['name']} {sum(si):.1f} vs {out_e['name']} {sum(so):.1f} over "
+               f"GW{gws[0]}–{gws[-1]} (per GW: {diffs}).")
+        others = rec.bank + sum(v for k, v in flow.items() if k != o)
+        if len(pairs) > 1 and others < 0:
+            why += " This sale pays for the other move."
+        transfers.append({"out": out_e, "in": in_e, "gain": round(sum(si) - sum(so), 1),
+                          "why": why})
+
+    rules = rules_for(season)
+    n = len(pairs)
+    ft_after = roll_free_transfers(max(rec.free_transfers - n, 0), rules, gw + 1)
+    bank_after = int(rec.bank + sum(flow.values()))
+    cap, vice = entry(rec.captain, "C"), entry(rec.vice, "VC")
+    top3 = sorted(xi, key=lambda x: -x["xpts"])[:3]
+    cap["why"] = ("Top projections in your XI: "
+                  + ", ".join(f"{x['name']} {x['xpts']:.1f}" for x in top3) + ".")
+    projected = sum(x["xpts"] for x in xi) + cap["xpts"]
+    headline = (f"Make {n} transfer{'s' if n != 1 else ''}. Captain {cap['name']}." if n
+                else f"No transfers. Captain {cap['name']}.")
+
+    ties = []
+    by_pos = {}
+    for x in xi:
+        by_pos.setdefault(x["pos"], []).append(x)
+    gk_b = next((b for b in bench if b["pos"] == "GK"), None)
+    if gk_b and by_pos.get("GK") and abs(by_pos["GK"][0]["xpts"] - gk_b["xpts"]) <= TIE:
+        ties.append(f"{by_pos['GK'][0]['name']} / {gk_b['name']}")
+    outfield_xi = [x for x in xi if x["pos"] != "GK"]
+    weakest = min(outfield_xi, key=lambda x: x["xpts"]) if outfield_xi else None
+    ob = [b for b in bench if b["pos"] != "GK"]
+    if weakest and ob and abs(weakest["xpts"] - ob[0]["xpts"]) <= TIE:
+        ties.append(f"{weakest['name']} / {ob[0]['name']}")
+    for a, b in zip(ob, ob[1:]):
+        if abs(a["xpts"] - b["xpts"]) <= TIE:
+            ties.append(f"{a['name']} / {b['name']}")
+
+    return {
+        "schema": SCHEMA_VERSION,
+        "meta": {"season": season, "gw": int(gw), "deadline": deadline,
+                 "snapshot_ts": snapshot_ts, "snapshot_kind": snapshot_kind,
+                 "model_version": model_version, "created_at": now.isoformat(timespec="seconds"),
+                 "horizon": [int(gws[0]), int(gws[-1])]},
+        "summary": {"n_transfers": n, "hits": int(rec.hits), "gain": round(float(rec.gain), 1),
+                    "ft_before": int(rec.free_transfers), "ft_after": int(ft_after),
+                    "bank_after": bank_after, "projected_points": round(projected, 1),
+                    "headline": headline},
+        "transfers": transfers,
+        "captain": cap,
+        "vice": vice,
+        "xi": xi,
+        "bench": bench,
+        "near_ties": ties,
+        "chip": chip_state(my_chips, chips, gw),
+        "alerts": build_alerts(list(rec.squad), list(rec.xi), players,
+                               proj[proj["gw"] == gw]),
+        "notes": list(rec.notes),
+    }
