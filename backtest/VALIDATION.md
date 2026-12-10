@@ -16,3 +16,13 @@ otherwise it stays in but is labelled **unvalidated** wherever the UI shows it.
 Known weakness: at GW1 the model can pick goalkeepers who started last season but are
 backups now (2026-27: Dubravka, Davies). The model sells them after 2 matches with 0 minutes.
 A pre-season minutes signal is a Step 7 candidate.
+
+## Chips (added 2026-12-10)
+
+`model_chips` uses a "best projected week" chip rule (engine/opt/chips.py). Doubles and blanks
+are visible 4 GWs ahead, and nothing is tuned. Compared with the same model playing no chips:
+mean **−16 points per season, 95% CI [−118, +80]**, so the rule is **unvalidated**.
+By season: −5, −134, +35, +41 (2026-27 holdout).
+Weak spot: the Wildcard is compared only with playing it next week, so it fires at GW2 in
+every season, when the pre-season squad looks most improvable. Chip timing is redone
+properly in Step 5 (chip planner).

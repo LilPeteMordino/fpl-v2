@@ -21,6 +21,7 @@ class Strategy:
     model_cfg: ModelConfig = field(default_factory=ModelConfig)
     captain_rule: str = "xpts"          # xpts | ppg
     initial_from: str | None = None     # reuse another strategy's GW1 squad
+    chips: bool = False                 # play chips with engine.opt.chips ("best week")
 
 
 def fixture_counts(view: HistoryView, gws) -> pd.DataFrame:
@@ -81,6 +82,7 @@ def default_strategies(model_cfg: ModelConfig, policy: TransferPolicy) -> list[S
                             max_transfers=1, allow_hits=False)
     return [
         Strategy("model", "model", policy, model_cfg),
+        Strategy("model_chips", "model", policy, model_cfg, initial_from="model", chips=True),
         Strategy("B1_do_nothing", "model",
                  TransferPolicy(**{**policy.__dict__, "max_transfers": 0}), model_cfg,
                  initial_from="model"),

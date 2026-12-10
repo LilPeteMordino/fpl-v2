@@ -14,7 +14,8 @@ from pathlib import Path
 import pandas as pd
 
 from backtest.frozen import load_frozen
-from backtest.metrics import REGIME, summarise
+from backtest.manager import chip_weeks, load_manager, manager_table
+from backtest.metrics import REGIME, cluster_block_bootstrap, summarise
 from backtest.runner import simulate
 from backtest.strategies import default_strategies
 
@@ -72,7 +73,9 @@ def write_report(gw: pd.DataFrame, summary: pd.DataFrame, regime: str, frozen_ha
           f"- code `{git_sha()}`, frozen settings `{frozen_hash}`, "
           f"run {datetime.now(timezone.utc):%Y-%m-%d %H:%M}Z",
           "- Holdout: 2026-27 is scored with frozen settings only (never tuned on).",
-          "- No chips for any strategy (Step 2 design).",
+          "- `model` and the baselines play no chips. `model_chips` is the same model plus "
+          "chips played in the projected best week (engine/opt/chips.py): doubles and "
+          "blanks visible 4 GWs ahead; it starts from the model's GW1 squad.",
           "- `gap_model_minus_this` = model points minus this row's points (same season/level).",
           "",
           "## By season, regime and pooled", "",
@@ -81,6 +84,55 @@ def write_report(gw: pd.DataFrame, summary: pd.DataFrame, regime: str, frozen_ha
         md += [extra, ""]
     base.with_suffix(".md").write_text("\n".join(md), encoding="utf-8")
     return base.with_suffix(".md")
+
+
+def md_table(df: pd.DataFrame) -> str:
+    def f(v):
+        if v is None or (isinstance(v, float) and pd.isna(v)):
+            return "-"
+        if isinstance(v, float) and not float(v).is_integer():
+            return f"{v:.1f}"
+        return f"{int(v)}" if isinstance(v, (int, float)) else str(v)
+    head = "| " + " | ".join(df.columns) + " |\n|" + "---|" * len(df.columns) + "\n"
+    return head + "\n".join("| " + " | ".join(f(v) for v in r) + " |"
+                            for r in df.itertuples(index=False))
+
+
+def chips_section(gw: pd.DataFrame) -> str:
+    """Model with chips vs without, paired by GW, with the season-cluster bootstrap."""
+    if "model_chips" not in set(gw["strategy"]):
+        return ""
+    a = gw[gw["strategy"] == "model_chips"].set_index(["season", "gw"])["points"]
+    b = gw[gw["strategy"] == "model"].set_index(["season", "gw"])["points"]
+    d = (a - b).dropna().rename("d").reset_index()
+    est, lo, hi = cluster_block_bootstrap(d)
+    per = d.groupby("season")["d"].sum()
+    lines = ["## What chips add (model_chips minus model)", "",
+             f"Mean per season {est:+.1f} points, 95% CI [{lo:+.1f}, {hi:+.1f}] "
+             "(season-cluster 4-GW block bootstrap).", "",
+             "| season | chips minus no chips |", "|---|---|"]
+    lines += [f"| {s} | {v:+.0f} |" for s, v in per.items()]
+    lines += ["", "The paths split after the first chip (a wildcard changes every later "
+              "squad), so this is the whole effect of chip play, not just chip-week points."]
+    return "\n".join(lines)
+
+
+def manager_section(gw: pd.DataFrame, data_root: str = "data") -> str:
+    mh = load_manager(data_root)
+    if not mh.season_totals and mh.current_gws is None:
+        return ""
+    t = manager_table(gw, mh)
+    c = chip_weeks(gw, mh)
+    out = ["## Against your own seasons", "",
+           "Your totals are net of hits and include your chips. Past seasons: FPL publishes "
+           "only the season total. The current season is compared over the same gameweeks.",
+           "", md_table(t), "", "## Chip weeks", "",
+           "`projected_gain` = what the tool expected the chip to add that week; "
+           "`chip_points` = what it actually added (Triple Captain: the captain's points; "
+           "Bench Boost: bench points; Free Hit: Free Hit team minus the normal team). "
+           "Your chip weeks are known for the current season only.", "",
+           md_table(c) if len(c) else "(no chips played)"]
+    return "\n".join(out)
 
 
 def main(argv=None) -> int:
@@ -93,7 +145,8 @@ def main(argv=None) -> int:
     print(f"backtest {seasons} frozen={h} cfg={cfg} policy={pol}")
     gw = run_all(seasons, default_strategies(cfg, pol))
     summary = summarise(gw)
-    path = write_report(gw, summary, args.regime if not args.seasons else "custom", h)
+    extra = "\n\n".join(x for x in (manager_section(gw), chips_section(gw)) if x)
+    path = write_report(gw, summary, args.regime if not args.seasons else "custom", h, extra)
     print(f"wrote {path}")
     view = summary[summary["level"] != "season"][["season", "strategy", "points",
                                                   "gap_model_minus_this"]]

@@ -39,5 +39,12 @@ class ChipState:
             raise ChipError(f"{chip} not available in GW{gw}")
         self.played[gw] = chip
 
+    def expiry(self, chip: str, gw: int, last_gw: int = 38) -> int:
+        """Last GW this chip can still be played if kept from gw."""
+        per_half = self.rules.two_chip_sets or chip == "wildcard"
+        if per_half and self.half(gw) == 1:
+            return min(self.rules.first_half_last_gw, last_gw)
+        return last_gw
+
     def available(self, gw: int) -> list[str]:
         return [c for c in CHIPS if self.can_play(c, gw)]

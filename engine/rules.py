@@ -36,15 +36,18 @@ class SeasonRules:
     hit_cost: int = 4
     first_half_last_gw: int = 19
     extra_ft_topups: dict = field(default_factory=dict)   # gw -> FTs topped up to
+    # from 2024-25 a Wildcard/Free Hit keeps banked FTs as they were; before, reset to 1
+    chips_keep_fts: bool = False
 
 
 RULES = {
     "2022-23": SeasonRules("2022-23", "pre_defcon", 2, False, False),
     "2023-24": SeasonRules("2023-24", "pre_defcon", 2, False, False),
-    "2024-25": SeasonRules("2024-25", "pre_defcon", 5, False, False),
+    "2024-25": SeasonRules("2024-25", "pre_defcon", 5, False, False, chips_keep_fts=True),
     # AFCON: free transfers reset to 5 for GW16 (premierleague.com/en/news/4461660)
-    "2025-26": SeasonRules("2025-26", "defcon", 5, True, True, extra_ft_topups={16: 5}),
-    "2026-27": SeasonRules("2026-27", "defcon", 5, True, True),
+    "2025-26": SeasonRules("2025-26", "defcon", 5, True, True, extra_ft_topups={16: 5},
+                            chips_keep_fts=True),
+    "2026-27": SeasonRules("2026-27", "defcon", 5, True, True, chips_keep_fts=True),
 }
 
 

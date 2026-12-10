@@ -91,3 +91,11 @@ def roll_free_transfers(ft_left: int, rules: SeasonRules, next_gw: int) -> int:
     if next_gw in rules.extra_ft_topups:
         return rules.extra_ft_topups[next_gw]
     return min(ft_left + 1, rules.max_free_transfers)
+
+
+def free_transfers_after_chip(ft_before: int, rules: SeasonRules, next_gw: int) -> int:
+    """FTs at next_gw's deadline after a Wildcard/Free Hit week. From 2024-25 the bank is
+    kept as it stood before the chip (no +1); before that it reset, giving 1."""
+    if next_gw in rules.extra_ft_topups:
+        return rules.extra_ft_topups[next_gw]
+    return ft_before if rules.chips_keep_fts else 1
