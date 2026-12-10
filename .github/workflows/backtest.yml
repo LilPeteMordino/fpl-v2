@@ -1,0 +1,30 @@
+name: backtest
+
+on:
+  schedule:
+    - cron: "10 4 * * 1"   # Mondays 04:10 UTC
+  workflow_dispatch:
+    inputs:
+      regime:
+        description: "defcon | pre_defcon | all"
+        required: false
+        default: defcon
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - name: Backtest
+        run: python -m backtest.run --regime "${{ inputs.regime || 'defcon' }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backtest-results-${{ github.run_number }}
+          path: backtest/results/

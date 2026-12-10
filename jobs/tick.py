@@ -20,6 +20,19 @@ from jobs.refresh import run
 from jobs.schedule import decide
 
 
+def after_snapshot(kind: str, root: Path, now: datetime) -> None:
+    """Predictions before a deadline, scoring after a gameweek. Never blocks a snapshot."""
+    try:
+        if kind == "pre_deadline":
+            from jobs.predict import write_predictions
+            write_predictions(root, now)
+        elif kind == "post_gw":
+            from jobs.score import score_predictions
+            score_predictions(root, now)
+    except Exception as exc:  # noqa: BLE001 - logged, snapshot already safe
+        print(f"::warning::{kind} follow-up failed: {type(exc).__name__}: {exc}")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -36,6 +49,7 @@ def main(argv=None) -> int:
             return 0
         for kind, gw in due.items():
             run(kind, now, client, cfg, gw=gw, bootstrap=b, fixtures=f)
+            after_snapshot(kind, Path(cfg.data_root), now)
     except GameUpdating as exc:
         print(f"FPL is updating, will retry next tick: {exc}")
         return 0

@@ -1,0 +1,12 @@
+{
+ "source": "vaastav/Fantasy-Premier-League",
+ "commit": "7ca01d3821a68ced454cd1f2195be40ed697629b",
+ "season": "2025-26",
+ "rows": 29757,
+ "gws": [
+  1,
+  38
+ ],
+ "players": 841,
+ "has_defcon_stats": true
+}

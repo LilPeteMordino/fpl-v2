@@ -1,0 +1,10 @@
+# tuned on 2023-24, 2024-25, 2025-26 only; w_recent by Spearman {0.3: 0.7228083090126652, 0.5: 0.7227152129682248, 0.7: 0.7225126016500663}; policy by total points (best 6809)
+[model]
+w_recent = 0.3
+
+[policy]
+horizon = 5
+decay = 0.85
+hit_margin = 2.0
+ft_gain = 2.0
+max_transfers = 3

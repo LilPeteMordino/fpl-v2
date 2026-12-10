@@ -1,0 +1,12 @@
+{
+ "source": "vaastav/Fantasy-Premier-League",
+ "commit": "7ca01d3821a68ced454cd1f2195be40ed697629b",
+ "season": "2023-24",
+ "rows": 29725,
+ "gws": [
+  1,
+  38
+ ],
+ "players": 865,
+ "has_defcon_stats": false
+}

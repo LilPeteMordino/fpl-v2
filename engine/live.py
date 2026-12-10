@@ -1,0 +1,96 @@
+"""Live recommendation for the next deadline from our own snapshots (same model code as
+the backtest). Used by jobs.predict now and the Decision Screen in Step 3."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import pandas as pd
+
+from engine.gameweeks import next_deadline_event
+from engine.history import load_season, previous_season
+from engine.history.canonical import POSITIONS
+from engine.model.config import ModelConfig
+from engine.model.project import live_availability, project
+from engine.opt.milp import TransferPolicy, best_transfers, pick_lineup
+from engine.rules import rules_for
+from engine.sim.squad import roll_free_transfers
+from engine.store.snapshots import latest_table, read_manifest
+from engine.view import HistoryView
+
+
+@dataclass
+class LiveRecommendation:
+    gw: int
+    projections: pd.DataFrame      # element, gw, xpts, xmins, why (+ web_name)
+    squad: list
+    outs: list
+    ins: list
+    hits: int
+    gain: float                    # objective gain vs doing nothing (look-ahead, decayed)
+    xi: list
+    bench: list
+    captain: int
+    vice: int
+    free_transfers: int
+    bank: int
+    notes: list
+
+
+def estimate_free_transfers(gw_history: pd.DataFrame, chips: pd.DataFrame, season: str,
+                            next_gw: int) -> int:
+    """Rebuild banked FTs from the public history (wildcard/free hit keep the bank)."""
+    rules = rules_for(season)
+    chip_by_gw = dict(zip(chips.get("event", []), chips.get("name", [])))
+    ft = 0
+    for gw in range(1, next_gw):
+        row = gw_history[gw_history["event"] == gw]
+        made = int(row["event_transfers"].iloc[0]) if len(row) else 0
+        if gw == 1 or chip_by_gw.get(gw) in ("wildcard", "freehit"):
+            left = ft if gw > 1 else 0
+        else:
+            left = max(ft - made, 0)
+        ft = roll_free_transfers(left, rules, gw + 1)
+    return ft
+
+
+def recommend(data_root: Path, now, cfg: ModelConfig, policy: TransferPolicy) -> LiveRecommendation:
+    root = Path(data_root)
+    players = latest_table(root, "players")
+    events = latest_table(root, "events")
+    nxt = next_deadline_event(now, events.to_dict("records"))
+    gw = int(nxt["id"])
+    season = read_manifest(root)[-1].season
+    data = load_season(season, str(root))
+    prior = load_season(previous_season(season))
+    roster = players.rename(columns={"id": "element", "now_cost": "value"}).assign(
+        position=lambda d: d["element_type"].map(POSITIONS))
+    view = HistoryView.build(data, gw, prior, roster=roster)
+    gws = [g for g in range(gw, gw + max(1, policy.horizon)) if g <= 38]
+    avail = live_availability(players)
+    proj = project(view, gws, cfg.with_(availability="given"), availability=avail)
+    names = players.set_index("id")["web_name"]
+    proj["web_name"] = proj["element"].map(names)
+    X = proj.pivot(index="element", columns="gw", values="xpts").reindex(columns=gws)
+
+    picks = latest_table(root, "my_picks")
+    hist = latest_table(root, "my_gw_history")
+    chips = latest_table(root, "my_chips")
+    notes = ["sell prices approximated by current price (FPL only exposes them when logged in)"]
+    squad = picks["element"].tolist()
+    prices = dict(zip(roster["element"], roster["value"].astype(int)))
+    bank = int(hist.sort_values("event")["bank"].iloc[-1])
+    ft = estimate_free_transfers(hist, chips, season, gw)
+    if picks["active_chip"].iloc[0] == "freehit":
+        notes.append("last GW was a Free Hit: picks shown are the Free Hit team, not yours")
+    cands = roster.rename(columns={"value": "cost"})[["element", "position", "team", "cost"]]
+    sv = {e: prices.get(e, 0) for e in squad}
+    plan = best_transfers(cands, X, {e: sv[e] for e in squad}, sv, bank, ft,
+                          rules_for(season), policy)
+    new_squad = [e for e in squad if e not in plan.outs] + plan.ins
+    pos = dict(zip(roster["element"], roster["position"]))
+    xnow = X[gw].to_dict()
+    xi, bench, cap, vice = pick_lineup(new_squad, xnow, pos)
+    return LiveRecommendation(gw, proj, new_squad, plan.outs, plan.ins, plan.hits,
+                              plan.objective - plan.baseline, xi, bench, cap, vice, ft, bank,
+                              notes)

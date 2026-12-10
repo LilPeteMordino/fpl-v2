@@ -1,0 +1,70 @@
+"""Write the model's pre-deadline projections and recommendations to predictions_log.
+
+    python -m jobs.predict        (also run by jobs.tick after each pre_deadline snapshot)
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from backtest.frozen import load_frozen
+from engine.config import load_config
+from engine.live import recommend
+from engine.store import db
+from engine.store.snapshots import read_manifest
+
+
+def model_version(frozen_hash: str) -> str:
+    try:
+        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
+                             text=True).stdout.strip()
+    except OSError:
+        sha = ""
+    return f"{sha or 'nogit'}+{frozen_hash}"
+
+
+def write_predictions(root: Path, now: datetime, log=print) -> int:
+    cfg, pol, h = load_frozen()
+    rec = recommend(root, now, cfg, pol)
+    ver = model_version(h)
+    snap = read_manifest(root)[-1].ts
+    created = now.isoformat(timespec="seconds")
+    p = rec.projections[rec.projections["gw"] == rec.gw]
+    rows = [(created, rec.gw, snap, ver, "player", int(r.element), float(r.xpts),
+             json.dumps({"xmins": round(float(r.xmins), 1), "why": r.why}))
+            for r in p.itertuples()]
+    xp = p.set_index("element")["xpts"]
+    rows.append((created, rec.gw, snap, ver, "captain", int(rec.captain),
+                 float(xp[rec.captain]), None))
+    rows.append((created, rec.gw, snap, ver, "vice", int(rec.vice), float(xp[rec.vice]), None))
+    rows.append((created, rec.gw, snap, ver, "squad", None, float(xp.reindex(rec.xi).sum()),
+                 json.dumps({"xi": rec.xi, "bench": rec.bench, "squad": rec.squad,
+                             "free_transfers": rec.free_transfers, "bank": rec.bank,
+                             "notes": rec.notes})))
+    for i, (o, n) in enumerate(zip(rec.outs, rec.ins)):
+        rows.append((created, rec.gw, snap, ver, "transfer", int(n), float(rec.gain),
+                     json.dumps({"out": int(o), "in": int(n), "hits": rec.hits})))
+    conn = db.connect(root / "app.sqlite")
+    with conn:
+        conn.executemany(
+            "INSERT INTO predictions_log (created_at, gw, snapshot_ts, model_version, "
+            "record_type, element_id, projected_points, payload_json) VALUES (?,?,?,?,?,?,?,?)",
+            rows)
+    names = rec.projections.drop_duplicates("element").set_index("element")["web_name"]
+    log(f"  GW{rec.gw} predictions: {len(p)} players; captain {names.get(rec.captain)}, "
+        f"vice {names.get(rec.vice)}; transfers "
+        f"{[(names.get(o), names.get(i)) for o, i in zip(rec.outs, rec.ins)] or 'none'}"
+        f" (gain {rec.gain:+.1f} over look-ahead, hits {rec.hits}); model {ver}")
+    return len(rows)
+
+
+def main() -> int:
+    write_predictions(Path(load_config().data_root), datetime.now(timezone.utc))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
