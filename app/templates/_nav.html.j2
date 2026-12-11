@@ -1,0 +1,2 @@
+{% set _pages = [("decision", "Decision"), ("team", "My Team"), ("explorer", "Explorer"), ("fixtures", "Fixtures"), ("chips", "Chips"), ("track", "Track Record")] %}
+<nav class="nav">{% for key, label in _pages %}<a{% if key == page %} class="on"{% endif %} href="?page={{ key }}" target="_self">{{ label }}</a>{% endfor %}</nav>

@@ -140,3 +140,21 @@
 .fl.wi{padding-top:16px;padding-bottom:48px}
 .fl.chipsfl .cap .big,.fl.chipsfl .vc .big{font-size:26px}
 @media (max-width:600px){.fl .tile.chiptile{grid-column:1/-1}.fl .cal td,.fl .cal th{padding:6px 6px}.fl .cal{font-size:12px}.fl .cal th{font-size:9px;letter-spacing:.04em;white-space:normal}.fl .tag.sm{display:block;margin:3px 0 0 auto;width:max-content}.fl .chipcard{padding:10px}}
+/* Step 6 */
+.fl .nav{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;max-width:100%}
+.fl .nav a{white-space:nowrap}
+.fl .switch{display:inline-flex;gap:4px;background:#1A2238;border-radius:999px;padding:4px}
+.fl .switch a{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;color:var(--soft);text-decoration:none;white-space:nowrap}
+.fl .switch a.on{background:#2A3554;color:var(--text)}
+.fl .card .head{gap:10px;flex-wrap:wrap}
+.fl .cal.tick th{text-align:center}.fl .cal.tick th:first-child{text-align:left}
+.fl .tick td{text-align:center;font:600 12px Inter,sans-serif;color:#0B1020}
+.fl .tick td.tm{text-align:left;background:var(--card);color:var(--text)}
+.fl .tick td.run{color:var(--text);background:var(--inset)}
+.fl .b1{background:#3DDC97 !important}.fl .b2{background:#9BE7B0 !important}.fl .b3{background:#E8E3A0 !important}
+.fl .b4{background:#F2A97E !important}.fl .b5{background:#E86A6A !important}
+.fl td.blank{background:repeating-linear-gradient(45deg,#1A2238 0 6px,#141B2E 6px 12px) !important;color:var(--muted) !important}
+.fl .dbl{display:inline-block;font:700 9px Inter,sans-serif;background:#0B1020;color:#E8ECF4;border-radius:4px;padding:1px 4px;vertical-align:1px}
+.fl .foot{font-size:12px}
+@media (max-width:600px){.fl header{gap:10px}.fl .nav{flex-wrap:wrap;border-radius:18px;width:100%}.fl .nav a{flex:1 1 30%;text-align:center;padding:7px 4px;font-size:12px}
+.fl .tick td{font-size:10px;padding:7px 2px}.fl .tick th{padding:6px 2px}.fl .tick .pname{font-size:13px}.fl .card:has(.tick){padding:16px 10px}}

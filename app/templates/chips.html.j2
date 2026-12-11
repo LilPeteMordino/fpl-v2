@@ -6,7 +6,7 @@
 <div class="wrap">
 <header>
   <div class="brand"><div class="mark num">v2</div>Chip planner{% if plan %}<span class="pill num">from GW{{ plan.meta.gw }}</span>{% endif %}</div>
-  <nav class="nav"><a href="?page=decision" target="_self">Decision</a><a class="on" href="?page=chips" target="_self">Chips</a></nav>
+  {% set page = "chips" %}{% include "_nav.html.j2" %}
 </header>
 
 {% if status == 'missing' or not plan %}

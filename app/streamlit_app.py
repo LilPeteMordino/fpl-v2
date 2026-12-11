@@ -1,6 +1,7 @@
-"""FPL v2 Decision Screen (Step 3) and Chips page (Step 5).   streamlit run app/streamlit_app.py
+"""FPL v2: Decision Screen (Step 3), Chips (Step 5) and the Step 6 pages.   streamlit run app/streamlit_app.py
 
-?page=chips shows the chip planner; anything else the Decision Screen."""
+?page=chips|fixtures|team|explorer|player|track picks a page; anything else is the
+Decision Screen."""
 from __future__ import annotations
 
 import os
@@ -16,13 +17,14 @@ if str(ROOT) not in sys.path:
 import streamlit as st  # noqa: E402
 
 from app.chips_view import NAMES, render_chips, render_whatif  # noqa: E402
-from app.data import load_decision, load_plan, newest_snapshot_ts  # noqa: E402
+from app.data import load_board, load_decision, load_plan, newest_snapshot_ts  # noqa: E402
+from app.pages_view import render_fixtures  # noqa: E402
 from app.render import render  # noqa: E402
 from engine.config import load_config  # noqa: E402
 from engine.freshness import status  # noqa: E402
 from engine.store.snapshots import latest_table, read_manifest  # noqa: E402
 
-st.set_page_config(page_title="FPL v2 · Decision", page_icon="⚽", layout="wide",
+st.set_page_config(page_title="FPL v2", page_icon="⚽", layout="wide",
                    initial_sidebar_state="collapsed")
 st.html("""<style>
 header[data-testid="stHeader"], #MainMenu, [data-testid="stToolbar"],
@@ -79,9 +81,34 @@ def chips_page() -> None:
         _error("Chips page", exc)
 
 
+@st.cache_data(show_spinner=False)
+def cached_board(root: str, mtime: str) -> tuple[dict | None, str]:
+    return load_board(Path(root))
+
+
+def board() -> tuple[dict | None, str]:
+    root = data_root()
+    f = root / "board" / "latest.json"
+    return cached_board(str(root), f"{f.stat().st_mtime if f.exists() else 'none'}|"
+                                   f"{newest_snapshot_ts(root)}")
+
+
+def fixtures_page() -> None:
+    try:
+        b, status = board()
+        q = st.query_params
+        st.html(render_fixtures(b, status, q.get("view", "att"), q.get("sort", "run")))
+    except Exception as exc:  # noqa: BLE001 - show the problem, never a blank page
+        _error("Fixtures page", exc)
+
+
+PAGES = {"chips": chips_page, "fixtures": fixtures_page}
+
+
 def main() -> None:
-    if st.query_params.get("page") == "chips":
-        chips_page()
+    page = PAGES.get(st.query_params.get("page", ""))
+    if page:
+        page()
         return
     now = datetime.now(timezone.utc)
     root = data_root()

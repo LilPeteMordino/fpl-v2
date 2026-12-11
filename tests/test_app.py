@@ -114,3 +114,26 @@ def test_app_chips_page_runs(root, monkeypatch):
     page = "".join(e.proto.body for e in at.get("html"))
     assert "Season calendar" in page and "couldn't load" not in page
     assert len(at.selectbox) == 2
+
+
+def test_load_board_status(root):
+    from app.data import load_board
+    assert load_board(root) == (None, "missing")
+    from jobs.board import write_board
+    write_board(root, NOW, log=lambda *_: None)
+    board, status = load_board(root)
+    assert status == "ok" and board["schema"] == 1
+
+
+def test_app_fixtures_page_runs(root, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    from jobs.board import write_board
+    write_board(root, NOW, log=lambda *_: None)
+    monkeypatch.setenv("FPL_DATA_ROOT", str(root))
+    at = AppTest.from_file(str(APP))
+    at.query_params["page"] = "fixtures"
+    at.query_params["view"] = "def"
+    at.run(timeout=60)
+    assert not at.exception
+    page = "".join(e.proto.body for e in at.get("html"))
+    assert "Good to defend" in page and "couldn't load" not in page and "ARS" in page

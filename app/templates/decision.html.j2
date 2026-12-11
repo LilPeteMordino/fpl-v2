@@ -13,7 +13,7 @@
     <span style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:{{ 'var(--warn)' if stale else 'var(--ok)' }}"></span>Data from {{ data_txt }}</span>
     <span>Deadline {{ deadline_txt }}</span>
     <span class="count num">{{ count }}</span>
-    <nav class="nav"><a class="on" href="?page=decision" target="_self">Decision</a><a href="?page=chips" target="_self">Chips</a></nav>
+    {% set page = "decision" %}{% include "_nav.html.j2" %}
   </div>
 </header>
 

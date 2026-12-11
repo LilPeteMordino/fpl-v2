@@ -1,0 +1,29 @@
+{% include "_head.html.j2" %}
+<div class="fl">
+<div class="wrap">
+<header>
+  <div class="brand"><div class="mark num">v2</div>Fixtures{% if board %}<span class="pill num">GW{{ board.grid.gws[0] }}–{{ board.grid.gws[-1] }}</span>{% endif %}</div>
+  {% include "_nav.html.j2" %}
+</header>
+{% if status == 'missing' or not board %}
+<div class="banner">No fixture data yet. It is worked out after the next data refresh.</div>
+{% else %}
+{% if status == 'stale' %}<div class="banner">Fixtures from {{ made }}; older than the latest data. They refresh after the next snapshot.</div>{% endif %}
+<section class="card">
+  <div class="head">
+    <div class="switch">{% for k, label in (("att", "Good to attack"), ("def", "Good to defend")) %}<a{% if k == view %} class="on"{% endif %} href="?page=fixtures&amp;view={{ k }}&amp;sort={{ sort }}" target="_self">{{ label }}</a>{% endfor %}</div>
+    <div class="switch">{% for k, label in (("run", "Easiest run"), ("name", "Team")) %}<a{% if k == sort %} class="on"{% endif %} href="?page=fixtures&amp;view={{ view }}&amp;sort={{ k }}" target="_self">{{ label }}</a>{% endfor %}</div>
+  </div>
+  <p class="muted">{% if view == 'att' %}Colour = goals an average team would be expected to score in that fixture, from the engine's xG ratings of the opponent, home or away. Green is easier to score against.{% else %}Colour = goals an average team would be expected to concede in that fixture, from the engine's xG ratings of the opponent. Green is a better clean-sheet chance.{% endif %} Capitals = home. <span class="dbl">2</span> = double gameweek.</p>
+  <div class="calwrap"><table class="cal tick">
+    <tr><th>Team</th>{% for g in board.grid.gws %}<th>GW{{ g }}</th>{% endfor %}<th>{{ 'xG' if view == 'att' else 'xCS' }} run</th></tr>
+    {% for t in teams %}<tr>
+      <td class="tm"><span class="pname">{{ t.short }}</span></td>
+      {% for c in t.cells %}{% if not c.opps %}<td class="blank">—</td>{% else %}<td class="b{{ c.att_band if view == 'att' else c.dfn_band }}">{% for o in c.opps %}{{ o.short if o.home else o.short | lower }}{% if not loop.last %} + {% endif %}{% endfor %}{% if c.double %} <span class="dbl">2</span>{% endif %}</td>{% endif %}{% endfor %}
+      <td class="num run">{{ '%.1f' % (t.att_run if view == 'att' else t.dfn_run) }}</td>
+    </tr>{% endfor %}
+  </table></div>
+</section>
+<div class="muted foot">Worked out {{ made }} · model {{ board.meta.model_version }}</div>
+{% endif %}
+</div></div>
