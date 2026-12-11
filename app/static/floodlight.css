@@ -175,3 +175,19 @@
 .fl .tag.sellt{background:#3A2A12;color:#FFD9A8;border:0}
 .fl .pcard .why{font-size:12px;color:var(--soft);line-height:1.4}
 @media (max-width:600px){.fl .pcard{flex:1 1 100%}.fl .teamfl .pitch,.fl.teamfl .pitch{padding:8px}}
+.fl .filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:12px}
+.fl .filters label{display:flex;flex-direction:column;gap:4px;font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fl .filters label.check{flex-direction:row;align-items:center;text-transform:none;letter-spacing:0;font-size:13px;color:var(--soft);padding-bottom:9px}
+.fl .filters input[type=text],.fl .filters select{background:#141B2E;border:1px solid #33405F;border-radius:10px;color:var(--text);padding:8px 10px;font:500 14px Inter,sans-serif;min-width:0}
+.fl .filters input[type=text]{width:130px}.fl .filters input[name=max]{width:70px}
+.fl .filters button{background:var(--accent);color:var(--ground);border:0;border-radius:10px;padding:9px 16px;font:600 13px Inter,sans-serif;cursor:pointer}
+.fl .filters a{font-size:13px;padding-bottom:9px}
+.fl .expl th a{color:inherit;text-decoration:none}.fl .expl th.on a{color:var(--accent)}
+.fl .expl td.nm{text-align:left}.fl .expl td.nm .muted{font-size:11px}
+.fl .expl .pname{color:var(--text);text-decoration:none;font-weight:600}.fl .expl .pname:hover{color:var(--accent)}
+.fl .expl td.strong{font-weight:700;color:var(--accent)}
+.fl .up{font-size:10px;font-weight:700;color:#3DDC97}.fl .down{font-size:10px;font-weight:700;color:#F08A8A}
+.fl .inj{color:#F08A8A;font-size:10px}
+.fl .spark{color:var(--accent);vertical-align:middle}
+.fl .more{display:block;text-align:center;margin-top:12px;color:var(--accent);font-weight:600;text-decoration:none}
+@media (max-width:600px){.fl .filters label{flex:1 1 40%}.fl .filters input[type=text],.fl .filters input[name=max]{width:100%}.fl .expl td,.fl .expl th{padding:6px 5px}}

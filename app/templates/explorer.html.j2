@@ -1,0 +1,45 @@
+{% include "_head.html.j2" %}
+{% macro delta(v, kind='') %}{% if v and (kind != 'f' or (v | abs) >= 0.05) %}<span class="{{ 'up' if v > 0 else 'down' }}">{{ '%+.1f' % (v / 10) if kind == 'price' else ('%+.1f' % v if kind == 'f' else '%+d' % v) }}</span>{% endif %}{% endmacro %}
+<div class="fl">
+<div class="wrap">
+<header>
+  <div class="brand"><div class="mark num">v2</div>Player Explorer{% if board %}<span class="pill num">GW{{ board.meta.gw }}</span>{% endif %}</div>
+  {% include "_nav.html.j2" %}
+</header>
+{% if status == 'missing' or not board %}
+<div class="banner">No player data yet. It is worked out after the next data refresh.</div>
+{% else %}
+{% if status == 'stale' %}<div class="banner">Numbers from {{ made }}; older than the latest data. They refresh after the next snapshot.</div>{% endif %}
+<section class="card">
+  <form class="filters" method="get" target="_self">
+    <input type="hidden" name="page" value="explorer"><input type="hidden" name="sort" value="{{ st.sort }}"><input type="hidden" name="order" value="{{ st.order }}">
+    <label>Name<input type="text" name="q" value="{{ st.q }}" placeholder="Search"></label>
+    <label>Position<select name="pos"><option value="">All</option>{% for p in ('GK', 'DEF', 'MID', 'FWD') %}<option{% if p == st.pos %} selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
+    <label>Team<select name="team"><option value="">All</option>{% for t in teams %}<option{% if t == st.team %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+    <label>Max price<input type="text" inputmode="decimal" name="max" value="{{ st.max }}" placeholder="£m" size="4"></label>
+    <label class="check"><input type="checkbox" name="avail" value="1"{% if st.avail %} checked{% endif %}> Available only</label>
+    <button type="submit">Filter</button> <a class="muted" href="?page=explorer" target="_self">Clear</a>
+  </form>
+  <div class="head"><div class="muted">{{ st.total }} players · changes are since the last deadline · tap a heading to sort</div></div>
+  {% if not rows %}<p class="soft">No players match these filters.</p>{% else %}
+  <div class="calwrap"><table class="cal expl">
+    <tr>{% for key, label in cols %}<th{% if key == st.sort %} class="on"{% endif %}>{% if key %}<a href="{{ link(sort=key) }}" target="_self">{{ label }}{% if key == st.sort %} {{ '▾' if st.order == 'desc' else '▴' }}{% endif %}</a>{% else %}{{ label }}{% endif %}</th>{% endfor %}</tr>
+    {% for r in rows %}<tr class="pr">
+      <td class="nm"><a class="pname" href="?page=player&amp;id={{ r.id }}" target="_self">{{ r.name }}</a>{% if not r.avail %} <span class="inj" title="{{ r.news }}">●</span>{% endif %}<div class="muted">{{ r.team }} · {{ r.pos }}</div></td>
+      <td class="num">{{ '%.1f' % (r.price / 10) }} {{ delta(r.d_price, 'price') }}</td>
+      <td class="num">{{ '%.1f' % r.own }}% {{ delta(r.d_own, 'f') }}</td>
+      <td class="num">{{ '%.1f' % r.xp1 }}</td>
+      <td class="num strong">{{ '%.1f' % r.xp5 }} {{ delta(r.d_xp5, 'f') }}</td>
+      <td class="num">{{ '%.0f' % r.xmins }}</td>
+      <td class="num">{{ r.form5 }}</td>
+      <td class="num">{{ r.last_pts }} {{ delta(r.d_pts) }}</td>
+      <td class="num">{{ r.season_pts }}</td>
+      <td>{{ spark(r.spark) | safe }}</td>
+    </tr>{% endfor %}
+  </table></div>
+  {% if st.more %}<a class="more" href="{{ link(n=st.n + 50) }}" target="_self">show more ({{ st.total - st.n }} left)</a>{% endif %}
+  {% endif %}
+</section>
+<div class="muted foot">Worked out {{ made }} · model {{ board.meta.model_version }}</div>
+{% endif %}
+</div></div>

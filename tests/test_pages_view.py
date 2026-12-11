@@ -153,3 +153,45 @@ def test_team_no_eo_text():
 def test_team_missing():
     from app.pages_view import render_team
     assert "No team data yet" in render_team(None, "missing")
+
+
+# ---------------------------------------------------------------- Explorer
+def svg_of(img):
+    import base64
+    return base64.b64decode(re.search(r"base64,([^\"]+)", img).group(1)).decode("utf-8")
+
+
+def test_sparkline_points_and_empty():
+    from app.svg import sparkline
+    img = sparkline([1, 5, 2, 8])
+    assert img.startswith("<img") and 'width="64"' in img and "1, 5, 2, 8" in img
+    assert svg_of(img).startswith("<svg xmlns=") and "polyline" in svg_of(img)
+    assert "polyline" not in svg_of(sparkline([])) and "polyline" not in svg_of(sparkline([3]))
+    assert svg_of(sparkline([4, 4, 4])).count("polyline") == 1     # flat: no divide by zero
+
+
+def test_no_markup_the_sanitiser_strips():
+    """st.html drops inline <svg>, and form fields named like form properties (e.g. dir)."""
+    from app.pages_view import render_explorer
+    html = render_explorer(board(), "ok", {"order": "asc"})
+    assert "<svg" not in html and 'name="dir"' not in html and 'name="order"' in html
+
+
+def test_explorer_render():
+    from app.pages_view import render_explorer
+    html = render_explorer(board(), "ok", {"pos": "DEF", "max": "8.0"})
+    rows = re.findall(r'<tr class="pr">', html)
+    assert len(rows) == 17                                  # DEF priced 8.0 or less
+    assert '?page=player&amp;id=' in html
+    head = html[html.index("<th"):html.index("</tr>")]
+    assert "pos=DEF" in head and "max=8" in head           # header links keep the filters
+    assert 'class="up"' in html or 'class="down"' in html
+    assert "<form" in html and 'name="page" value="explorer"' in html
+
+
+def test_explorer_show_more_and_empty():
+    from app.pages_view import render_explorer
+    html = render_explorer(board(), "ok", {})
+    assert "show more" in html and "n=100" in html
+    assert "No players match" in render_explorer(board(), "ok", {"q": "zzz"})
+    assert "No player data yet" in render_explorer(None, "missing", {})

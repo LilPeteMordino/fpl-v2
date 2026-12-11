@@ -18,7 +18,7 @@ import streamlit as st  # noqa: E402
 
 from app.chips_view import NAMES, render_chips, render_whatif  # noqa: E402
 from app.data import load_board, load_decision, load_plan, newest_snapshot_ts  # noqa: E402
-from app.pages_view import render_fixtures, render_team  # noqa: E402
+from app.pages_view import render_explorer, render_fixtures, render_team  # noqa: E402
 from app.render import render  # noqa: E402
 from engine.config import load_config  # noqa: E402
 from engine.freshness import status  # noqa: E402
@@ -109,7 +109,15 @@ def team_page() -> None:
         _error("My Team page", exc)
 
 
-PAGES = {"chips": chips_page, "fixtures": fixtures_page, "team": team_page}
+def explorer_page() -> None:
+    try:
+        st.html(render_explorer(*board(), st.query_params.to_dict()))
+    except Exception as exc:  # noqa: BLE001 - show the problem, never a blank page
+        _error("Player Explorer", exc)
+
+
+PAGES = {"chips": chips_page, "fixtures": fixtures_page, "team": team_page,
+         "explorer": explorer_page}
 
 
 def main() -> None:
