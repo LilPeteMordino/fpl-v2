@@ -24,23 +24,24 @@ from jobs.schedule import decide
 def after_snapshot(kind: str, root: Path, now: datetime) -> None:
     """Decision file and chip plan after every snapshot; predictions before a deadline, scoring after a
     gameweek. Each step is separate and never blocks a snapshot."""
-    rec = payload = None
+    inp = rec = payload = None          # inputs are read once and shared by the steps
     try:
         import jobs.decide as decide
         cfg, pol, _ = decide.load_frozen()
-        rec = decide.recommend(root, now, cfg, pol)
-        path = decide.write_decision(root, now, rec)
+        inp = decide.load_inputs(root, now)
+        rec = decide.recommend(root, now, cfg, pol, inp=inp)
+        path = decide.write_decision(root, now, rec, inp=inp)
         payload = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001 - logged, snapshot already safe
         print(f"::warning::decision after {kind} failed: {type(exc).__name__}: {exc}")
     try:
         import jobs.chips as chips
-        chips.write_plan(root, now)
+        chips.write_plan(root, now, inp=inp)
     except Exception as exc:  # noqa: BLE001 - the last plan stays; never blocks the rest
         print(f"::warning::chip plan failed: {type(exc).__name__}: {exc}")
     try:
         import jobs.board as board
-        board.write_board(root, now, rec=rec)
+        board.write_board(root, now, rec=rec, inp=inp)
     except Exception as exc:  # noqa: BLE001 - the last board stays; never blocks the rest
         print(f"::warning::board failed: {type(exc).__name__}: {exc}")
     try:

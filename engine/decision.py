@@ -132,8 +132,9 @@ def chip_tile(flag, my_chips: pd.DataFrame, chips: pd.DataFrame, gw: int) -> dic
         return {"state": "not_advised", "text": text, "best": best}
     nxt = chips[chips["start_event"] > gw]["start_event"]
     when = f"the next set opens in GW{int(nxt.min())}" if len(nxt) else "no more this season"
-    return {"state": "none_left", "best": best,
-            "text": f"None this week. All chips for this half are used; {when}."}
+    opened = any(w.start <= gw <= w.stop for w in api.wins)
+    why = "All chips for this half are used" if opened else "No chips are open"
+    return {"state": "none_left", "best": best, "text": f"None this week. {why}; {when}."}
 
 
 def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd.DataFrame,

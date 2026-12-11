@@ -109,8 +109,10 @@ def project_gws(inp: LiveInputs, cfg: ModelConfig, gws: list[int]) -> pd.DataFra
     return proj
 
 
-def recommend(data_root: Path, now, cfg: ModelConfig, policy: TransferPolicy) -> LiveRecommendation:
-    inp = load_inputs(data_root, now)
+def recommend(data_root: Path, now, cfg: ModelConfig, policy: TransferPolicy,
+              inp: LiveInputs | None = None) -> LiveRecommendation:
+    """inp: reuse inputs already loaded from this snapshot."""
+    inp = inp or load_inputs(data_root, now)
     gw = inp.gw
     gws = [g for g in range(gw, gw + max(1, policy.horizon)) if g <= 38]
     proj = project_gws(inp, cfg, gws)

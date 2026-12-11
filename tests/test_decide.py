@@ -237,3 +237,26 @@ def test_predict_logs_chip(root, monkeypatch):
                          sqlite3.connect(root / "app.sqlite"))
         squad = json.loads(df.loc[df.record_type == "squad", "payload_json"].iloc[-1])
         assert squad["chip"] == chip
+
+
+def test_inputs_loaded_once(root, monkeypatch):
+    """One snapshot run reads the live inputs once and shares them between its steps."""
+    import engine.live as live
+    import jobs.board as board
+    import jobs.chips as chips
+    import jobs.decide as decide
+    from jobs.tick import after_snapshot
+    real, calls = live.load_inputs, []
+
+    def counted(*a, **k):
+        calls.append(1)
+        return real(*a, **k)
+    for mod in (live, board, chips, decide):
+        monkeypatch.setattr(mod, "load_inputs", counted, raising=False)
+    decide.make_decision(root, NOW)
+    assert len(calls) == 1
+    calls.clear()
+    after_snapshot("daily", root, NOW)
+    assert len(calls) == 1
+    for d in ("decisions", "chips", "board"):
+        assert (root / d / "latest.json").exists()

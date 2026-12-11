@@ -236,3 +236,18 @@ def test_build_decision_no_chase(real):
     p = _build_r(rec, t, snap, _rank(rec, chase=False))
     assert p["captain"]["chase"] is None
     json.dumps(p)
+
+
+def test_chip_tile_half_used_edge():
+    """'All used' is only said when chips were open this week and every one was played."""
+    late = CHIPS[CHIPS["start_event"] >= 20]
+    none = pd.DataFrame({"name": [], "event": []})
+    s = chip_tile(ChipFlag(None, None, {}), none, late, 15)          # nothing open yet
+    assert s["state"] == "none_left"
+    assert s["text"] == "None this week. No chips are open; the next set opens in GW20."
+    s = chip_tile(ChipFlag(None, None, {}), none, CHIPS.iloc[0:0], 15)   # no chip data at all
+    assert "used" not in s["text"]
+    used = pd.DataFrame({"name": ["3xc", "freehit", "wildcard", "bboost"], "event": [3, 9, 13, 14]})
+    s = chip_tile(ChipFlag(None, None, {}), used, CHIPS, 15)
+    assert s["text"] == ("None this week. All chips for this half are used; the next set opens "
+                         "in GW20.")

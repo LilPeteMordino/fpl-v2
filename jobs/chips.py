@@ -20,10 +20,10 @@ from jobs.decide import _write
 from jobs.predict import model_version
 
 
-def make_plan(root: Path, now: datetime) -> dict:
+def make_plan(root: Path, now: datetime, inp=None) -> dict:
     root = Path(root)
     cfg, pol, h = load_frozen()
-    inp = load_inputs(root, now)
+    inp = inp or load_inputs(root, now)
     gws = list(range(inp.gw, 39))
     X = project_gws(inp, cfg, gws).pivot(index="element", columns="gw", values="xpts")
     t = {n: latest_table(root, n) for n in ("fixtures", "teams", "my_chips", "chips")}
@@ -32,9 +32,9 @@ def make_plan(root: Path, now: datetime) -> dict:
                       model_version(h), snap.ts, now)
 
 
-def write_plan(root: Path, now: datetime, log=print) -> Path:
+def write_plan(root: Path, now: datetime, log=print, inp=None) -> Path:
     root = Path(root)
-    plan = make_plan(root, now)
+    plan = make_plan(root, now, inp)
     text = json.dumps(plan, indent=1, ensure_ascii=False)
     meta = plan["meta"]
     path = root / "chips" / meta["season"] / f"{meta['snapshot_ts']}.json"

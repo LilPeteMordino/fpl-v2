@@ -42,11 +42,11 @@ def _chips(plan: dict) -> list:
 def render_chips(plan: dict | None, status: str, now: datetime) -> str:
     made = _fmt(_parse(plan["meta"]["created_at"])) if plan else None
     cols, rows = _calendar(plan) if plan else ([], [])
-    held = bool(plan) and any(c["used_gw"] is None and c["window"][1] >= plan["meta"]["gw"]
-                              for c in plan.get("chips") or [])
+    left = {c["chip"] for c in (plan or {}).get("chips") or []
+            if c["used_gw"] is None and c["window"][1] >= plan["meta"]["gw"]}
     return _env.get_template("chips.html.j2").render(
         plan=plan, status=status, made=made, css=_css, cols=cols, rows=rows, names=NAMES,
-        chips=_chips(plan) if plan else [], held=held, signed=_signed)
+        chips=_chips(plan) if plan else [], held=bool(left), fh_left="freehit" in left, signed=_signed)
 
 
 def render_whatif(plan: dict, chip: str, gw: int) -> str:

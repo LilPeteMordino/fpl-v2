@@ -16,15 +16,16 @@ from backtest.frozen import load_frozen
 from engine.config import load_config
 from engine.decision import build_decision
 from engine.gameweeks import next_deadline_event
-from engine.live import recommend
+from engine.live import load_inputs, project_gws, recommend
 from engine.store.snapshots import latest_table, read_manifest
 from jobs.predict import model_version
 
 
-def make_decision(root: Path, now: datetime, rec=None) -> dict:
+def make_decision(root: Path, now: datetime, rec=None, inp=None) -> dict:
     root = Path(root)
     cfg, pol, h = load_frozen()
-    rec = rec or recommend(root, now, cfg, pol)
+    inp = inp or load_inputs(root, now)
+    rec = rec or recommend(root, now, cfg, pol, inp=inp)
     snap = read_manifest(root)[-1]
     t = {n: latest_table(root, n) for n in ("players", "teams", "fixtures", "my_chips",
                                             "chips", "events")}
@@ -38,7 +39,8 @@ def make_decision(root: Path, now: datetime, rec=None) -> dict:
         print(f"::warning::rank layer failed: {type(exc).__name__}: {exc}")
     flag = None
     try:
-        flag = chip_flag_for(root, now, cfg, rec, t["fixtures"], t["chips"], t["my_chips"])
+        flag = chip_flag_for(root, now, cfg, rec, t["fixtures"], t["chips"], t["my_chips"],
+                             inp=inp)
     except Exception as exc:  # noqa: BLE001 - the tile falls back to the Step 3 text
         print(f"::warning::chip flag failed: {type(exc).__name__}: {exc}")
     return build_decision(rec, t["players"], t["teams"], t["fixtures"], t["my_chips"],
@@ -47,13 +49,12 @@ def make_decision(root: Path, now: datetime, rec=None) -> dict:
                           model_version=model_version(h), now=now, rank=rank, chip_flag=flag)
 
 
-def chip_flag_for(root: Path, now: datetime, cfg, rec, fixtures, chips, my_chips):
+def chip_flag_for(root: Path, now: datetime, cfg, rec, fixtures, chips, my_chips, inp=None):
     """This week's chip call (Step 5), worked out here so the tile is never stale."""
     from engine.chips.calendar import element_fixture_counts
     from engine.chips.planner import chip_flag
     from engine.chips.windows import ApiChips, windows
-    from engine.live import load_inputs, project_gws
-    inp = load_inputs(root, now)
+    inp = inp or load_inputs(root, now)
     gws = list(range(rec.gw, 39))
     X = project_gws(inp, cfg, gws).pivot(index="element", columns="gw", values="xpts")
     n_fix = element_fixture_counts(fixtures, inp.roster, gws)
@@ -67,9 +68,9 @@ def _write(path: Path, text: str) -> None:
     os.replace(tmp, path)
 
 
-def write_decision(root: Path, now: datetime, rec=None, log=print) -> Path:
+def write_decision(root: Path, now: datetime, rec=None, log=print, inp=None) -> Path:
     root = Path(root)
-    payload = make_decision(root, now, rec)
+    payload = make_decision(root, now, rec, inp)
     text = json.dumps(payload, indent=1, ensure_ascii=False)
     meta = payload["meta"]
     path = root / "decisions" / meta["season"] / f"{meta['snapshot_ts']}.json"

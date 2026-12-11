@@ -59,12 +59,12 @@ def previous_x5(root: Path, inp, cfg) -> pd.Series:
     return p.groupby("element")["xpts"].sum()
 
 
-def make_board(root: Path, now: datetime, rec=None) -> dict:
+def make_board(root: Path, now: datetime, rec=None, inp=None) -> dict:
     t0 = time.perf_counter()
     root = Path(root)
     cfg, pol, h = load_frozen()
-    inp = load_inputs(root, now)
-    rec = rec or recommend(root, now, cfg, pol)
+    inp = inp or load_inputs(root, now)
+    rec = rec or recommend(root, now, cfg, pol, inp=inp)
     gw = inp.gw
     x_now = rec.projections[["element", "gw", "xpts", "xmins"]]
     t = {n: latest_table(root, n) for n in ("fixtures", "teams", "events")}
@@ -94,9 +94,9 @@ def make_board(root: Path, now: datetime, rec=None) -> dict:
             "grid": json.loads(json.dumps(grid, default=float)), "players": rows, "team": team}
 
 
-def write_board(root: Path, now: datetime, rec=None, log=print) -> Path:
+def write_board(root: Path, now: datetime, rec=None, log=print, inp=None) -> Path:
     root = Path(root)
-    board = make_board(root, now, rec)
+    board = make_board(root, now, rec, inp)
     text = json.dumps(board, ensure_ascii=False, separators=(",", ":"))
     meta = board["meta"]
     path = root / "board" / "latest.json"

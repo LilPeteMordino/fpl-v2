@@ -45,7 +45,7 @@
     {% if wc %}
     <div class="caps">
       <div class="cap"><div class="k">Play GW{{ wc.gw }}</div><div class="big num">{{ signed(wc.gain) }} pts</div><div>over 5 GWs vs your normal transfers</div></div>
-      <div class="vc"><div class="lbl">Cost of waiting a week</div><div class="big num">{{ signed(wc.cost_of_waiting) }}</div><div class="muted">GW{{ wc.gw + 1 }} instead: {{ signed(wc.gain_next) }} pts</div></div>
+      <div class="vc"><div class="lbl">Cost of waiting a week</div><div class="big num">{{ signed(wc.cost_of_waiting) }}</div><div class="muted">{% if wc.gw >= 38 %}Last gameweek: no later week to wait for{% else %}GW{{ wc.gw + 1 }} instead: {{ signed(wc.gain_next) }} pts{% endif %}</div></div>
     </div>
     <p class="muted">Your call: the engine never plays the wildcard for you.</p>
     <details><summary>Ins ({{ wc.ins | length }}) and outs ({{ wc.outs | length }}){% if wc.gw > plan.meta.gw %}, vs the squad you'd have by GW{{ wc.gw }} after the engine's normal transfers{% endif %}</summary><div class="body">
@@ -64,7 +64,8 @@
       {% for x in f.squad if x.id in f.xi %}<div class="lr"><span class="po">{{ x.pos }}</span><span class="pname" style="font-size:14px;flex:1">{{ x.name }}{% if x.id == f.captain %} (C){% endif %}</span><span class="muted">{{ x.team }}</span><span class="num">{{ '%.1f' % x.xpts }}</span></div>{% endfor %}
       <div class="muted" style="margin-top:8px">Bench: {% for x in f.squad if x.id not in f.xi %}{{ x.name }}{% if not loop.last %}, {% endif %}{% endfor %}</div></div></details>
     {% endfor %}
-    {% else %}<p class="soft">No week where a Free Hit beats your team{% if not held %}, and no Free Hit left{% endif %}.</p>{% endif %}
+    {% elif not fh_left %}<p class="soft">No Free Hit left this season.</p>
+    {% else %}<p class="soft">No week where a Free Hit beats your team.</p>{% endif %}
   </div>
 </section>
 {% endif %}

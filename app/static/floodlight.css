@@ -130,7 +130,7 @@
 .fl .cal td:first-child{border-radius:8px 0 0 8px;text-align:left;position:sticky;left:0;z-index:1}
 .fl .cal td:last-child{border-radius:0 8px 8px 0}
 .fl .cal .fx{font:500 11px Inter,sans-serif;white-space:normal;max-width:160px;margin-top:3px}
-.fl .cal tr.far td{opacity:.55}
+.fl .cal tr.far td:not(.gwc){opacity:.55}.fl .cal tr.far td.gwc{color:var(--muted)}
 .fl .cal tr.clash td.gwc{box-shadow:inset 3px 0 0 var(--warn)}
 .fl .clashtag{font-size:10px;font-weight:600;color:var(--warn);text-transform:uppercase;letter-spacing:.06em}
 .fl .dgw{color:var(--ok);font-weight:600}.fl .bgw{color:var(--out);font-weight:600}
