@@ -110,3 +110,55 @@ def test_last_gw_truncates_wildcard_horizon():
     _, X, *_ = market()
     _, (values, wc, _), *_ = _run(X.loc[:, 37:38], [Window("wildcard", 20, 38, None)])
     assert set(values["wildcard"]) == {37, 38} and set(wc) == {37, 38}
+
+
+def _flag_case(bb_used: bool):
+    from engine.chips.windows import ApiChips, windows
+    inp, X, teams, fx = _inp(20)
+    X = X.copy()
+    X.loc[inp.squad, 20] = 10.0                        # a double for the whole squad
+    n_fix = pd.DataFrame(1, index=X.index, columns=X.columns)
+    n_fix.loc[inp.squad, 20] = 2
+    api_rows = pd.DataFrame({"name": ["bboost"], "start_event": [20], "stop_event": [38]})
+    used = pd.DataFrame({"name": ["bboost"] if bb_used else [], "event": [20] if bb_used else []})
+    api = ApiChips(windows(api_rows, used))
+    rec = SimpleNamespace(gw=20, squad=list(inp.squad))
+    return inp, rec, X, n_fix, api
+
+
+def test_flag_matches_decide():
+    from engine.chips.planner import chip_flag
+    from engine.opt.chips import decide
+    for used, want in ((False, "bboost"), (True, None)):
+        inp, rec, X, n_fix, api = _flag_case(used)
+        f = chip_flag(inp, rec, X, n_fix, api)
+        m = Market(inp.cands, inp.squad, dict(inp.prices), inp.bank, inp.rules, inp.pos)
+        d = decide(20, api, 38, rec.squad, m, X, n_fix, None, None, sight=None)
+        assert f.chip == d.chip == want
+    inp, rec, X, n_fix, api = _flag_case(False)
+    f = chip_flag(inp, rec, X, n_fix, api)
+    assert f.best["bboost"][0] == 20 and round(f.gain, 1) == 40.0
+
+
+def test_flag_none_before_window():
+    import pathlib
+    import pytest
+    data = pathlib.Path(__file__).resolve().parent.parent / "data"
+    if not (data / "manifest.jsonl").exists():
+        pytest.skip("no snapshot data")
+    from backtest.frozen import load_frozen
+    from engine.chips.calendar import element_fixture_counts
+    from engine.chips.planner import chip_flag
+    from engine.chips.windows import ApiChips, windows
+    from engine.live import load_inputs, project_gws, recommend
+    from engine.store.snapshots import latest_table
+    cfg, pol, _ = load_frozen()
+    rec = recommend(data, NOW, cfg, pol)
+    inp = load_inputs(data, NOW)
+    X = project_gws(inp, cfg, list(range(15, 39))).pivot(index="element", columns="gw",
+                                                          values="xpts")
+    n_fix = element_fixture_counts(latest_table(data, "fixtures"), inp.roster, list(range(15, 39)))
+    api = ApiChips(windows(latest_table(data, "chips"), latest_table(data, "my_chips")))
+    f = chip_flag(inp, rec, X, n_fix, api)
+    assert f.chip is None and set(f.best) == {"freehit", "bboost", "3xc"}
+    assert all(g >= 20 for g, _ in f.best.values())

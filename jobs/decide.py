@@ -36,10 +36,28 @@ def make_decision(root: Path, now: datetime, rec=None) -> dict:
         rank = layer.rank_context(root, rec, now)
     except Exception as exc:  # noqa: BLE001 - the screen still works without the rank layer
         print(f"::warning::rank layer failed: {type(exc).__name__}: {exc}")
+    flag = None
+    try:
+        flag = chip_flag_for(root, now, cfg, rec, t["fixtures"], t["chips"], t["my_chips"])
+    except Exception as exc:  # noqa: BLE001 - the tile falls back to the Step 3 text
+        print(f"::warning::chip flag failed: {type(exc).__name__}: {exc}")
     return build_decision(rec, t["players"], t["teams"], t["fixtures"], t["my_chips"],
                           t["chips"], season=snap.season, snapshot_ts=snap.ts,
                           snapshot_kind=snap.kind, deadline=deadline,
-                          model_version=model_version(h), now=now, rank=rank)
+                          model_version=model_version(h), now=now, rank=rank, chip_flag=flag)
+
+
+def chip_flag_for(root: Path, now: datetime, cfg, rec, fixtures, chips, my_chips):
+    """This week's chip call (Step 5), worked out here so the tile is never stale."""
+    from engine.chips.calendar import element_fixture_counts
+    from engine.chips.planner import chip_flag
+    from engine.chips.windows import ApiChips, windows
+    from engine.live import load_inputs, project_gws
+    inp = load_inputs(root, now)
+    gws = list(range(rec.gw, 39))
+    X = project_gws(inp, cfg, gws).pivot(index="element", columns="gw", values="xpts")
+    n_fix = element_fixture_counts(fixtures, inp.roster, gws)
+    return chip_flag(inp, rec, X, n_fix, ApiChips(windows(chips, my_chips)))
 
 
 def _write(path: Path, text: str) -> None:

@@ -109,27 +109,38 @@ def build_alerts(squad: list, xi: list, players: pd.DataFrame, proj_gw: pd.DataF
     return alerts
 
 
-def chip_state(my_chips: pd.DataFrame, chips: pd.DataFrame, gw: int) -> dict:
-    live = chips[(chips["start_event"] <= gw) & (chips["stop_event"] >= gw)]
-    left = []
-    for c in live.itertuples():
-        used = my_chips[(my_chips["name"] == c.name) & my_chips["event"].between(
-            c.start_event, c.stop_event)]
-        if used.empty:
-            left.append(CHIP_NAMES.get(c.name, c.name))
+def chip_tile(flag, my_chips: pd.DataFrame, chips: pd.DataFrame, gw: int) -> dict:
+    """The Decision Screen's chip tile. flag: engine.chips.planner.ChipFlag, or None when it
+    could not be worked out (the tile then falls back to the Step 3 text)."""
+    from engine.chips.windows import ApiChips, windows
+    api = ApiChips(windows(chips, my_chips))
+    best = []
+    if flag is not None:
+        for c in ("freehit", "bboost", "3xc"):
+            if c in flag.best:
+                g, v = flag.best[c]
+                best.append({"chip": c, "name": CHIP_NAMES[c], "gw": int(g),
+                             "value": round(float(v), 1)})
+    if flag is not None and flag.chip:
+        return {"state": "play", "best": best,
+                "text": f"Play {CHIP_NAMES[flag.chip]} this week: {flag.gain:+.1f} pts projected. "
+                        "Best week left for it."}
+    left = api.available(gw)
     if left:
-        return {"state": "not_advised",
-                "text": f"None advised this week. Left: {', '.join(sorted(left))}. "
-                        "The chip planner arrives in Step 5."}
+        text = ("None advised this week." if flag is not None else
+                f"None advised this week. Left: {', '.join(sorted(CHIP_NAMES[c] for c in left))}.")
+        return {"state": "not_advised", "text": text, "best": best}
     nxt = chips[chips["start_event"] > gw]["start_event"]
     when = f"the next set opens in GW{int(nxt.min())}" if len(nxt) else "no more this season"
-    return {"state": "none_left", "text": f"None this week. All chips for this half are used; {when}."}
+    return {"state": "none_left", "best": best,
+            "text": f"None this week. All chips for this half are used; {when}."}
 
 
 def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd.DataFrame,
                    my_chips: pd.DataFrame, chips: pd.DataFrame, *, season: str,
                    snapshot_ts: str, snapshot_kind: str, deadline: str, model_version: str,
-                   now: datetime, rank: dict | None = None) -> dict:
+                   now: datetime, rank: dict | None = None,
+                   chip_flag=None) -> dict:
     """rank: engine.rank.layer.rank_context output, or None (no ownership sample yet)."""
     gw = rec.gw
     short = dict(zip(teams["id"].astype(int), teams["short_name"]))
@@ -244,7 +255,7 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
         "xi": xi,
         "bench": bench,
         "near_ties": ties,
-        "chip": chip_state(my_chips, chips, gw),
+        "chip": chip_tile(chip_flag, my_chips, chips, gw),
         "alerts": build_alerts(list(rec.squad), list(rec.xi), players,
                                proj[proj["gw"] == gw]),
         "notes": list(rec.notes),

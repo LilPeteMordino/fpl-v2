@@ -193,3 +193,27 @@ def test_score_rank_log(root):
     assert (df["actual_rank_change"] == change).all() and df["scored_at"].notna().all()
     assert df.at["protect", "in_range"] == 1
     assert pd.isna(df.at["chase", "in_range"]) and pd.isna(df.at["differential", "in_range"])
+
+
+def test_chip_flag_failure_still_writes_decision(root, monkeypatch, capsys):
+    import jobs.decide as decide
+    def boom(*a, **k):
+        raise RuntimeError("no flag")
+    monkeypatch.setattr(decide, "chip_flag_for", boom)
+    path = decide.write_decision(root, NOW, log=lambda *_: None)
+    p = json.loads(path.read_text(encoding="utf-8"))
+    assert p["chip"]["state"] == "none_left" and p["chip"]["best"] == []
+    assert "chip flag failed" in capsys.readouterr().out
+
+
+def test_decision_chip_tile_lists_best_weeks(root):
+    import time
+    from jobs.decide import write_decision
+    t = time.time()
+    path = write_decision(root, NOW, log=lambda *_: None)
+    took = time.time() - t
+    p = json.loads(path.read_text(encoding="utf-8"))
+    assert [b["chip"] for b in p["chip"]["best"]] == ["freehit", "bboost", "3xc"]
+    assert all(b["gw"] >= 20 for b in p["chip"]["best"])
+    print(f"\nmake_decision with flag: {took:.1f}s; best: {p['chip']['best']}")
+    assert took < 15

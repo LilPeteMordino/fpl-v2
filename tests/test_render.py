@@ -150,3 +150,12 @@ def test_render_no_sample_copy_makes_no_wrong_gw_claim():
         p["captain"].pop(k)
     html = render(p, FRESH, BEFORE)
     assert "The ownership sample is taken about an hour after each deadline" in html
+
+
+def test_render_chip_tile_links_to_planner():
+    p = copy.deepcopy(PAYLOAD)
+    p["chip"] = {"state": "none_left", "text": "None this week.",
+                 "best": [{"chip": "bboost", "name": "Bench Boost", "gw": 26, "value": 9.1}]}
+    html = render(p, FRESH, BEFORE)
+    assert 'href="?page=chips"' in html
+    assert "Bench Boost: GW26 (+9.1) on your current squad" in html

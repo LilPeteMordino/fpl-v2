@@ -12,6 +12,7 @@ Values (projected points the chip adds in that week):
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Callable
 
@@ -20,7 +21,7 @@ import pandas as pd
 from engine.chips.baseline import Week, simulate_plan
 from engine.chips.calendar import clashes, doubles_blanks, top_weeks, unscheduled
 from engine.chips.windows import ApiChips, Window, windows
-from engine.opt.chips import Market, lineup_value, squad_value
+from engine.opt.chips import Market, decide, lineup_value, squad_value
 from engine.opt.milp import TransferPolicy, pick_lineup
 from engine.sim.chips import CHIPS
 
@@ -204,3 +205,45 @@ def build_plan(inp, X_long: pd.DataFrame, fixtures: pd.DataFrame, teams: pd.Data
         "baseline": [{"gw": w.gw, "outs": [int(e) for e in w.outs],
                       "ins": [int(e) for e in w.ins], "hits": int(w.hits)} for w in weeks],
     }
+
+
+# ------------------------------------------------------------------ this week's flag
+FLAG_CHIPS = ("freehit", "bboost", "3xc")          # the wildcard is never flagged
+
+
+@dataclass
+class ChipFlag:
+    chip: str | None
+    gain: float | None
+    best: dict = field(default_factory=dict)       # chip -> (gw, value) on your current squad
+
+
+def chip_flag(inp, rec, X_long: pd.DataFrame, n_fix: pd.DataFrame, api: ApiChips) -> ChipFlag:
+    """This week's call by the backtested rule (engine.opt.chips.decide), wildcard off, full
+    fixture list; plus each held Free Hit / Bench Boost / Triple Captain's best week left,
+    valued the same way (TC/BB on the squad after this week's transfers, FH vs your squad)."""
+    gw = int(rec.gw)
+    idx = pd.Index(X_long.index).union(pd.Index(inp.squad)).union(pd.Index(rec.squad))
+    X = X_long.reindex(index=idx, columns=[g for g in X_long.columns if gw <= g <= 38]).fillna(0.0)
+    nf = n_fix.reindex(index=idx, columns=X.columns).fillna(0)
+    sv = {e: int(inp.prices.get(e, 0)) for e in inp.squad}
+    market = Market(inp.cands, list(inp.squad), sv, inp.bank, inp.rules, inp.pos)
+    call = decide(gw, api, 38, list(rec.squad), market, X, nf, None, None, sight=None)
+    best = {}
+    for w in api.held(gw):
+        if w.chip not in FLAG_CHIPS or w.chip in best:
+            continue
+        vals = {}
+        for g in [g for g in X.columns if max(gw, w.start) <= g <= w.stop]:
+            xcol = X[g].to_dict()
+            if w.chip == "3xc":
+                vals[g] = _captain(rec.squad, xcol, inp.pos)
+            elif w.chip == "bboost":
+                vals[g] = _bench(rec.squad, xcol, inp.pos)
+            else:
+                vals[g] = market.rebuild(X[[g]], [1.0])[1] - lineup_value(inp.squad, xcol, inp.pos)
+        b = _best(vals)
+        if b:
+            best[w.chip] = (b[0], b[1])
+    chip = call.chip if call.chip in FLAG_CHIPS else None
+    return ChipFlag(chip, round(float(call.gains[chip]), 2) if chip else None, best)

@@ -33,7 +33,9 @@
     <div class="card tile"><div class="lbl">Free transfers</div><div class="v num">{{ p.summary.ft_before }} <small>→ {{ ft_left }} left</small></div></div>
     <div class="card tile"><div class="lbl">Bank after</div><div class="v num">{{ bank }}</div></div>
     <div class="card tile"><div class="lbl">Projected GW{{ p.meta.gw }}</div><div class="v num">{{ '%.0f' % p.summary.projected_points }} <small>pts</small></div></div>
-    <div class="card tile"><div class="lbl">Chip</div><div class="t">{{ p.chip.text }}</div></div>
+    <div class="card tile{% if p.chip.state == 'play' %} chipplay{% endif %}"><div class="lbl">Chip</div><div class="t">{{ p.chip.text }}</div>
+      {% if p.chip.best %}<div class="chipbest">{% for b in p.chip.best %}<div>{{ b.name }}: GW{{ b.gw }} ({{ '%+.1f' % b.value }}) on your current squad</div>{% endfor %}</div>{% endif %}
+      <a class="chiplink" href="?page=chips" target="_self">Chip planner →</a></div>
   </div>
 </section>
 

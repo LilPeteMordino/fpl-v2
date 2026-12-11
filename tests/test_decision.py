@@ -8,7 +8,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from engine.decision import build_alerts, build_decision, chip_state, fixture_text, player_why
+from engine.chips.planner import ChipFlag
+from engine.decision import build_alerts, build_decision, chip_tile, fixture_text, player_why
 from engine.model.project import PARTS
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -83,12 +84,25 @@ CHIPS = pd.DataFrame({"name": ["wildcard", "wildcard", "freehit", "bboost", "3xc
                       "stop_event": [19, 38, 19, 19, 19, 38, 38, 38]})
 
 
-def test_chip_state():
+def test_chip_tile_states():
     used = pd.DataFrame({"name": ["3xc", "freehit", "wildcard", "bboost"], "event": [3, 9, 13, 14]})
-    s = chip_state(used, CHIPS, 15)
+    best = {"freehit": (31, 12.3), "bboost": (26, 9.14), "3xc": (26, 8.0)}
+    s = chip_tile(ChipFlag(None, None, best), used, CHIPS, 15)
     assert s["state"] == "none_left" and "GW20" in s["text"]
-    s2 = chip_state(used.iloc[:3], CHIPS, 15)
-    assert s2["state"] == "not_advised" and "Bench Boost" in s2["text"]
+    assert [b["chip"] for b in s["best"]] == ["freehit", "bboost", "3xc"]
+    assert s["best"][1] == {"chip": "bboost", "name": "Bench Boost", "gw": 26, "value": 9.1}
+    s2 = chip_tile(ChipFlag(None, None, best), used.iloc[:3], CHIPS, 15)
+    assert s2["state"] == "not_advised" and s2["text"] == "None advised this week."
+    s3 = chip_tile(None, used.iloc[:3], CHIPS, 15)
+    assert s3["state"] == "not_advised" and "Bench Boost" in s3["text"]
+    assert "Step 5" not in s3["text"] and s3["best"] == []
+
+
+def test_chip_tile_play_copy():
+    used = pd.DataFrame({"name": ["3xc"], "event": [3]})
+    s = chip_tile(ChipFlag("bboost", 8.06, {}), used, CHIPS, 15)
+    assert s["state"] == "play"
+    assert s["text"] == "Play Bench Boost this week: +8.1 pts projected. Best week left for it."
 
 
 @pytest.fixture(scope="module")

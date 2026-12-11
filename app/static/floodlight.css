@@ -30,6 +30,11 @@
 .fl .tile .v{font-size:32px;font-weight:700;margin-top:10px}
 .fl .tile .v small{font-size:16px;color:var(--muted);font-weight:500}
 .fl .tile .t{font-size:13px;margin-top:10px;line-height:1.4;color:var(--soft)}
+.fl .tile.chipplay{border-color:var(--accent)}
+.fl .tile.chipplay .t{color:var(--text);font-weight:600}
+.fl .chipbest{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+.fl .chiplink{display:inline-block;margin-top:10px;font-size:12px;font-weight:600;color:var(--accent);text-decoration:none}
+.fl .chiplink:hover{text-decoration:underline}
 .fl .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .fl .tr{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .fl .trline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
