@@ -1,4 +1,6 @@
-"""FPL v2 Decision Screen (Step 3).   streamlit run app/streamlit_app.py"""
+"""FPL v2 Decision Screen (Step 3) and Chips page (Step 5).   streamlit run app/streamlit_app.py
+
+?page=chips shows the chip planner; anything else the Decision Screen."""
 from __future__ import annotations
 
 import os
@@ -13,7 +15,8 @@ if str(ROOT) not in sys.path:
 
 import streamlit as st  # noqa: E402
 
-from app.data import load_decision, newest_snapshot_ts  # noqa: E402
+from app.chips_view import NAMES, render_chips, render_whatif  # noqa: E402
+from app.data import load_decision, load_plan, newest_snapshot_ts  # noqa: E402
 from app.render import render  # noqa: E402
 from engine.config import load_config  # noqa: E402
 from engine.freshness import status  # noqa: E402
@@ -26,6 +29,13 @@ header[data-testid="stHeader"], #MainMenu, [data-testid="stToolbar"],
 [data-testid="stSidebar"], [data-testid="stDecoration"] {display:none !important}
 .stApp, [data-testid="stAppViewContainer"] {background:#0B1020}
 .block-container, [data-testid="stMainBlockContainer"] {padding:0 !important; max-width:100% !important}
+[data-testid="stHorizontalBlock"] {max-width:1200px; margin:0 auto !important; padding:0 24px; gap:12px}
+[data-testid="stSelectbox"] label p {font:600 11px Inter,sans-serif !important; letter-spacing:.12em;
+  text-transform:uppercase; color:#9BA5BD !important}
+[data-testid="stSelectbox"] [data-baseweb="select"] > div {background:#141B2E !important;
+  border:1px solid #33405F !important; border-radius:12px !important; color:#E8ECF4 !important}
+[data-testid="stSelectbox"] [data-baseweb="select"] * {color:#E8ECF4 !important}
+[data-testid="stElementContainer"]:has(> [data-testid="stHtml"]) {margin:0 !important}
 </style>""")
 
 
@@ -43,7 +53,36 @@ def cached_decision(root: str, snapshot_ts: str, live_key: str) -> tuple[dict, b
     return load_decision(Path(root), datetime.now(timezone.utc))
 
 
+def _error(what: str, exc: Exception) -> None:
+    st.html(f"""<div style="font-family:Inter,sans-serif;background:#0B1020;color:#E8ECF4;
+min-height:100vh;padding:40px 24px"><div style="max-width:640px;margin:0 auto;background:#141B2E;
+border:1px solid #6B4A1C;border-radius:16px;padding:24px"><div style="font-weight:600;font-size:18px">
+The {what} couldn't load</div><div style="color:#C9D1E3;margin-top:8px;font-size:14px">
+{escape(type(exc).__name__)}: {escape(str(exc))}</div></div></div>""")
+
+
+def chips_page() -> None:
+    now = datetime.now(timezone.utc)
+    try:
+        plan, status = load_plan(data_root())
+        st.html(render_chips(plan, status, now))
+        whatif = (plan or {}).get("whatif") or {}
+        if status == "missing" or not whatif:
+            return
+        chips = [c for c in NAMES if c in whatif]
+        left, right = st.columns(2)
+        chip = left.selectbox("What if I play", chips, format_func=NAMES.get)
+        weeks = sorted(int(g) for g in whatif[chip])
+        gw = right.selectbox("in gameweek", weeks, format_func=lambda g: f"GW{g}")
+        st.html(render_whatif(plan, chip, gw))
+    except Exception as exc:  # noqa: BLE001 - show the problem, never a blank page
+        _error("Chips page", exc)
+
+
 def main() -> None:
+    if st.query_params.get("page") == "chips":
+        chips_page()
+        return
     now = datetime.now(timezone.utc)
     root = data_root()
     try:
@@ -54,11 +93,7 @@ def main() -> None:
         fresh = status(now, read_manifest(root), events)
         st.html(render(payload, fresh, now, live_computed=live))
     except Exception as exc:  # noqa: BLE001 - show the problem, never a blank page
-        st.html(f"""<div style="font-family:Inter,sans-serif;background:#0B1020;color:#E8ECF4;
-min-height:100vh;padding:40px 24px"><div style="max-width:640px;margin:0 auto;background:#141B2E;
-border:1px solid #6B4A1C;border-radius:16px;padding:24px"><div style="font-weight:600;font-size:18px">
-The Decision Screen couldn't load</div><div style="color:#C9D1E3;margin-top:8px;font-size:14px">
-{escape(type(exc).__name__)}: {escape(str(exc))}</div></div></div>""")
+        _error("Decision Screen", exc)
 
 
 main()

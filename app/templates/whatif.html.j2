@@ -1,0 +1,13 @@
+<style>{{ css | safe }}</style>
+<div class="fl chipsfl wi"><div class="wrap">
+<section class="card">
+  <div class="head"><div class="lbl">What if: {{ names[chip] }} in GW{{ gw }}</div><span class="tag">Unvalidated</span></div>
+  {% if cell %}
+  <p class="soft">{{ names[chip] }} in GW{{ gw }} adds <strong class="inn num">{{ signed(cell.value) }} pts</strong>, projected.{% if chip == 'wildcard' %} Bench Boost and Triple Captain in the next four weeks are valued on the wildcard squad.{% endif %}</p>
+  {% for d, o in cell.others.items() %}
+  <div class="lr"><span class="pname" style="font-size:14px;flex:1">{{ names[d] }}</span>
+    <span class="muted">best now {% if o.before %}GW{{ o.before[0] }} {{ signed(o.before[1]) }}{% else %}–{% endif %}</span>
+    <span>→ {% if o.after %}<span class="num">GW{{ o.after[0] }} {{ signed(o.after[1]) }}</span>{% else %}no week left{% endif %}</span></div>
+  {% else %}<p class="muted">No other chips held.</p>{% endfor %}
+  {% else %}<p class="muted">That chip can't be played in GW{{ gw }}.</p>{% endif %}
+</section></div></div>

@@ -31,3 +31,16 @@ def load_decision(root: Path, now: datetime) -> tuple[dict, bool]:
         return p, False
     from jobs.decide import make_decision
     return make_decision(root, now), True
+
+
+def load_plan(root: Path) -> tuple[dict | None, str]:
+    """(plan, status): "ok", "stale" (made from an older snapshot) or "missing"."""
+    root = Path(root)
+    try:
+        p = json.loads((root / "chips" / "latest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None, "missing"
+    if not isinstance(p, dict) or p.get("schema") != 1:
+        return None, "missing"
+    ts = p.get("meta", {}).get("snapshot_ts")
+    return p, "ok" if ts == newest_snapshot_ts(root) else "stale"

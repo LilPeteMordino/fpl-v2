@@ -1,0 +1,72 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+{{ css | safe }}</style>
+{% macro players(ps) %}{% for x in ps %}<div class="lr"><span class="po">{{ x.pos }}</span><span class="pname" style="font-size:14px;flex:1">{{ x.name }}</span><span class="muted">{{ x.team }} · £{{ '%.1f' % (x.price / 10) }}m</span><span class="num">{{ '%.1f' % x.xpts }}</span></div>{% endfor %}{% endmacro %}
+<div class="fl chipsfl">
+<div class="wrap">
+<header>
+  <div class="brand"><div class="mark num">v2</div>Chip planner{% if plan %}<span class="pill num">from GW{{ plan.meta.gw }}</span>{% endif %}</div>
+  <nav class="nav"><a href="?page=decision" target="_self">Decision</a><a class="on" href="?page=chips" target="_self">Chips</a></nav>
+</header>
+
+{% if status == 'missing' or not plan %}
+<div class="banner">No chip plan yet. It is worked out after the next data refresh.</div>
+{% else %}
+{% if status == 'stale' %}<div class="banner">Chip plan from {{ made }}; older than the latest data. It refreshes after the next snapshot.</div>
+{% else %}<div class="muted">Chip plan from {{ made }} · worked out in {{ plan.meta.run_seconds }}s · values are projected points the chip adds, against the transfers the engine would make anyway.</div>{% endif %}
+
+<section class="card">
+  <div class="head"><div class="lbl">Your chips</div></div>
+  {% if not held %}<p class="soft">No chips left this season.</p>{% endif %}
+  <div class="chipgrid">
+  {% for c in chips %}<div class="chipcard"><div class="pname">{{ c.name }}</div>
+    {% for w in c.wins %}<div class="muted">GW{{ w.window[0] }}–{{ w.window[1] }}: {% if w.used_gw %}used GW{{ w.used_gw }}{% else %}<span class="inn">held</span>{% endif %}</div>{% endfor %}</div>{% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="head"><div class="lbl">Season calendar</div><div class="muted">#1–#3 = best weeks per chip</div></div>
+  {% if plan.meta.unscheduled %}<p class="muted">{{ plan.meta.unscheduled }} fixtures not yet given a gameweek; doubles may still appear.</p>{% endif %}
+  <div class="calwrap"><table class="cal">
+    <thead><tr><th>GW</th><th class="fx">Doubles / blanks</th>{% for c in cols %}<th>{{ names[c] }}{% if c == 'wildcard' %}<span class="tag sm">your call</span>{% endif %}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for w in rows %}<tr class="wk{% if w.far %} far{% endif %}{% if w.clash %} clash{% endif %}">
+      <td class="num gwc">GW{{ w.gw }}{% if w.clash %} <span class="clashtag">clash</span>{% endif %}</td>
+      <td class="fx">{% if w.doubles %}<span class="dgw">DGW {{ w.doubles | join(', ') }}</span> {% endif %}{% if w.blanks %}<span class="bgw">BGW {{ w.blanks | join(', ') }}</span>{% endif %}</td>
+      {% for x in w.cells %}<td class="num val" style="{% if x.alpha %}background:rgba(200,242,90,{{ x.alpha }}){% endif %}">{{ x.txt }}{% if x.rank %} <span class="rk">#{{ x.rank }}</span>{% endif %}</td>{% endfor %}
+    </tr>{% endfor %}
+    </tbody></table></div>
+  <p class="muted">Weeks after GW{{ plan.meta.far_after }} are rough: fixtures and form will change.</p>
+</section>
+
+<section class="row">
+  <div class="card col">
+    <div class="head"><div class="lbl">Wildcard planner</div><span class="tag">Unvalidated</span></div>
+    {% set wc = plan.wildcard %}
+    {% if wc %}
+    <div class="caps">
+      <div class="cap"><div class="k">Play GW{{ wc.gw }}</div><div class="big num">{{ signed(wc.gain) }} pts</div><div>over 5 GWs vs your normal transfers</div></div>
+      <div class="vc"><div class="lbl">Cost of waiting a week</div><div class="big num">{{ signed(wc.cost_of_waiting) }}</div><div class="muted">GW{{ wc.gw + 1 }} instead: {{ signed(wc.gain_next) }} pts</div></div>
+    </div>
+    <p class="muted">Your call: the engine never plays the wildcard for you.</p>
+    <details><summary>Ins ({{ wc.ins | length }}) and outs ({{ wc.outs | length }})</summary><div class="body">
+      <div class="lbl" style="margin:8px 0">In</div>{{ players(wc.ins) }}
+      <div class="lbl" style="margin:12px 0 8px">Out</div>{{ players(wc.outs) }}</div></details>
+    <details><summary>The full 15 (xPts over GW{{ wc.gw }}–{{ wc.gw + 4 }})</summary><div class="body">{{ players(wc.squad) }}</div></details>
+    {% if wc.bb_after %}<div class="muted">Bench Boost on this squad: {% for g, v in wc.bb_after %}GW{{ g }} {{ signed(v) }}{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+    {% else %}<p class="soft">No wildcard left this season.</p>{% endif %}
+  </div>
+  <div class="card col">
+    <div class="head"><div class="lbl">Free Hit planner</div></div>
+    {% if plan.freehit %}
+    <p class="muted">Your squad comes back the week after, so the gain is that week's only.</p>
+    {% for f in plan.freehit %}
+    <details{% if loop.first %} open{% endif %}><summary><span class="num">GW{{ f.gw }}</span>&nbsp;·&nbsp;<span class="inn num">{{ signed(f.gain) }} pts</span>&nbsp;vs your team</summary><div class="body">
+      {% for x in f.squad if x.id in f.xi %}<div class="lr"><span class="po">{{ x.pos }}</span><span class="pname" style="font-size:14px;flex:1">{{ x.name }}{% if x.id == f.captain %} (C){% endif %}</span><span class="muted">{{ x.team }}</span><span class="num">{{ '%.1f' % x.xpts }}</span></div>{% endfor %}
+      <div class="muted" style="margin-top:8px">Bench: {% for x in f.squad if x.id not in f.xi %}{{ x.name }}{% if not loop.last %}, {% endif %}{% endfor %}</div></div></details>
+    {% endfor %}
+    {% else %}<p class="soft">No week where a Free Hit beats your team{% if not held %}, and no Free Hit left{% endif %}.</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+</div></div>

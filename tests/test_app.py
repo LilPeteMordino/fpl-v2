@@ -83,3 +83,34 @@ def test_load_decision_accepts_v1_file(root):
     latest.write_text(json.dumps(p), encoding="utf-8")
     payload, live = load_decision(root, NOW)
     assert live is False and payload["schema"] == 1
+
+
+def test_load_plan_status(root):
+    from app.data import load_plan
+    assert load_plan(root)[1] == "missing"
+    from engine.store.snapshots import read_manifest
+    ts = read_manifest(root)[-1].ts
+    (root / "chips").mkdir()
+    latest = root / "chips" / "latest.json"
+    latest.write_text(json.dumps({"schema": 1, "meta": {"snapshot_ts": "20261201T0600Z"}}),
+                      encoding="utf-8")
+    assert load_plan(root)[1] == "stale"
+    latest.write_text(json.dumps({"schema": 1, "meta": {"snapshot_ts": ts}}), encoding="utf-8")
+    plan, status = load_plan(root)
+    assert status == "ok" and plan["schema"] == 1
+    latest.write_text("{bad", encoding="utf-8")
+    assert load_plan(root) == (None, "missing")
+
+
+def test_app_chips_page_runs(root, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    from jobs.chips import write_plan
+    write_plan(root, NOW, log=lambda *_: None)
+    monkeypatch.setenv("FPL_DATA_ROOT", str(root))
+    at = AppTest.from_file(str(APP))
+    at.query_params["page"] = "chips"
+    at.run(timeout=60)
+    assert not at.exception
+    page = "".join(e.proto.body for e in at.get("html"))
+    assert "Season calendar" in page and "couldn't load" not in page
+    assert len(at.selectbox) == 2
