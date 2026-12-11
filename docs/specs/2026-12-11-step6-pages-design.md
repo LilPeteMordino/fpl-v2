@@ -1,6 +1,6 @@
 # FPL v2 — Step 6: Fixtures, My Team, Explorer, Track Record and polish (design)
 
-Status: DRAFT 2026-12-11, for your approval. Source: the v2 brief, section 6 ("Live
+Status: APPROVED 2026-12-11. Source: the v2 brief, section 6 ("Live
 forward-test log", "Running dashboard"), 7 (My Team, Player Explorer, Fixtures, Track
 Record; "clean, fast, mobile-friendly") and 8.6.
 
