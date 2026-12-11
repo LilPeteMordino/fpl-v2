@@ -200,3 +200,11 @@
 .fl .kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}
 .fl .kv .num{text-align:right}
 @media (max-width:600px){.fl .stats{grid-template-columns:1fr 1fr}.fl .stats .spark{width:100%}}
+.fl .chart{display:block;width:100%;height:auto;margin-top:10px}
+.fl .only-phone,.fl .src-p{display:none}
+.fl .trk td.src,.fl .trk th.src{text-align:left;white-space:normal;font-size:12px}
+.fl .trk td.strong{font-weight:700}
+.fl .trk tr.l-you td.strong{color:var(--accent)}.fl .trk tr.l-model td.strong{color:#5B9BFF}
+.fl .replay{font:600 9px Inter,sans-serif;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:1px 6px;margin-left:4px}
+.fl .up.g,.fl .down.g{font-size:inherit}
+@media (max-width:600px){.fl .only-wide{display:none}.fl .only-phone{display:block}.fl .trk .src{display:none}.fl .src-p{display:block;font-size:11px;white-space:normal;margin-top:2px}}

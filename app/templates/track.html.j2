@@ -1,0 +1,57 @@
+{% include "_head.html.j2" %}
+{% macro n(v) %}{{ '—' if v is none else '%g' % v }}{% endmacro %}
+<div class="fl">
+<div class="wrap">
+<header>
+  <div class="brand"><div class="mark num">v2</div>Track Record{% if t %}<span class="pill num">to GW{{ t.gws[-1] }}</span>{% endif %}</div>
+  {% include "_nav.html.j2" %}
+</header>
+{% if status == 'missing' or not t %}
+<div class="banner">No track record yet. It is worked out after the next finished gameweek.</div>
+{% else %}
+{% if status == 'stale' %}<div class="banner">Track record from {{ made }}; a newer gameweek has finished. It refreshes with the next run.</div>{% endif %}
+<section class="card">
+  <div class="head"><div class="lbl">Season so far, GW{{ t.gws[0] }}–{{ t.gws[-1] }}</div>{% if t.replay_gws %}<div class="muted">GW{{ t.replay_gws[0] }}–{{ t.replay_gws[-1] }} are a <span class="tag">replay</span>: the frozen model run back over those weeks, using only what was known before each deadline. Your own points are real.</div>{% endif %}</div>
+  <div class="calwrap"><table class="cal trk">
+    <tr><th>Line</th><th>Points</th><th>vs you</th><th class="src">Where it comes from</th></tr>
+    {% set you = t.lines[0].total %}
+    {% for x in t.lines %}<tr class="l-{{ x.key }}"><td><span class="pname">{{ x.name }}</span><div class="src-p muted">{{ x.source }}</div></td>
+      {% if x.key == 'advice' %}{% if x.total is none %}<td class="num">—</td><td></td><td class="src muted">{{ x.source }}. It starts with the first logged gameweek, once that has finished.</td>
+      {% else %}<td class="num strong">{{ n(x.total) }}</td><td class="muted">from GW{{ t.advice_from }}: you {{ n(x.you_same_weeks) }}</td><td class="src muted">{{ x.source }}</td>{% endif %}
+      {% else %}<td class="num strong">{{ n(x.total) }}</td><td class="num">{% if x.key != 'you' and x.total is not none and you is not none %}{{ '%+g' % (x.total - you) }}{% endif %}</td><td class="src muted">{{ x.source }}</td>{% endif %}</tr>{% endfor %}
+  </table></div>
+</section>
+<section class="card">
+  <div class="head"><div class="lbl">Points ahead of the FPL average</div><div class="muted">Running total by gameweek</div></div>
+  <div class="only-wide">{{ charts.wide.points | safe }}</div><div class="only-phone">{{ charts.phone.points | safe }}</div>
+</section>
+<section class="card">
+  <div class="head"><div class="lbl">Your overall rank</div><div class="muted">Higher is better · only your real team has a rank</div></div>
+  <div class="only-wide">{{ charts.wide.rank | safe }}</div><div class="only-phone">{{ charts.phone.rank | safe }}</div>
+</section>
+<section class="card">
+  <div class="head"><div class="lbl">Week by week</div></div>
+  <div class="calwrap"><table class="cal trk">
+    <tr><th>GW</th><th>You</th><th>Model</th><th>You − model</th><th>Advice</th><th>Do nothing</th><th>PPG</th><th>Last-3</th><th>Average</th></tr>
+    {% for r in t.by_gw | reverse %}<tr><td class="num">GW{{ r.gw }}{% if r.replay %} <span class="replay">replay</span>{% endif %}</td><td class="num strong">{{ n(r.you) }}</td><td class="num">{{ n(r.model) }}</td><td class="num">{% if r.gap is not none %}<span class="{{ 'up' if r.gap > 0 else 'down' if r.gap < 0 else '' }} g">{{ '%+g' % r.gap }}</span>{% endif %}</td><td class="num">{{ n(r.advice) }}</td><td class="num">{{ n(r.B1_do_nothing) }}</td><td class="num">{{ n(r.B2_ppg_x_starts) }}</td><td class="num">{{ n(r.B3_last3_chaser) }}</td><td class="num">{{ n(r.avg) }}</td></tr>{% endfor %}
+  </table></div>
+</section>
+<section class="card">
+  <div class="head"><div class="lbl">How good the projections were</div></div>
+  <p class="muted">Ranking: how closely the projected order of all players matched the real one (1 = perfect, 0 = random). Top 20: how many of the 20 highest projected were among the 20 highest scorers. Captains: share of sampled managers near you who captained their highest-projected player, which is how the rank layer guesses their captains.</p>
+  <div class="calwrap"><table class="cal trk">
+    <tr><th>GW</th><th>Ranking</th><th>Top 20</th><th>Captains</th></tr>
+    {% for a in t.accuracy | reverse %}<tr><td class="num">GW{{ a.gw }}{% if a.kind == 'replay' %} <span class="replay">replay</span>{% endif %}</td><td class="num">{{ '—' if a.spearman is none else '%.2f' % a.spearman }}</td><td class="num">{{ '—' if a.p20 is none else '%d of 20' % (a.p20 * 20 + 0.5) }}</td><td class="num">{{ '—' if a.captain_hit is none else '%.0f%%' % (a.captain_hit * 100) }}</td></tr>{% endfor %}
+  </table></div>
+</section>
+<section class="card">
+  <div class="head"><div class="lbl">Chips played</div><div class="muted">Case studies, too few to be statistics</div></div>
+  {% if not t.chips %}<p class="soft">No chips played yet.</p>{% else %}
+  <div class="calwrap"><table class="cal trk">
+    <tr><th>Who</th><th>Chip</th><th>GW</th><th>Projected gain</th><th>Actual gain</th><th>GW points</th></tr>
+    {% for c in t.chips %}<tr><td>{{ c.who }}</td><td>{{ names.get(c.chip, c.chip) }}</td><td class="num">{{ c.gw }}</td><td class="num">{{ n(c.projected) }}</td><td class="num">{{ n(c.actual) }}</td><td class="num">{{ n(c.gw_points) }}</td></tr>{% endfor %}
+  </table></div>{% endif %}
+</section>
+<div class="muted foot">Worked out {{ made }} in {{ t.meta.run_seconds }}s · model {{ t.meta.model_version }}</div>
+{% endif %}
+</div></div>

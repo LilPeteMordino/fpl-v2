@@ -225,3 +225,54 @@ def test_player_not_found():
     from app.pages_view import render_player
     html = render_player(None, "ok")
     assert "Player not found" in html and 'href="?page=explorer"' in html
+
+
+# ---------------------------------------------------------------- Track Record
+def track_doc(live=True):
+    from tests.test_pages_track import build
+    t = build() if live else build(live_from=None, advice={})
+    t["meta"].update(created_at="2026-12-14T10:00:00+00:00", snapshot_ts="x", run_seconds=28.0)
+    return t
+
+
+def test_line_chart_none_breaks():
+    from app.svg import line_chart
+    img = line_chart({"You": [1, 2, None, 4, 5], "Model": [2, 3, 4, 5, 6]}, [1, 2, 3, 4, 5], 2)
+    svg = svg_of(img)
+    assert svg.count("<polyline") == 3                  # the gap splits one line in two
+    assert "replay" in svg and "You" in svg and "Model" in svg
+    assert "<svg" not in img
+
+
+def test_track_render_lines_and_replay_label():
+    from app.pages_view import render_track
+    html = render_track(track_doc(), "ok")
+    for name in ("You", "Model's own team", "Advice on your squad", "Do nothing",
+                 "PPG baseline", "Last-3 chaser", "Overall average"):
+        assert name.replace("'", "&#39;") in html or name in html
+    assert html.count('class="replay"') >= 14 and "abc+def" in html
+    links, on = nav_links(html)
+    assert len(links) == 6 and "Track Record" in html
+
+
+def test_track_advice_same_weeks_text():
+    from app.pages_view import render_track
+    html = render_track(track_doc(), "ok")
+    assert "from GW15" in html and "you 131" in html
+    none = render_track(track_doc(live=False), "ok")
+    assert "starts with the first logged gameweek" in none
+
+
+def test_track_missing_banner():
+    from app.pages_view import render_track
+    assert "No track record yet" in render_track(None, "missing")
+
+
+def test_track_words_are_accurate():
+    from app.pages_view import render_track
+    html = render_track(track_doc(), "ok")
+    assert "Your own points are real" in html
+    assert "who captained their highest-projected player" in html
+    assert html.count('class="src-p') == 7                   # sources shown on phones too
+    svg = svg_of(re.search(r'<img class="chart"[^>]+>', html).group(0))
+    assert ">+0<" not in svg

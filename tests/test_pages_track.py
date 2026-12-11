@@ -85,7 +85,7 @@ def test_track_lines_cover_same_gws():
     assert all(len(x["points"]) == 16 for x in t["lines"])
     a = line(t, "advice")
     assert a["points"][:14] == [None] * 14 and a["total"] == 100
-    assert a["you_same_weeks"] == 65 + 66
+    assert a["you_same_weeks"] == 65 + 66 and t["advice_from"] == 15
     assert line(t, "avg")["total"] == 48 * 16
     assert "abc+def" in line(t, "model")["source"]
 

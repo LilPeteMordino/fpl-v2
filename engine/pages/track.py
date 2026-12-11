@@ -118,5 +118,6 @@ def build_track(replays: pd.DataFrame, you: pd.DataFrame, avg: dict[int, float],
                           "actual": _clean(model.at[g, "chip_points"]),
                           "gw_points": _clean(model.at[g, "points"])})
     return {"schema": 1, "meta": meta, "gws": gws, "replay_gws": replay_gws, "lines": lines,
+            "advice_from": next((g for g in gws if advice.get(g) is not None), None),
             "rank": [_clean(yp.at[g, "overall_rank"]) if g in yp.index else None for g in gws],
             "by_gw": by_gw, "accuracy": accuracy, "chips": chips}

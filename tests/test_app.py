@@ -153,3 +153,28 @@ def test_app_player_page_runs(root, monkeypatch, pid, text):
     assert not at.exception
     page = "".join(e.proto.body for e in at.get("html"))
     assert text in page and "couldn't load" not in page
+
+
+@pytest.mark.parametrize("page,text", [("team", "No team data yet"),
+                                       ("explorer", "No player data yet"),
+                                       ("track", "No track record yet")])
+def test_app_pages_run_without_files(root, monkeypatch, page, text):
+    from streamlit.testing.v1 import AppTest
+    monkeypatch.setenv("FPL_DATA_ROOT", str(root))
+    at = AppTest.from_file(str(APP))
+    at.query_params["page"] = page
+    at.run(timeout=60)
+    assert not at.exception and text in "".join(e.proto.body for e in at.get("html"))
+
+
+def test_load_track_stale_only_after_newer_gameweek(root):
+    from app.data import load_track
+    ts = [r.ts for r in __import__("engine.store.snapshots", fromlist=["x"]).read_manifest(root)
+          if r.kind == "post_gw"][-1]
+    f = root / "track" / "latest.json"
+    f.parent.mkdir(parents=True)
+    f.write_text(json.dumps({"schema": 1, "meta": {"snapshot_ts": ts}}), encoding="utf-8")
+    assert load_track(root)[1] == "ok"                 # newer daily snapshots don't matter
+    f.write_text(json.dumps({"schema": 1, "meta": {"snapshot_ts": "20261201T0000Z"}}),
+                 encoding="utf-8")
+    assert load_track(root)[1] == "stale"

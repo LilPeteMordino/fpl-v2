@@ -53,3 +53,14 @@ def load_plan(root: Path) -> tuple[dict | None, str]:
 
 def load_board(root: Path) -> tuple[dict | None, str]:
     return _load_doc(root, "board")
+
+
+def load_track(root: Path) -> tuple[dict | None, str]:
+    """Written only after a finished gameweek, so it is stale when a newer post_gw snapshot
+    exists, not merely a newer daily one."""
+    root = Path(root)
+    doc, status = _load_doc(root, "track")
+    if doc is None:
+        return doc, status
+    done = [r.ts for r in read_manifest(root) if r.kind == "post_gw"]
+    return doc, "stale" if done and done[-1] > doc["meta"]["snapshot_ts"] else "ok"
