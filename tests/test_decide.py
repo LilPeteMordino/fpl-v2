@@ -217,3 +217,23 @@ def test_decision_chip_tile_lists_best_weeks(root):
     assert all(b["gw"] >= 20 for b in p["chip"]["best"])
     print(f"\nmake_decision with flag: {took:.1f}s; best: {p['chip']['best']}")
     assert took < 15
+
+
+def test_predict_logs_chip(root, monkeypatch):
+    """The squad row records the chip the screen told you to play (Track Record scores it)."""
+    import jobs.decide as decide
+    from backtest.frozen import load_frozen
+    from engine.chips.planner import ChipFlag
+    from engine.live import recommend
+    from jobs.predict import write_predictions
+    cfg, pol, _ = load_frozen()
+    rec = recommend(root, NOW, cfg, pol)
+    for chip in ("bboost", None):
+        monkeypatch.setattr(decide, "chip_flag_for",
+                            lambda *a, chip=chip, **k: ChipFlag(chip, 9.0 if chip else 0.0, {}))
+        payload = decide.make_decision(root, NOW, rec)
+        write_predictions(root, NOW, log=lambda *_: None, rec=rec, payload=payload)
+        df = pd.read_sql("select * from predictions_log order by id",
+                         sqlite3.connect(root / "app.sqlite"))
+        squad = json.loads(df.loc[df.record_type == "squad", "payload_json"].iloc[-1])
+        assert squad["chip"] == chip

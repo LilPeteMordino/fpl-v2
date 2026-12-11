@@ -122,7 +122,7 @@ def chip_tile(flag, my_chips: pd.DataFrame, chips: pd.DataFrame, gw: int) -> dic
                 best.append({"chip": c, "name": CHIP_NAMES[c], "gw": int(g),
                              "value": round(float(v), 1)})
     if flag is not None and flag.chip:
-        return {"state": "play", "best": best,
+        return {"state": "play", "best": best, "chip": flag.chip,
                 "text": f"Play {CHIP_NAMES[flag.chip]} this week: {flag.gain:+.1f} pts projected. "
                         "Best week left for it."}
     left = api.available(gw)

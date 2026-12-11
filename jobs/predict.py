@@ -60,10 +60,12 @@ def write_predictions(root: Path, now: datetime, log=print, rec=None, payload=No
     vice = int(payload["vice"]["id"]) if payload else int(rec.vice)
     rows.append((created, rec.gw, snap, ver, "captain", cap, float(xp[cap]), None))
     rows.append((created, rec.gw, snap, ver, "vice", vice, float(xp[vice]), None))
+    tile = (payload or {}).get("chip") or {}
+    chip = tile.get("chip") if tile.get("state") == "play" else None
     rows.append((created, rec.gw, snap, ver, "squad", None, float(xp.reindex(rec.xi).sum()),
                  json.dumps({"xi": rec.xi, "bench": rec.bench, "squad": rec.squad,
                              "free_transfers": rec.free_transfers, "bank": rec.bank,
-                             "notes": rec.notes})))
+                             "notes": rec.notes, "chip": chip})))
     etype = latest_table(root, "players").set_index("id")["element_type"]
     for o, n in pair_transfers(rec.outs, rec.ins, etype):
         rows.append((created, rec.gw, snap, ver, "transfer", int(n), float(rec.gain),
