@@ -48,3 +48,31 @@ def test_estimate_free_transfers_with_chips():
     chips = pd.DataFrame({"event": [3], "name": ["wildcard"]})
     # GW2: 1, GW3: 2 (banked) -> wildcard keeps 2 -> GW4: 3 -> GW4 makes 0 -> GW5: 4 -> 1 used
     assert estimate_free_transfers(hist, chips, "2025-26", 6) == 4
+
+
+NOW = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
+
+
+def test_recommend_unchanged_by_refactor(root):
+    """Values captured from recommend before the Step 5 refactor (data as of GW14)."""
+    from backtest.frozen import load_frozen
+    from engine.live import recommend
+    cfg, pol, _ = load_frozen()
+    r = recommend(root, NOW, cfg, pol)
+    assert r.gw == 15
+    assert sorted(r.squad) == [4, 68, 79, 112, 115, 124, 249, 279, 334, 366, 385, 411, 453,
+                               480, 496]
+    assert (r.outs, r.ins, r.captain, round(r.gain, 3)) == ([379, 127], [480, 249], 411, 1.568)
+    assert (r.free_transfers, r.bank) == (4, 0)
+
+
+def test_project_gws_to_38(root):
+    from backtest.frozen import load_frozen
+    from engine.live import load_inputs, project_gws
+    cfg, _, _ = load_frozen()
+    inp = load_inputs(root, NOW)
+    proj = project_gws(inp, cfg, list(range(15, 39)))
+    X = proj.pivot(index="element", columns="gw", values="xpts")
+    assert list(X.columns) == list(range(15, 39))
+    assert X.min().min() >= 0 and X.max().max() <= 30
+    assert inp.gw == 15 and len(inp.squad) == 15 and "web_name" in proj

@@ -54,7 +54,27 @@ def estimate_free_transfers(gw_history: pd.DataFrame, chips: pd.DataFrame, seaso
     return ft
 
 
-def recommend(data_root: Path, now, cfg: ModelConfig, policy: TransferPolicy) -> LiveRecommendation:
+@dataclass
+class LiveInputs:
+    """Everything the live recommendation reads, loaded once (also used by the chip planner)."""
+    gw: int
+    season: str
+    rules: object
+    players: pd.DataFrame
+    roster: pd.DataFrame
+    cands: pd.DataFrame            # element, position, team, cost
+    pos: dict
+    team: dict
+    prices: dict
+    squad: list
+    bank: int
+    ft: int
+    notes: list
+    view: HistoryView
+    avail: dict
+
+
+def load_inputs(data_root: Path, now) -> LiveInputs:
     root = Path(data_root)
     players = latest_table(root, "players")
     events = latest_table(root, "events")
@@ -66,13 +86,6 @@ def recommend(data_root: Path, now, cfg: ModelConfig, policy: TransferPolicy) ->
     roster = players.rename(columns={"id": "element", "now_cost": "value"}).assign(
         position=lambda d: d["element_type"].map(POSITIONS))
     view = HistoryView.build(data, gw, prior, roster=roster)
-    gws = [g for g in range(gw, gw + max(1, policy.horizon)) if g <= 38]
-    avail = live_availability(players)
-    proj = project(view, gws, cfg.with_(availability="given"), availability=avail)
-    names = players.set_index("id")["web_name"]
-    proj["web_name"] = proj["element"].map(names)
-    X = proj.pivot(index="element", columns="gw", values="xpts").reindex(columns=gws)
-
     picks = latest_table(root, "my_picks")
     hist = latest_table(root, "my_gw_history")
     chips = latest_table(root, "my_chips")
@@ -84,13 +97,30 @@ def recommend(data_root: Path, now, cfg: ModelConfig, policy: TransferPolicy) ->
     if picks["active_chip"].iloc[0] == "freehit":
         notes.append("last GW was a Free Hit: picks shown are the Free Hit team, not yours")
     cands = roster.rename(columns={"value": "cost"})[["element", "position", "team", "cost"]]
-    sv = {e: prices.get(e, 0) for e in squad}
-    plan = best_transfers(cands, X, {e: sv[e] for e in squad}, sv, bank, ft,
-                          rules_for(season), policy)
-    new_squad = [e for e in squad if e not in plan.outs] + plan.ins
     pos = dict(zip(roster["element"], roster["position"]))
-    xnow = X[gw].to_dict()
-    xi, bench, cap, vice = pick_lineup(new_squad, xnow, pos)
+    team = dict(zip(roster["element"], roster["team"]))
+    return LiveInputs(gw, season, rules_for(season), players, roster, cands, pos, team, prices,
+                      squad, bank, ft, notes, view, live_availability(players))
+
+
+def project_gws(inp: LiveInputs, cfg: ModelConfig, gws: list[int]) -> pd.DataFrame:
+    proj = project(inp.view, gws, cfg.with_(availability="given"), availability=inp.avail)
+    proj["web_name"] = proj["element"].map(inp.players.set_index("id")["web_name"])
+    return proj
+
+
+def recommend(data_root: Path, now, cfg: ModelConfig, policy: TransferPolicy) -> LiveRecommendation:
+    inp = load_inputs(data_root, now)
+    gw = inp.gw
+    gws = [g for g in range(gw, gw + max(1, policy.horizon)) if g <= 38]
+    proj = project_gws(inp, cfg, gws)
+    X = proj.pivot(index="element", columns="gw", values="xpts").reindex(columns=gws)
+    squad = inp.squad
+    sv = {e: inp.prices.get(e, 0) for e in squad}
+    plan = best_transfers(inp.cands, X, {e: sv[e] for e in squad}, sv, inp.bank, inp.ft,
+                          inp.rules, policy)
+    new_squad = [e for e in squad if e not in plan.outs] + plan.ins
+    xi, bench, cap, vice = pick_lineup(new_squad, X[gw].to_dict(), inp.pos)
     return LiveRecommendation(gw, proj, new_squad, plan.outs, plan.ins, plan.hits,
-                              plan.objective - plan.baseline, xi, bench, cap, vice, ft, bank,
-                              notes)
+                              plan.objective - plan.baseline, xi, bench, cap, vice, inp.ft,
+                              inp.bank, list(inp.notes))
