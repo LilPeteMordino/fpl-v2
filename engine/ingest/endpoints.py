@@ -7,6 +7,7 @@ from engine.ingest.client import FplClient
 from engine.ingest.validate import validate
 
 PERSONAL_ENTRY_FIELDS = ("player_first_name", "player_last_name")
+OVERALL_LEAGUE = 314
 
 
 def _get(c: FplClient, name: str, path: str) -> Any:
@@ -51,3 +52,8 @@ def event_live(c: FplClient, gw: int) -> dict:
 
 def element_summary(c: FplClient, element_id: int) -> dict:
     return _get(c, "element_summary", f"element-summary/{element_id}/")
+
+
+def league_standings(c: FplClient, league_id: int, page: int) -> dict:
+    """One page (50 managers) of a classic league's standings; 314 is the overall league."""
+    return _get(c, "standings", f"leagues-classic/{league_id}/standings/?page_standings={page}")

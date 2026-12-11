@@ -33,7 +33,9 @@ TOP_LEVEL = {
     "picks": ["picks", "entry_history", "active_chip"],
     "live": ["elements"],
     "element_summary": ["history", "fixtures"],
+    "standings": ["standings"],
 }
+STANDING_FIELDS = ["entry", "rank", "total"]
 
 
 def _missing(obj: dict, fields: list[str], prefix: str = "") -> list[str]:
@@ -63,6 +65,12 @@ def validate(name: str, payload: Any) -> None:
                        + _missing(payload["chips"][0], CHIP_FIELDS, "chips."))
         elif not missing and name == "live" and payload["elements"]:
             missing = _missing(payload["elements"][0]["stats"], LIVE_STAT_FIELDS, "stats.")
+        elif not missing and name == "standings":
+            res = payload["standings"].get("results") if isinstance(payload["standings"], dict) else None
+            if res is None:
+                missing = ["standings.results"]
+            else:
+                missing = sorted({m for r in res for m in _missing(r, STANDING_FIELDS, "results.")})
         elif not missing and name == "element_summary" and payload["history"]:
             missing = _missing(payload["history"][0], HISTORY_ROW_FIELDS, "history.")
     if missing:

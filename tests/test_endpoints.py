@@ -43,3 +43,31 @@ def test_strip_personal_drops_names():
 def test_golden_entry_has_no_personal_names(golden):
     e = golden("entry")
     assert "player_first_name" not in e and "player_last_name" not in e
+
+
+class _FakeClient:
+    def __init__(self, payload):
+        self.payload, self.paths = payload, []
+
+    def get_json(self, path):
+        self.paths.append(path)
+        return self.payload
+
+
+def test_league_standings_validates(golden):
+    c = _FakeClient(golden("standings"))
+    out = endpoints.league_standings(c, endpoints.OVERALL_LEAGUE, 2)
+    assert len(out["standings"]["results"]) == 50
+    assert c.paths == ["leagues-classic/314/standings/?page_standings=2"]
+
+
+def test_league_standings_missing_field_raises(golden):
+    s = copy.deepcopy(golden("standings"))
+    del s["standings"]["results"][7]["total"]
+    with pytest.raises(SchemaError, match="results.total"):
+        endpoints.league_standings(_FakeClient(s), 314, 2)
+
+
+def test_golden_standings_has_no_names(golden):
+    for r in golden("standings")["standings"]["results"]:
+        assert r["player_name"] == "x" and r["entry_name"] == "x"
