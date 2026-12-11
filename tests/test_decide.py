@@ -31,7 +31,7 @@ def test_write_decision_files(root):
     ts = read_manifest(root)[-1].ts
     assert path == root / "decisions" / "2026-27" / f"{ts}.json"
     assert path.read_bytes() == latest.read_bytes()
-    assert json.loads(latest.read_text(encoding="utf-8"))["schema"] == 1
+    assert json.loads(latest.read_text(encoding="utf-8"))["schema"] == 2
 
 
 def test_screen_matches_log(root):
@@ -86,3 +86,48 @@ def test_forced_refresh_runs_after_snapshot(monkeypatch, tmp_path):
     monkeypatch.setattr(jobs.tick, "after_snapshot", lambda kind, root, now: calls.append((kind, root)))
     jobs.refresh.main(["--kind", "pre_deadline", "--data-root", str(tmp_path)])
     assert calls == [("pre_deadline", tmp_path.resolve())]
+
+
+def test_rank_layer_failure_still_writes_decision(root, monkeypatch, capsys):
+    import engine.rank.layer
+    from jobs.decide import write_decision
+
+    def boom(*a, **k):
+        raise RuntimeError("sample broken")
+    monkeypatch.setattr(engine.rank.layer, "rank_context", boom)
+    path = write_decision(root, NOW, log=lambda *_: None)
+    p = json.loads(path.read_text(encoding="utf-8"))
+    assert p["ownership"] is None and p["schema"] == 2
+    assert "::warning::rank layer failed" in capsys.readouterr().out
+
+
+def test_log_follows_chase_captain(root, monkeypatch):
+    import engine.rank.layer
+    from backtest.frozen import load_frozen
+    from engine.live import recommend
+    from jobs.decide import write_decision
+    from jobs.predict import write_predictions
+    from tests.test_decision import _rank
+    cfg, pol, _ = load_frozen()
+    rec = recommend(root, NOW, cfg, pol)
+    monkeypatch.setattr(engine.rank.layer, "rank_context",
+                        lambda root, rec, now: _rank(rec, "chase"))
+    payload = json.loads(write_decision(root, NOW, rec, log=lambda *_: None)
+                         .read_text(encoding="utf-8"))
+    assert payload["captain"]["id"] != rec.captain
+    write_predictions(root, NOW, log=lambda *_: None, rec=rec, payload=payload)
+    df = pd.read_sql("select * from predictions_log", sqlite3.connect(root / "app.sqlite"))
+    assert int(df.loc[df.record_type == "captain", "element_id"].iloc[0]) == payload["captain"]["id"]
+    assert int(df.loc[df.record_type == "vice", "element_id"].iloc[0]) == payload["vice"]["id"]
+
+
+def test_after_snapshot_pre_deadline_logs_payload_captain(root, monkeypatch):
+    import engine.rank.layer
+    from jobs.tick import after_snapshot
+    from tests.test_decision import _rank
+    monkeypatch.setattr(engine.rank.layer, "rank_context",
+                        lambda root, rec, now: _rank(rec, "chase"))
+    after_snapshot("pre_deadline", root, NOW)
+    payload = json.loads((root / "decisions" / "latest.json").read_text(encoding="utf-8"))
+    df = pd.read_sql("select * from predictions_log", sqlite3.connect(root / "app.sqlite"))
+    assert int(df.loc[df.record_type == "captain", "element_id"].iloc[0]) == payload["captain"]["id"]

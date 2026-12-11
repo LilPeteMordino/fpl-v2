@@ -114,7 +114,7 @@ def _build(rec, t, snap):
 def test_build_decision_real_gw15(real):
     rec, t, snap = real
     p = _build(rec, t, snap)
-    assert p["schema"] == 1 and p["meta"]["gw"] == 15
+    assert p["schema"] == 2 and p["meta"]["gw"] == 15
     assert len(p["xi"]) == 11 and len(p["bench"]) == 4
     assert p["bench"][0]["pos"] == "GK"
     caps = [x for x in p["xi"] if x["role"] == "C"]
@@ -153,3 +153,72 @@ def test_transfers_sorted_and_points_gain(real):
     gains = [tr["gain"] for tr in p["transfers"]]
     assert gains == sorted(gains, reverse=True)
     assert p["summary"]["gain_points"] == round(sum(gains) - 4 * p["summary"]["hits"], 1)
+
+
+def _rank(rec, recommended="protect", chase=True):
+    proj = rec.projections[rec.projections["gw"] == rec.gw].drop_duplicates("element")
+    x = proj.set_index("element")["xpts"]
+    xi = sorted(rec.xi, key=lambda e: -x[e])
+    blk = lambda e, m: {"id": int(e), "xpts": float(x[e]), "eo_near": 50.0, "eo_top": 80.0,
+                        "captain_eo_near": 30.0, "captain_eo_top": 60.0, "rank_mean": m,
+                        "rank_p10": m - 100000.0, "rank_p90": m + 100000.0}
+    eo = {int(e): {"near": 12.5, "top": 40.0} for e in rec.squad}
+    diff = [{"id": 999, "name": "<b>Diff</b>", "pos": "MID", "team": 1, "price": 55,
+             "eo_near": 3.1, "xpts5": 25.0, "xpts": 5.0, "xmins": 85.0, "haul_pct": 12.0,
+             "variance": "Medium", "replaces": "Someone", "replaces_id": 1, "why": "w"}]
+    return {"sample": {"gw": rec.gw - 1, "n_near": 1000, "n_top": 1000,
+                       "taken_at": "2026-12-05T12:00:00+00:00", "captain_hit_rate": 0.7},
+            "eo": eo,
+            "captain": {"protect": blk(xi[0], 20000.0),
+                        "chase": blk(xi[3], 30000.0 if recommended == "chase" else -10000.0)
+                        if chase else None, "recommended": recommended},
+            "differentials": diff}
+
+
+def _build_r(rec, t, snap, rank):
+    return build_decision(rec, t["players"], t["teams"], t["fixtures"], t["my_chips"], t["chips"],
+                          season=snap.season, snapshot_ts=snap.ts, snapshot_kind=snap.kind,
+                          deadline="2026-12-12T13:30:00Z", model_version="test", now=NOW,
+                          rank=rank)
+
+
+def test_build_decision_without_rank_has_null_blocks(real):
+    rec, t, snap = real
+    p = _build(rec, t, snap)
+    assert p["ownership"] is None and p["differentials"] == []
+    assert "protect" not in p["captain"]
+    assert all(x["eo_near"] is None and x["eo_top"] is None for x in p["xi"] + p["bench"])
+
+
+def test_build_decision_with_rank_protect(real):
+    rec, t, snap = real
+    r = _rank(rec)
+    p = _build_r(rec, t, snap, r)
+    assert p["ownership"] == r["sample"]
+    c = p["captain"]
+    assert c["recommended"] == "protect" and c["id"] == c["protect"]["id"]
+    assert c["protect"]["name"] and c["protect"]["fixture"] and c["chase"]["name"]
+    assert all(x["eo_near"] == 12.5 and x["eo_top"] == 40.0 for x in p["xi"])
+    d = p["differentials"][0]
+    assert d["team"] == t["teams"].set_index("id").at[1, "short_name"] and d["fixture"]
+
+
+def test_build_decision_chase_recommended_moves_captain(real):
+    rec, t, snap = real
+    r = _rank(rec, "chase")
+    p = _build_r(rec, t, snap, r)
+    chase = r["captain"]["chase"]["id"]
+    assert p["captain"]["id"] == chase
+    assert next(x for x in p["xi"] if x["role"] == "C")["id"] == chase
+    assert p["summary"]["headline"].endswith(f"Captain {p['captain']['name']}.")
+    proj = rec.projections[rec.projections["gw"] == rec.gw].drop_duplicates("element")
+    x = proj.set_index("element")["xpts"]
+    best_other = max((e for e in rec.xi if e != chase), key=lambda e: x[e])
+    assert p["vice"]["id"] == best_other
+
+
+def test_build_decision_no_chase(real):
+    rec, t, snap = real
+    p = _build_r(rec, t, snap, _rank(rec, chase=False))
+    assert p["captain"]["chase"] is None
+    json.dumps(p)

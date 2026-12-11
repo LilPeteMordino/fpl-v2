@@ -27,8 +27,10 @@ def model_version(frozen_hash: str) -> str:
     return f"{sha or 'nogit'}+{frozen_hash}"
 
 
-def write_predictions(root: Path, now: datetime, log=print, rec=None) -> int:
-    """rec: reuse a recommendation already made (so the screen and the log match)."""
+def write_predictions(root: Path, now: datetime, log=print, rec=None, payload=None) -> int:
+    """rec: reuse a recommendation already made (so the screen and the log match).
+    payload: the decision payload written from it; its captain and vice (which the rank
+    layer may change to the Chase pick) are what gets logged."""
     cfg, pol, h = load_frozen()
     rec = rec or recommend(root, now, cfg, pol)
     ver = model_version(h)
@@ -39,9 +41,10 @@ def write_predictions(root: Path, now: datetime, log=print, rec=None) -> int:
              json.dumps({"xmins": round(float(r.xmins), 1), "why": r.why}))
             for r in p.itertuples()]
     xp = p.set_index("element")["xpts"]
-    rows.append((created, rec.gw, snap, ver, "captain", int(rec.captain),
-                 float(xp[rec.captain]), None))
-    rows.append((created, rec.gw, snap, ver, "vice", int(rec.vice), float(xp[rec.vice]), None))
+    cap = int(payload["captain"]["id"]) if payload else int(rec.captain)
+    vice = int(payload["vice"]["id"]) if payload else int(rec.vice)
+    rows.append((created, rec.gw, snap, ver, "captain", cap, float(xp[cap]), None))
+    rows.append((created, rec.gw, snap, ver, "vice", vice, float(xp[vice]), None))
     rows.append((created, rec.gw, snap, ver, "squad", None, float(xp.reindex(rec.xi).sum()),
                  json.dumps({"xi": rec.xi, "bench": rec.bench, "squad": rec.squad,
                              "free_transfers": rec.free_transfers, "bank": rec.bank,
@@ -57,8 +60,8 @@ def write_predictions(root: Path, now: datetime, log=print, rec=None) -> int:
             "record_type, element_id, projected_points, payload_json) VALUES (?,?,?,?,?,?,?,?)",
             rows)
     names = rec.projections.drop_duplicates("element").set_index("element")["web_name"]
-    log(f"  GW{rec.gw} predictions: {len(p)} players; captain {names.get(rec.captain)}, "
-        f"vice {names.get(rec.vice)}; transfers "
+    log(f"  GW{rec.gw} predictions: {len(p)} players; captain {names.get(cap)}, "
+        f"vice {names.get(vice)}; transfers "
         f"{[(names.get(o), names.get(i)) for o, i in pair_transfers(rec.outs, rec.ins, etype)] or 'none'}"
         f" (gain {rec.gain:+.1f} over look-ahead, hits {rec.hits}); model {ver}")
     return len(rows)

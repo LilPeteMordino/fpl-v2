@@ -18,7 +18,7 @@ def _usable(path: Path, newest_ts: str) -> dict | None:
         p = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    ok = (isinstance(p, dict) and p.get("schema") == SCHEMA_VERSION
+    ok = (isinstance(p, dict) and p.get("schema") in (1, SCHEMA_VERSION)
           and p.get("meta", {}).get("snapshot_ts") == newest_ts)
     return p if ok else None
 

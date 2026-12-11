@@ -79,3 +79,31 @@
   .fl .bench{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fl .tile .v{font-size:26px}
 }
+
+/* Step 4: rank layer */
+.fl .tag.unval{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.fl .eo{font-size:11px;margin-top:2px}
+.fl .pc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fl .pcol{border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;background:rgba(255,255,255,.02)}
+.fl .pcol.rec{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.fl .pcol .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.fl .recchip{background:var(--accent);color:#0B1020;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:600;letter-spacing:.04em}
+.fl .rk{font-size:22px;font-weight:600;margin-top:10px}
+.fl .rk small{font-size:12px;font-weight:400;color:var(--muted)}
+.fl .rbar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.06);margin:8px 0 6px}
+.fl .rbar .zero{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.fl .rbar .span{position:absolute;top:0;bottom:0;border-radius:4px;background:rgba(200,242,90,.35)}
+.fl .rbar .mk{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1px;border-radius:2px;background:var(--accent)}
+.fl .diff{border-top:1px solid rgba(255,255,255,.06);padding-top:10px}
+.fl .dline{display:flex;align-items:center;gap:14px}
+.fl .dline .side{flex:1;min-width:0}
+.fl .dstat{text-align:right;min-width:64px}
+.fl .dstat .num{font-size:16px;font-weight:600}
+.fl .var{font-size:11px;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.fl .var.vlow{background:rgba(110,231,168,.12);color:var(--ok)}
+.fl .var.vmedium{background:rgba(255,179,92,.12);color:var(--warn)}
+.fl .var.vhigh{background:rgba(255,155,133,.14);color:var(--out)}
+@media (max-width:600px){
+  .fl .pc{grid-template-columns:1fr}
+  .fl .dline{flex-wrap:wrap}
+}

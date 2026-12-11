@@ -28,7 +28,7 @@ def test_load_decision_prefers_file(root):
     from jobs.decide import write_decision
     write_decision(root, NOW, log=lambda *_: None)
     payload, live = load_decision(root, NOW)
-    assert live is False and payload["schema"] == 1
+    assert live is False and payload["schema"] == 2
 
 
 @pytest.mark.parametrize("breakage", ["missing", "not_json", "old_schema", "old_snapshot"])
@@ -48,7 +48,7 @@ def test_load_decision_fallbacks(root, breakage):
             p["meta"]["snapshot_ts"] = "20261201T0600Z"
             latest.write_text(json.dumps(p), encoding="utf-8")
     payload, live = load_decision(root, NOW)
-    assert live is True and payload["schema"] == 1 and len(payload["xi"]) == 11
+    assert live is True and payload["schema"] == 2 and len(payload["xi"]) == 11
 
 
 def test_app_runs(root, monkeypatch):
@@ -69,3 +69,17 @@ def test_chrome_css_does_not_hide_page_footer():
     style = src[src.index("<style>"):src.index("</style>")]
     # a bare `footer` selector would also hide the screen's own footer (notes, model line)
     assert not re.search(r"(^|[\s,])footer\s*[,{]", style)
+
+
+def test_load_decision_accepts_v1_file(root):
+    from app.data import load_decision
+    from jobs.decide import write_decision
+    latest = root / "decisions" / "latest.json"
+    write_decision(root, NOW, log=lambda *_: None)
+    p = json.loads(latest.read_text(encoding="utf-8"))
+    p["schema"] = 1
+    for k in ("ownership", "differentials"):
+        p.pop(k)
+    latest.write_text(json.dumps(p), encoding="utf-8")
+    payload, live = load_decision(root, NOW)
+    assert live is False and payload["schema"] == 1

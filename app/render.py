@@ -48,6 +48,28 @@ def money(tenths: int) -> str:
     return f"£{tenths / 10:.1f}m"
 
 
+def rank_change(v: float) -> str:
+    """+120k / −40k / ±0 / +1.25M (places; positive = you climb)."""
+    a = abs(float(v))
+    if a >= 1_000_000:
+        body = f"{a / 1_000_000:.2f}M"
+    else:
+        k = int(a / 1000 + 0.5)
+        if k == 0:
+            return "±0"
+        body = f"{k}k"
+    return ("+" if v > 0 else "−") + body
+
+
+def _bar(block: dict, span: float) -> dict:
+    """Left/width/marker percentages for a p10-p90 range bar on a symmetric scale."""
+    s = span or 1.0
+    pos = lambda v: max(0.0, min(100.0, (float(v) + s) / (2 * s) * 100))
+    lo, hi = pos(block["rank_p10"]), pos(block["rank_p90"])
+    return {"left": round(lo, 1), "width": round(max(hi - lo, 1.0), 1),
+            "mean": round(pos(block["rank_mean"]), 1)}
+
+
 def render(payload: dict, freshness: dict, now: datetime, live_computed: bool = False) -> str:
     p = payload
     s = p["summary"]
@@ -56,6 +78,13 @@ def render(payload: dict, freshness: dict, now: datetime, live_computed: bool = 
     passed = _parse(p["meta"]["deadline"]) <= now
     lines = [[x for x in p["xi"] if x["pos"] == pos] for pos in POS_ORDER]
     cap_detail = next((x["why"] for x in p["xi"] if x["id"] == p["captain"]["id"]), "")
+    picks = [b for b in (p["captain"].get("protect"), p["captain"].get("chase")) if b]
+    span = max([abs(float(b[k])) for b in picks for k in ("rank_p10", "rank_p90")] or [1.0])
+    own = p.get("ownership")
+    hit = own.get("captain_hit_rate") if own else None
+    sample_txt = (f"Ownership sample: GW{own['gw']}, {own['n_near']} + {own['n_top']} managers, "
+                  f"taken {_fmt(_parse(own['taken_at']))}; captain model: "
+                  + (f"{hit * 100:.0f}% right last GW" if hit is not None else "n/a")) if own else ""
     return _env.get_template("decision.html.j2").render(
         p=p, css=_css, money=money, live_computed=live_computed,
         head1=first + ".", head2=rest,
@@ -66,4 +95,5 @@ def render(payload: dict, freshness: dict, now: datetime, live_computed: bool = 
         deadline_txt=_fmt(_parse(p["meta"]["deadline"])),
         ft_left=max(s["ft_before"] - s["n_transfers"], 0), bank=money(s["bank_after"]),
         lines=[ln for ln in lines if ln], bench_labels=["GK", "1st", "2nd", "3rd"],
-        cap_detail=cap_detail)
+        cap_detail=cap_detail, rank_change=rank_change, bar=lambda b: _bar(b, span),
+        sample_txt=sample_txt)

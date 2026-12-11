@@ -8,6 +8,7 @@ Exit codes: 0 = ok or nothing due or FPL mid-update (retried next tick); 1 = fai
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,18 +24,19 @@ from jobs.schedule import decide
 def after_snapshot(kind: str, root: Path, now: datetime) -> None:
     """Decision file after every snapshot; predictions before a deadline, scoring after a
     gameweek. Each step is separate and never blocks a snapshot."""
-    rec = None
+    rec = payload = None
     try:
         import jobs.decide as decide
         cfg, pol, _ = decide.load_frozen()
         rec = decide.recommend(root, now, cfg, pol)
-        decide.write_decision(root, now, rec)
+        path = decide.write_decision(root, now, rec)
+        payload = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001 - logged, snapshot already safe
         print(f"::warning::decision after {kind} failed: {type(exc).__name__}: {exc}")
     try:
         if kind == "pre_deadline":
             from jobs.predict import write_predictions
-            write_predictions(root, now, rec=rec)
+            write_predictions(root, now, rec=rec, payload=payload)
         elif kind == "post_gw":
             from jobs.score import score_predictions
             score_predictions(root, now)

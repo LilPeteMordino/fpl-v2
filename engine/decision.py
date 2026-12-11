@@ -14,7 +14,7 @@ from engine.model.project import PARTS
 from engine.rules import rules_for
 from engine.sim.squad import roll_free_transfers
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 POS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
 POS_ORDER = ["GK", "DEF", "MID", "FWD"]
 PART_LABELS = {"pts_app": "appearance", "pts_att": "goals and assists",
@@ -129,7 +129,8 @@ def chip_state(my_chips: pd.DataFrame, chips: pd.DataFrame, gw: int) -> dict:
 def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd.DataFrame,
                    my_chips: pd.DataFrame, chips: pd.DataFrame, *, season: str,
                    snapshot_ts: str, snapshot_kind: str, deadline: str, model_version: str,
-                   now: datetime) -> dict:
+                   now: datetime, rank: dict | None = None) -> dict:
+    """rank: engine.rank.layer.rank_context output, or None (no ownership sample yet)."""
     gw = rec.gw
     short = dict(zip(teams["id"].astype(int), teams["short_name"]))
     pl = players.set_index("id")
@@ -138,9 +139,18 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
     now_rows = proj[proj["gw"] == gw].drop_duplicates("element").set_index("element")
     by_gw = proj.pivot_table(index="element", columns="gw", values="xpts")
 
+    eo = (rank or {}).get("eo") or {}
+    rcap = (rank or {}).get("captain")
+    xnow = now_rows["xpts"].astype(float)
+    cap_id, vice_id = rec.captain, rec.vice
+    if rcap:
+        cap_id = rcap[rcap["recommended"]]["id"]
+        vice_id = max((e for e in rec.xi if e != cap_id), key=lambda e: (xnow.get(e, 0.0), -e))
+
     def entry(e, role=""):
         p, r = pl.loc[e], now_rows.loc[e] if e in now_rows.index else {}
-        return {"id": int(e), "name": str(p["web_name"]), "pos": POS[int(p["element_type"])],
+        o = eo.get(int(e)) or eo.get(str(int(e))) or {}
+        return {"eo_near": o.get("near"), "eo_top": o.get("top"),"id": int(e), "name": str(p["web_name"]), "pos": POS[int(p["element_type"])],
                 "team": short.get(int(p["team"]), "?"),
                 "fixture": fixture_text(int(p["team"]), gw, fixtures, short),
                 "price": int(p["now_cost"]), "xpts": round(float(r.get("xpts", 0.0)), 2),
@@ -148,7 +158,7 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
                 "role": role, "why": player_why(r) if len(r) else ""}
 
     def role(e):
-        return "C" if e == rec.captain else "VC" if e == rec.vice else ""
+        return "C" if e == cap_id else "VC" if e == vice_id else ""
 
     xi = sorted((entry(e, role(e)) for e in rec.xi),
                 key=lambda x: (POS_ORDER.index(x["pos"]), -x["xpts"]))
@@ -181,10 +191,22 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
     n = len(pairs)
     ft_after = roll_free_transfers(max(rec.free_transfers - n, 0), rules, gw + 1)
     bank_after = int(rec.bank + sum(flow.values()))
-    cap, vice = entry(rec.captain, "C"), entry(rec.vice, "VC")
+    cap, vice = entry(cap_id, "C"), entry(vice_id, "VC")
     top3 = sorted(xi, key=lambda x: -x["xpts"])[:3]
     cap["why"] = ("Top projections in your XI: "
                   + ", ".join(f"{x['name']} {x['xpts']:.1f}" for x in top3) + ".")
+    if rcap:
+        def pick(b):
+            if b is None:
+                return None
+            e = entry(b["id"])
+            return {**b, "name": e["name"], "team": e["team"], "fixture": e["fixture"]}
+        cap.update(protect=pick(rcap["protect"]), chase=pick(rcap["chase"]),
+                   recommended=rcap["recommended"])
+    diffs = []
+    for d in (rank or {}).get("differentials") or []:
+        diffs.append({**d, "team": short.get(int(d["team"]), "?"),
+                      "fixture": fixture_text(int(d["team"]), gw, fixtures, short)})
     projected = sum(x["xpts"] for x in xi) + cap["xpts"]
     headline = (f"Make {n} transfer{'s' if n != 1 else ''}. Captain {cap['name']}." if n
                 else f"No transfers. Captain {cap['name']}.")
@@ -226,4 +248,6 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
         "alerts": build_alerts(list(rec.squad), list(rec.xi), players,
                                proj[proj["gw"] == gw]),
         "notes": list(rec.notes),
+        "ownership": (rank or {}).get("sample"),
+        "differentials": diffs,
     }

@@ -1,4 +1,4 @@
-"""Write the Decision Screen's payload for the next deadline (Step 3).
+"""Write the Decision Screen's payload for the next deadline (Steps 3-4).
 
     python -m jobs.decide        (also run by jobs.tick after every snapshot)
 
@@ -30,10 +30,16 @@ def make_decision(root: Path, now: datetime, rec=None) -> dict:
                                             "chips", "events")}
     ev = t["events"]
     deadline = str(ev.loc[ev["id"] == rec.gw, "deadline_time"].iloc[0])
+    rank = None
+    try:
+        import engine.rank.layer as layer
+        rank = layer.rank_context(root, rec, now)
+    except Exception as exc:  # noqa: BLE001 - the screen still works without the rank layer
+        print(f"::warning::rank layer failed: {type(exc).__name__}: {exc}")
     return build_decision(rec, t["players"], t["teams"], t["fixtures"], t["my_chips"],
                           t["chips"], season=snap.season, snapshot_ts=snap.ts,
                           snapshot_kind=snap.kind, deadline=deadline,
-                          model_version=model_version(h), now=now)
+                          model_version=model_version(h), now=now, rank=rank)
 
 
 def _write(path: Path, text: str) -> None:

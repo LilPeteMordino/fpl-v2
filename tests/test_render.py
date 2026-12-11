@@ -69,3 +69,55 @@ def test_render_survives_st_html_sanitiser():
     assert "<svg" not in html and "<link" not in html
     assert "@import url('https://fonts.googleapis.com/css2?family=Inter" in html
     assert "→" in html
+
+
+V2 = json.loads((Path(__file__).parent / "golden" / "decision_gw15_v2.json")
+                .read_text(encoding="utf-8"))
+
+
+def test_render_v2_rank_blocks():
+    html = render(V2, FRESH, BEFORE)
+    for s in ("Protect", "Chase", "Recommended", "Unvalidated", "near you", "top 10k",
+              "Differentials worth a look", "captain model: 70% right last GW",
+              "1000 + 1000 managers"):
+        assert s in html, s
+    assert "Ownership (EO) and Protect/Chase arrive in Step 4" not in html
+    assert V2["captain"]["chase"]["name"] in html
+
+
+def test_rank_change_formats():
+    from app.render import rank_change
+    assert rank_change(120000.0) == "+120k"
+    assert rank_change(-40000.0) == "−40k"
+    assert rank_change(0.0) == "±0"
+    assert rank_change(1_250_000.0) == "+1.25M"
+    assert rank_change(-500.0) == "−1k"
+
+
+def test_render_v2_escapes_differential_name():
+    p = copy.deepcopy(V2)
+    p["differentials"][0]["name"] = "<b>x</b>"
+    html = render(p, FRESH, BEFORE)
+    assert "<b>x</b>" not in html and "&lt;b&gt;x&lt;/b&gt;" in html
+
+
+def test_render_v2_no_chase():
+    p = copy.deepcopy(V2)
+    p["captain"]["chase"] = None
+    assert "No real chase option this week" in render(p, FRESH, BEFORE)
+
+
+def test_render_v2_without_sample():
+    p = copy.deepcopy(V2)
+    p["ownership"] = None
+    p["differentials"] = []
+    for k in ("protect", "chase", "recommended"):
+        p["captain"].pop(k)
+    html = render(p, FRESH, BEFORE)
+    assert f"Ownership sample arrives after the GW{p['meta']['gw']} deadline." in html
+    assert "Protect" not in html and "Differentials worth a look" not in html
+
+
+def test_render_v1_still_works():
+    html = render(PAYLOAD, FRESH, BEFORE)
+    assert "Protect" not in html and PAYLOAD["captain"]["name"] in html

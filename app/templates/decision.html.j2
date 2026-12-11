@@ -1,6 +1,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
 {{ css | safe }}</style>
+{% macro eo(x) %}{% if x.eo_near is defined and x.eo_near is not none %}<div class="muted eo">EO {{ '%.0f' % x.eo_near }}% near you{% if x.eo_top is not none %} · {{ '%.0f' % x.eo_top }}% top 10k{% endif %}</div>{% endif %}{% endmacro %}
 <div class="fl{% if passed %} passed{% endif %}">
 <div class="wrap">
 
@@ -43,9 +44,9 @@
     {% for t in p.transfers %}
     <div class="tr">
       <div class="trline">
-        <div class="side"><div class="muted">Out</div><div class="pname outn">{{ t.out.name }}</div><div class="muted">{{ t.out.team }} · {{ t.out.pos }} · {{ money(t.out.price) }}</div></div>
+        <div class="side"><div class="muted">Out</div><div class="pname outn">{{ t.out.name }}</div><div class="muted">{{ t.out.team }} · {{ t.out.pos }} · {{ money(t.out.price) }}</div>{{ eo(t.out) }}</div>
         <span class="arrow" aria-hidden="true">→</span>
-        <div class="side"><div class="muted">In</div><div class="pname inn">{{ t.in.name }}</div><div class="muted">{{ t.in.team }} · {{ t.in.pos }} · {{ money(t.in.price) }}</div></div>
+        <div class="side"><div class="muted">In</div><div class="pname inn">{{ t.in.name }}</div><div class="muted">{{ t.in.team }} · {{ t.in.pos }} · {{ money(t.in.price) }}</div>{{ eo(t.in) }}</div>
         <div class="gain num">{{ '%+.1f' % t.gain }}</div>
       </div>
       <details><summary>Why</summary><div class="body">
@@ -60,6 +61,55 @@
     <div class="muted">Based on your squad at the GW{{ p.meta.gw - 1 }} deadline. Already made these? You're done.</div>
   </div>
 
+  {% if p.ownership is defined and p.ownership %}
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div class="head"><div class="lbl">Differentials worth a look</div><span class="tag unval">Unvalidated</span></div>
+    <div class="muted">EO under 10% near you, 75+ expected minutes, affordable with one transfer.</div>
+    {% for d in p.differentials %}
+    <div class="diff">
+      <div class="dline">
+        <div class="side"><div class="pname">{{ d.name }}</div><div class="muted">{{ d.team }} · {{ d.pos }} · {{ money(d.price) }} · {{ d.fixture }}</div></div>
+        <div class="dstat"><div class="num">{{ '%.1f' % d.eo_near }}%</div><div class="muted">EO near you</div></div>
+        <div class="dstat"><div class="num">{{ '%.1f' % d.xpts5 }}</div><div class="muted">next {{ p.meta.horizon[1] - p.meta.horizon[0] + 1 }} GWs</div></div>
+        <span class="var v{{ d.variance | lower }}">{{ d.variance }} variance</span>
+      </div>
+      <details><summary>Why</summary><div class="body"><div>{{ d.why }}. Would replace {{ d.replaces }}.</div><div class="muted">Chance of 10+ points next GW: {{ '%.0f' % d.haul_pct }}%. Expected minutes {{ '%.0f' % d.xmins }}.</div></div></details>
+    </div>
+    {% else %}
+    <div class="muted">No differential clears the bar this week.</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if p.captain.protect is defined and p.captain.protect %}
+  <div class="card" style="display:flex;flex-direction:column;gap:14px">
+    <div class="head"><div class="lbl">Captaincy</div><span class="tag unval">Unvalidated</span></div>
+    <div class="pc">
+      {% for kind, b in [('Protect', p.captain.protect), ('Chase', p.captain.chase)] %}
+      {% set is_rec = p.captain.recommended == kind | lower %}
+      <div class="pcol{% if is_rec %} rec{% endif %}">
+        <div class="k">{{ kind }}{% if is_rec %} <span class="recchip">Recommended</span>{% endif %}</div>
+        {% if b %}
+        <div class="big num">{{ b.name }}</div>
+        <div style="font-size:13px;margin-top:2px">{{ b.fixture }} · <strong>{{ '%.1f' % b.xpts }}</strong> pts</div>
+        <div class="muted" style="margin-top:6px">EO {{ '%.0f' % b.eo_near }}% near you · {{ '%.0f' % b.eo_top }}% top 10k</div>
+        <div class="rk num">{{ rank_change(b.rank_mean) }} <small>places expected</small></div>
+        {% set r = bar(b) %}
+        <div class="rbar"><span class="zero"></span><span class="span" style="left:{{ r.left }}%;width:{{ r.width }}%"></span><span class="mk" style="left:{{ r.mean }}%"></span></div>
+        <div class="muted">Likely {{ rank_change(b.rank_p10) }} to {{ rank_change(b.rank_p90) }}</div>
+        {% else %}
+        <div class="muted" style="margin-top:6px">No real chase option this week.</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="muted">Vice: <strong style="color:var(--soft)">{{ p.vice.name }}</strong> · {{ p.vice.fixture }} · {{ '%.1f' % p.vice.xpts }} pts</div>
+    <details><summary>Why</summary><div class="body">
+      <div>{{ p.captain.why }}</div>
+      <div class="muted" style="margin-top:6px">Protect is the captain with the smallest downside, Chase the one with the biggest upside; the one with the better expected rank change is recommended. Worked out from 5,000 simulated gameweeks against {{ p.ownership.n_near }} sampled managers near your rank. Not modelled yet: teammates scoring together, and autosubs.</div>
+    </div></details>
+  </div>
+  {% else %}
   <div class="card" style="display:flex;flex-direction:column;gap:14px">
     <div class="lbl">Captaincy</div>
     <div class="caps">
@@ -67,8 +117,9 @@
       <div class="vc"><div class="lbl">Vice</div><div class="big num">{{ p.vice.name }}</div><div style="font-size:13px;margin-top:2px;color:var(--soft)">{{ p.vice.fixture }} · <strong>{{ '%.1f' % p.vice.xpts }}</strong> pts</div></div>
     </div>
     <details><summary>Why</summary><div class="body"><div>{{ p.captain.why }}</div><div class="muted" style="margin-top:6px">{{ p.captain.name }}: {{ cap_detail }}</div></div></details>
-    <div class="muted">Ownership (EO) and Protect/Chase arrive in Step 4.</div>
+    {% if p.schema is defined and p.schema >= 2 %}<div class="muted">Ownership sample arrives after the GW{{ p.meta.gw }} deadline.</div>{% endif %}
   </div>
+  {% endif %}
 
 </div>
 <div class="col">
@@ -77,11 +128,11 @@
     <div class="head" style="padding:20px 20px 0"><div class="lbl">Starting XI</div><div class="muted">projected points · opponent</div></div>
     <div class="pitch">
       {% for line in lines %}<div class="line">{% for x in line %}
-        <div class="pl"><div class="shirt{% if x.new %} new{% endif %}{% if x.role == 'C' %} c{% endif %}">{{ '%.1f' % x.xpts }}</div><div class="pn">{{ x.name }}{% if x.role == 'C' %} (C){% endif %}</div><div class="po">{{ x.fixture }}{% if x.new %} · new{% endif %}</div></div>
+        <div class="pl"><div class="shirt{% if x.new %} new{% endif %}{% if x.role == 'C' %} c{% endif %}">{{ '%.1f' % x.xpts }}</div><div class="pn">{{ x.name }}{% if x.role == 'C' %} (C){% endif %}</div><div class="po">{{ x.fixture }}{% if x.new %} · new{% endif %}</div>{% if x.eo_near is defined and x.eo_near is not none %}<div class="po eo">EO {{ '%.0f' % x.eo_near }}%</div>{% endif %}</div>
       {% endfor %}</div>{% endfor %}
     </div>
     <div class="list">
-      {% for x in p.xi %}<div class="lr"><span class="po" style="width:32px">{{ x.pos }}</span><span style="flex:1{% if x.new %};color:var(--accent){% endif %}">{{ x.name }}{% if x.role == 'C' %} (C){% endif %}</span><span class="po">{{ x.fixture }}</span><span class="num" style="width:34px;text-align:right">{{ '%.1f' % x.xpts }}</span></div>{% endfor %}
+      {% for x in p.xi %}<div class="lr"><span class="po" style="width:32px">{{ x.pos }}</span><span style="flex:1{% if x.new %};color:var(--accent){% endif %}">{{ x.name }}{% if x.role == 'C' %} (C){% endif %}</span><span class="po">{{ x.fixture }}</span>{% if x.eo_near is defined and x.eo_near is not none %}<span class="po" style="width:52px;text-align:right">EO {{ '%.0f' % x.eo_near }}%</span>{% endif %}<span class="num" style="width:34px;text-align:right">{{ '%.1f' % x.xpts }}</span></div>{% endfor %}
     </div>
     <div style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:10px">
       <div class="lbl">Bench, in order</div>
@@ -105,6 +156,7 @@
 
 <footer>
   {% for n in p.notes %}<div>Note: {{ n }}.</div>{% endfor %}
+  {% if sample_txt %}<div>{{ sample_txt }}</div>{% endif %}
   <div>Snapshot {{ p.meta.snapshot_ts }} ({{ p.meta.snapshot_kind }}) · model {{ p.meta.model_version }}</div>
 </footer>
 
