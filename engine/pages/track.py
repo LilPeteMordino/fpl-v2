@@ -59,7 +59,10 @@ def _total(points: list) -> float | None:
 def build_track(replays: pd.DataFrame, you: pd.DataFrame, avg: dict[int, float],
                 advice: dict[int, float], live_from: int | None, accuracy_live: dict[int, dict],
                 captain_hits: dict[int, float], meta: dict) -> dict:
-    last = int(min(replays["gw"].max(), you["gw"].max()))
+    # a week counts once every full-season line has it, so all totals cover the same weeks
+    last = int(min(replays["gw"].max(), you["gw"].max(), max(avg, default=0)))
+    if last < 1:
+        raise ValueError("no final gameweek yet")
     gws = list(range(1, last + 1))
     replay_gws = [g for g in gws if live_from is None or g < live_from]
     by = {s: d.set_index("gw")["points"].to_dict() for s, d in replays.groupby("strategy")}

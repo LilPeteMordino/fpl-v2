@@ -8,7 +8,7 @@ import pytest
 
 pytest.importorskip("streamlit")
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+from tests.pinned import DATA  # noqa: E402
 NOW = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
 APP = Path(__file__).resolve().parent.parent / "app" / "streamlit_app.py"
 

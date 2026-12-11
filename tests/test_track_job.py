@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+from tests.pinned import DATA  # noqa: E402
 NOW = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
 
 
@@ -77,3 +77,104 @@ def test_after_snapshot_track_failure_keeps_old(root, monkeypatch, capsys):
     after_snapshot("post_gw", root, NOW)
     assert json.loads(old.read_text(encoding="utf-8")) == {"schema": 1, "old": True}
     assert "::warning::track record failed: RuntimeError: replay down" in capsys.readouterr().out
+
+
+def _later_snapshot(root, ts, **tables):
+    """Add a newer daily snapshot holding the given tables."""
+    for name, df in tables.items():
+        df.assign(snapshot_ts=ts).to_parquet(
+            root / "tables" / name / "2026-27" / f"{ts}_daily.parquet", index=False)
+
+
+def _copy(root, tmp_path):
+    out = tmp_path / "copy"
+    shutil.copytree(root / "tables", out / "tables")
+    shutil.copy(root / "manifest.jsonl", out / "manifest.jsonl")
+    return out
+
+
+def test_known_fixtures_follow_the_deadlines(root, tmp_path):
+    """Each week sees the fixture list as it stood before that week's deadline."""
+    from engine.history.own import known_fixtures
+    from engine.store.snapshots import latest_table
+    r = _copy(root, tmp_path)
+    fx = latest_table(r, "fixtures")
+    moved = fx[fx["event"] == 25]["id"].head(4).tolist()
+    fx.loc[fx["id"].isin(moved), "event"] = 18
+    _later_snapshot(r, "20261214T0600Z", fixtures=fx)       # after GW15's deadline
+    at = known_fixtures(r, "2026-27")
+    gw_of = lambda g: at(g).set_index("fixture").loc[moved, "gw"].tolist()  # noqa: E731
+    assert gw_of(1) == gw_of(14) == gw_of(15) == [25.0] * 4
+    assert gw_of(16) == gw_of(20) == [18.0] * 4
+
+
+@pytest.mark.slow
+def test_past_weeks_survive_a_fixture_change(root, tmp_path):
+    from backtest.chip_cases import live_variant
+    from backtest.frozen import load_frozen
+    from engine.store.snapshots import latest_table
+    from jobs.track import replay
+    cfg, pol, _ = load_frozen()
+    r = _copy(root, tmp_path)
+    fx = latest_table(r, "fixtures")
+    fx.loc[fx["id"].isin(fx[fx["event"] == 25]["id"].head(4)), "event"] = 18
+    _later_snapshot(r, "20261214T0600Z", fixtures=fx)
+    s = live_variant(cfg, pol)
+    a, b = (replay(s, x, "2026-27", last_gw=8) for x in (root, r))
+    assert a["points"].tolist() == b["points"].tolist()
+    assert a["chip"].tolist() == b["chip"].tolist() and a["chip"].notna().sum() == 2
+
+
+def test_track_due_when_missing_or_behind(root, tmp_path):
+    from engine.store.snapshots import latest_table
+    from jobs.track import averages, track_due
+    r = _copy(root, tmp_path)
+    assert track_due(r)                                     # nothing written yet
+    f = r / "track" / "latest.json"
+    f.parent.mkdir()
+    f.write_text(json.dumps({"schema": 1, "gws": list(range(1, 15))}), encoding="utf-8")
+    assert not track_due(r)
+    ev = latest_table(r, "events")
+    ev.loc[ev["id"] == 15, ["finished", "data_checked"]] = [True, False]
+    _later_snapshot(r, "20261215T0600Z", events=ev)
+    assert not track_due(r) and 15 not in averages(r)       # points not final yet
+    ev.loc[ev["id"] == 15, "data_checked"] = True
+    _later_snapshot(r, "20261216T0600Z", events=ev)
+    assert track_due(r) and 15 in averages(r)
+    f.write_text("not json", encoding="utf-8")
+    assert track_due(r)
+
+
+def test_daily_snapshot_writes_a_missing_track(root, monkeypatch):
+    import jobs.board
+    import jobs.chips
+    import jobs.decide
+    import jobs.track as track
+    from jobs.tick import after_snapshot
+
+    def skip(*a, **k):
+        raise RuntimeError("not under test")
+    for mod, name in ((jobs.decide, "load_inputs"), (jobs.chips, "write_plan"),
+                      (jobs.board, "write_board")):
+        monkeypatch.setattr(mod, name, skip)
+    ran = []
+    monkeypatch.setattr(track, "write_track", lambda *a, **k: ran.append(1))
+    monkeypatch.setattr(track, "track_due", lambda root: True)
+    after_snapshot("daily", root, NOW)
+    assert ran == [1]
+    monkeypatch.setattr(track, "track_due", lambda root: False)
+    after_snapshot("daily", root, NOW)
+    assert ran == [1]
+
+
+def test_live_accuracy_uses_the_replay_rule(root):
+    """Everyone whose team plays counts, including players projected 0, as in the replay."""
+    import pandas as pd
+    import jobs.track as track
+    # ten players projected 0 who scored 50, and thirty projected in exactly the right order
+    log = pd.DataFrame({"element_id": range(1, 41),
+                        "projected_points": [0.0] * 10 + [1.0 + e / 10 for e in range(30)],
+                        "actual_points": [50.0] * 10 + [float(e) for e in range(30)]})
+    assert track.live_accuracy(log, set(range(1, 41)))["spearman"] < 0.5     # zeros count
+    assert track.live_accuracy(log, set(range(11, 41)))["spearman"] == pytest.approx(1.0)
+    assert pd.isna(track.live_accuracy(log, set(range(11, 35)))["spearman"])  # too few to rank

@@ -36,11 +36,19 @@ def _per_round(hist: pd.DataFrame, gw: int) -> pd.DataFrame:
     return h.groupby(["element", "round"])["total_points"].sum().unstack()
 
 
+def results_gw(hist: pd.DataFrame, gw: int) -> int:
+    """The newest gameweek with results: gw - 1, or earlier while that one is being played."""
+    r = hist["round"].astype(int) if len(hist) else pd.Series(dtype=int)
+    r = r[r < gw]
+    return int(r.max()) if len(r) else gw - 1
+
+
 def player_rows(players: pd.DataFrame, prev_players: pd.DataFrame | None, hist: pd.DataFrame,
                 x_now: pd.DataFrame, x5_prev: pd.Series, teams: pd.DataFrame,
                 gw: int) -> list[dict]:
     short = dict(zip(teams["id"].astype(int), teams["short_name"]))
     per = _per_round(hist, gw)
+    done = results_gw(hist, gw)
     xp = x_now.pivot_table(index="element", columns="gw", values="xpts", aggfunc="first")
     xm = x_now[x_now["gw"] == gw].drop_duplicates("element").set_index("element")["xmins"]
     prev = (prev_players.set_index("id") if prev_players is not None and len(prev_players)
@@ -50,10 +58,10 @@ def player_rows(players: pd.DataFrame, prev_players: pd.DataFrame | None, hist: 
         e = int(p.id)
         pts = per.loc[e].dropna() if e in per.index else pd.Series(dtype=float)
         pts.index = pts.index.astype(int)
-        spark_ix = [g for g in pts.index if g >= gw - SPARK_GWS]
-        form_ix = [g for g in pts.index if g >= gw - FORM_GWS]
-        last = float(pts.get(gw - 1, 0.0))
-        before = float(pts.get(gw - 2, 0.0))
+        spark_ix = [g for g in pts.index if g > done - SPARK_GWS]
+        form_ix = [g for g in pts.index if g > done - FORM_GWS]
+        last = float(pts.get(done, 0.0))
+        before = float(pts.get(done - 1, 0.0))
         xp1 = _num(xp.at[e, gw]) if e in xp.index and gw in xp.columns else 0.0
         xp5 = float(xp.loc[e].fillna(0).sum()) if e in xp.index else 0.0
         xmins = _num(xm.get(e, 0.0))
@@ -61,7 +69,8 @@ def player_rows(players: pd.DataFrame, prev_players: pd.DataFrame | None, hist: 
         d_price = d_own = 0
         if prev is not None and e in prev.index:
             d_price = int(p.now_cost) - int(prev.at[e, "now_cost"])
-            d_own = round(own - _num(prev.at[e, "selected_by_percent"]), 2)
+            was = prev.at[e, "selected_by_percent"]
+            d_own = 0 if pd.isna(was) else round(own - _num(was), 2)
         prev_x5 = x5_prev.get(e) if x5_prev is not None else None
         out.append({
             "id": e, "name": str(p.web_name), "team": short.get(int(p.team), "?"),

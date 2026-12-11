@@ -9,6 +9,7 @@
 {% if status == 'missing' or not board %}
 <div class="banner">No player data yet. It is worked out after the next data refresh.</div>
 {% else %}
+{% if waiting %}<div class="banner">GW{{ board.meta.gw - 1 }} results are not in yet. Points are up to GW{{ board.meta.results_gw }}.</div>{% endif %}
 {% if status == 'stale' %}<div class="banner">Numbers from {{ made }}; older than the latest data. They refresh after the next snapshot.</div>{% endif %}
 <section class="card">
   <form class="filters" method="get" target="_self">

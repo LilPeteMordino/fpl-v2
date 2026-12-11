@@ -143,8 +143,7 @@ def test_flag_matches_decide():
 
 @pytest.mark.slow
 def test_flag_none_before_window():
-    import pathlib
-    data = pathlib.Path(__file__).resolve().parent.parent / "data"
+    from tests.pinned import DATA as data
     if not (data / "manifest.jsonl").exists():
         pytest.skip("no snapshot data")
     from backtest.frozen import load_frozen

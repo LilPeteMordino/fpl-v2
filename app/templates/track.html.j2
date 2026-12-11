@@ -11,7 +11,7 @@
 {% else %}
 {% if status == 'stale' %}<div class="banner">Track record from {{ made }}; a newer gameweek has finished. It refreshes with the next run.</div>{% endif %}
 <section class="card">
-  <div class="head"><div class="lbl">Season so far, GW{{ t.gws[0] }}–{{ t.gws[-1] }}</div>{% if t.replay_gws %}<div class="muted">GW{{ t.replay_gws[0] }}–{{ t.replay_gws[-1] }} are a <span class="tag">replay</span>: the frozen model run back over those weeks, using only what was known before each deadline. Your own points are real.</div>{% endif %}</div>
+  <div class="head"><div class="lbl">Season so far, GW{{ t.gws[0] }}–{{ t.gws[-1] }}</div>{% if t.replay_gws %}<div class="muted">GW{{ t.replay_gws[0] }}–{{ t.replay_gws[-1] }} are a <span class="tag">replay</span>: the frozen model run back over those weeks, using only what was known before each deadline. Your own points are real.{% if fixtures_from %} Weeks before {{ fixtures_from }} use the fixture list from that day, when recording began.{% endif %}</div>{% endif %}</div>
   <div class="calwrap"><table class="cal trk">
     <tr><th>Line</th><th>Points</th><th>vs you</th><th class="src">Where it comes from</th></tr>
     {% set you = t.lines[0].total %}

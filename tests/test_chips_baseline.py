@@ -74,7 +74,7 @@ def test_baseline_survives_missing_price():
         assert w.bank_after >= 0
 
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+from tests.pinned import DATA  # noqa: E402
 
 
 @pytest.mark.slow

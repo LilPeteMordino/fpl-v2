@@ -28,3 +28,12 @@ def all_payloads():
         "live": load("live"), "live_gw": 14,
         "element_summaries": {es["history"][0]["element"]: es},
     }
+
+
+@pytest.fixture(autouse=True)
+def no_season_replay(request, monkeypatch):
+    """after_snapshot rebuilds a missing track record (~30 s); only its own tests want that."""
+    if request.module.__name__.endswith("test_track_job"):
+        return
+    import jobs.track
+    monkeypatch.setattr(jobs.track, "track_due", lambda root: False)

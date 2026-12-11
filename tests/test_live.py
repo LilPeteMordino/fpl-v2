@@ -11,7 +11,7 @@ from engine.live import estimate_free_transfers
 from jobs.predict import write_predictions
 from jobs.score import score_predictions
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+from tests.pinned import DATA  # noqa: E402
 
 
 @pytest.fixture

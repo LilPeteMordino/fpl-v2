@@ -83,7 +83,8 @@ def _v1_call(rule: V1ChipRule, gw, chips, view, data, strategy, before, after, m
 
 def simulate(strategy: Strategy, season: str, initial: list | None = None,
              last_gw: int | None = None, progress=None,
-             data_root: str | None = None) -> pd.DataFrame:
+             data_root: str | None = None, fixtures_at=None) -> pd.DataFrame:
+    """fixtures_at(gw): the fixture list known before that deadline; default, today's list."""
     data, prior = load_with_prior(season, data_root)
     rules = data.rules
     last = last_gw or data.last_gw
@@ -97,7 +98,8 @@ def simulate(strategy: Strategy, season: str, initial: list | None = None,
     meta_team: dict[int, int] = {}
     rows = []
     for gw in range(1, last + 1):
-        view = HistoryView.build(data, gw, prior)
+        seen = replace(data, fixtures=fixtures_at(gw)) if fixtures_at else data
+        view = HistoryView.build(seen, gw, prior)
         roster = view.roster()
         prices = dict(zip(roster["element"], roster["value"].astype(int)))
         last_price.update(prices)

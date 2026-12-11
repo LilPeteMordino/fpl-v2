@@ -276,3 +276,22 @@ def test_track_words_are_accurate():
     assert html.count('class="src-p') == 7                   # sources shown on phones too
     svg = svg_of(re.search(r'<img class="chart"[^>]+>', html).group(0))
     assert ">+0<" not in svg
+
+
+def test_explorer_names_the_results_week():
+    b = board()
+    b["meta"].update(gw=16, results_gw=14)
+    from app.pages_view import render_explorer
+    html = render_explorer(b, "ok", {})
+    assert ">GW14<" in html and "Last GW" not in html
+    assert "GW15 results are not in yet" in html
+    b["meta"]["results_gw"] = 15
+    assert "results are not in yet" not in render_explorer(b, "ok", {})
+
+
+def test_track_says_where_fixtures_come_from():
+    from app.pages_view import render_track
+    t = track_doc()
+    t["meta"]["fixtures_from"] = "2026-12-09"
+    html = render_track(t, "ok")
+    assert "9 Dec" in html and "fixture list" in html

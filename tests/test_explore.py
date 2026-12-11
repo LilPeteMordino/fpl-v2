@@ -59,3 +59,9 @@ def test_explore_search_ignores_accents():
     extra = ROWS + [row(201, name="A.García"), row(202, name="Groß")]
     assert [r["name"] for r in explore(extra, {"q": "garcia"})[0]] == ["A.García"]
     assert [r["name"] for r in explore(extra, {"q": "gross"})[0]] == ["Groß"]
+
+
+def test_search_folds_letters_that_do_not_decompose():
+    from engine.pages.explore import _fold
+    assert [_fold(x) for x in ("Ødegaard", "Kadıoğlu", "Łukasz", "Đorđe", "Æbelø")] == [
+        "odegaard", "kadioglu", "lukasz", "dorde", "aebelo"]

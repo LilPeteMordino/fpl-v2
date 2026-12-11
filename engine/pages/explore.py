@@ -10,9 +10,13 @@ POSITIONS = ("GK", "DEF", "MID", "FWD")
 PAGE = 50
 
 
+# letters NFKD leaves whole, spelt the way people type them
+PLAIN = str.maketrans({"ø": "o", "ı": "i", "ł": "l", "đ": "d", "æ": "ae", "œ": "oe", "ð": "d", "þ": "th"})
+
+
 def _fold(s: str) -> str:
     """Case and accents removed: 'García' -> 'garcia', 'Groß' -> 'gross'."""
-    d = unicodedata.normalize("NFKD", s.casefold())
+    d = unicodedata.normalize("NFKD", s.casefold().translate(PLAIN))
     return "".join(c for c in d if not unicodedata.combining(c))
 
 

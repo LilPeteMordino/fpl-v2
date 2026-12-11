@@ -66,8 +66,8 @@ def you(n=16):
                           "chip": "3xc" if g == 3 else None} for g in range(1, n + 1)])
 
 
-def build(n=16, advice=None, live_from=15):
-    return build_track(replays(n), you(n), {g: 48.0 for g in range(1, n + 1)},
+def build(n=16, advice=None, live_from=15, avg_until=None):
+    return build_track(replays(n), you(n), {g: 48.0 for g in range(1, (avg_until or n) + 1)},
                        advice if advice is not None else {15: 60, 16: 40}, live_from,
                        {15: {"spearman": 0.65, "p20": 0.25}}, {15: 0.6},
                        {"season": "2026-27", "model_version": "abc+def"})
@@ -91,9 +91,9 @@ def test_track_lines_cover_same_gws():
 
 
 def test_track_uses_weeks_everyone_has():
-    t = build_track(replays(15), you(16), {}, {}, None, {}, {}, {"model_version": "v"})
+    avg = {g: 48.0 for g in range(1, 17)}
+    t = build_track(replays(15), you(16), avg, {}, None, {}, {}, {"model_version": "v"})
     assert t["gws"] == list(range(1, 16))
-    assert line(t, "avg")["points"] == [None] * 15
     assert line(t, "advice")["total"] is None
 
 
@@ -131,3 +131,17 @@ def test_advice_points_bench_boost_adds_bench():
     s = "2026-12-14T10:00:00"
     rows += [("2026-12-12T12:00:00", 15, "player", e, p, "{}", s) for e, p in ((12, 3), (13, 5))]
     assert advice_points(frame(rows))[15] == 58 + 8
+
+
+def test_track_stops_at_last_week_every_line_has():
+    """Results in but FPL's average not final yet: that week waits, so totals stay comparable."""
+    t = build(avg_until=14)
+    assert t["gws"][-1] == 14
+    assert all(len(x["points"]) == 14 for x in t["lines"])
+
+
+def test_track_needs_a_final_week():
+    """Nothing final yet: no file is better than an empty one."""
+    import pytest
+    with pytest.raises(ValueError, match="no final gameweek"):
+        build_track(replays(1), you(1), {}, {}, None, {}, {}, {"model_version": "v"})

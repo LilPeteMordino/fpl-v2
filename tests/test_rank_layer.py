@@ -10,7 +10,7 @@ import pytest
 from engine.rank.differentials import find_differentials
 from engine.rank.points import PointsTable
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+from tests.pinned import DATA  # noqa: E402
 NOW = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
 
 TABLE = PointsTable(pd.DataFrame({

@@ -21,7 +21,7 @@ from engine.history import load_season, previous_season
 from engine.live import load_inputs, recommend
 from engine.model.project import project, team_strength
 from engine.pages.fixtures import fixture_grid
-from engine.pages.players import player_rows
+from engine.pages.players import player_rows, results_gw
 from engine.pages.team import my_team
 from engine.store.snapshots import latest_table, player_history, read_manifest
 from engine.view import HistoryView
@@ -32,18 +32,26 @@ SCHEMA = 1
 GRID_GWS = 6
 
 
-def previous_players(hist: pd.DataFrame, events: pd.DataFrame, gw: int) -> pd.DataFrame:
-    """Price and ownership at the previous deadline, from that GW's history rows:
-    value, and selected / the GW's ranked_count as a percentage."""
+def previous_players(root: Path, hist: pd.DataFrame, events: pd.DataFrame, gw: int
+                     ) -> pd.DataFrame:
+    """Price and ownership at the previous deadline: the last snapshot before it, else (weeks
+    before snapshots began) that GW's history rows: value, and selected / the GW's
+    ranked_count as a percentage (None if the count is unknown)."""
+    recs = read_manifest(root)
+    for r in reversed(recs):
+        f = root / "tables" / "players" / r.season / f"{r.ts}_{r.kind}.parquet"
+        if r.season == recs[-1].season and r.next_gw == gw - 1 and f.exists():
+            return pd.read_parquet(f)[["id", "now_cost", "selected_by_percent"]]
     h = hist[hist["round"].astype(int) == gw - 1]
     if not len(h):
         return pd.DataFrame(columns=["id", "now_cost", "selected_by_percent"])
     ev = events.set_index("id")
     managers = float(ev.at[gw - 1, "ranked_count"]) if gw - 1 in ev.index else 0.0
     last = h.sort_values("kickoff_time").groupby("element").last()
-    own = (last["selected"] / managers * 100) if managers else last["selected"] * 0
+    own = ((last["selected"] / managers * 100).round(1).astype(str) if managers
+           else pd.Series(None, index=last.index, dtype=object))
     return pd.DataFrame({"id": last.index.astype(int), "now_cost": last["value"].astype(int),
-                         "selected_by_percent": own.round(1).astype(str)})
+                         "selected_by_percent": own})
 
 
 def previous_x5(root: Path, inp, cfg) -> pd.Series:
@@ -69,7 +77,7 @@ def make_board(root: Path, now: datetime, rec=None, inp=None) -> dict:
     x_now = rec.projections[["element", "gw", "xpts", "xmins"]]
     t = {n: latest_table(root, n) for n in ("fixtures", "teams", "events")}
     hist = player_history(root, inp.season)
-    prev = previous_players(hist, t["events"], gw)
+    prev = previous_players(root, hist, t["events"], gw)
     x5_prev = previous_x5(root, inp, cfg)
     rows = player_rows(inp.players, prev, hist, x_now, x5_prev, t["teams"], gw)
     att, dfn, base = team_strength(inp.view, cfg)
@@ -87,7 +95,8 @@ def make_board(root: Path, now: datetime, rec=None, inp=None) -> dict:
                    list(inp.notes), gw)
     snap = read_manifest(root)[-1]
     return {"schema": SCHEMA,
-            "meta": {"season": snap.season, "gw": int(gw), "snapshot_ts": snap.ts,
+            "meta": {"season": snap.season, "gw": int(gw),
+                     "results_gw": results_gw(hist, gw), "snapshot_ts": snap.ts,
                      "created_at": now.isoformat(timespec="seconds"),
                      "model_version": model_version(h),
                      "run_seconds": round(time.perf_counter() - t0, 1)},

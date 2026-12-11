@@ -1,6 +1,7 @@
 """Step 6 pages (Fixtures, My Team, Explorer, player, Track Record) in the Floodlight look. Pure."""
 from __future__ import annotations
 
+from datetime import date
 from urllib.parse import urlencode
 
 from app.render import _css, _env, _fmt, _parse
@@ -38,6 +39,7 @@ EXPLORER_COLS = [("name", "Player"), ("price", "Price"), ("own", "Owned"), ("xp1
 def render_explorer(board: dict | None, status: str, params) -> str:
     rows_all = (board or {}).get("players") or []
     rows, st = explore(rows_all, params)
+    done = board["meta"].get("results_gw") if board else None
 
     def link(**change) -> str:
         q = {k: st[k] for k in ("sort", "order", "pos", "team", "max", "q", "avail") if st[k]}
@@ -50,7 +52,8 @@ def render_explorer(board: dict | None, status: str, params) -> str:
 
     return _env.get_template("explorer.html.j2").render(
         css=_css, board=board, status=status, rows=rows, st=st, link=link, spark=sparkline,
-        cols=EXPLORER_COLS, teams=sorted({r["team"] for r in rows_all}), made=_made(board),
+        cols=[(k, f"GW{done}" if done and c == "Last GW" else c) for k, c in EXPLORER_COLS],
+        waiting=done and done < board["meta"]["gw"] - 1, teams=sorted({r["team"] for r in rows_all}), made=_made(board),
         page="explorer")
 
 
@@ -95,6 +98,9 @@ def render_track(track: dict | None, status: str) -> str:
                 "rank": line_chart({"You": track["rank"]}, track["gws"], None, w, 220,
                                    fmt=_rank_fmt, invert=True,
                                    alt="Your overall rank by gameweek")}
+    since = (track or {}).get("meta", {}).get("fixtures_from")
+    since = f"{date.fromisoformat(since):%d %b}".lstrip("0") if since else None
     return _env.get_template("track.html.j2").render(
+        fixtures_from=since,
         css=_css, t=track, status=status, charts=charts, names=NAMES, made=_made(track),
         page="track")

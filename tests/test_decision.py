@@ -12,7 +12,7 @@ from engine.chips.planner import ChipFlag
 from engine.decision import build_alerts, build_decision, chip_tile, fixture_text, player_why
 from engine.model.project import PARTS
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+from tests.pinned import DATA  # noqa: E402
 NOW = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
 
 
