@@ -18,11 +18,13 @@ import streamlit as st  # noqa: E402
 
 from app.chips_view import NAMES, render_chips, render_whatif  # noqa: E402
 from app.data import load_board, load_decision, load_plan, newest_snapshot_ts  # noqa: E402
-from app.pages_view import render_explorer, render_fixtures, render_team  # noqa: E402
+from app.pages_view import (render_explorer, render_fixtures, render_player,  # noqa: E402
+                            render_team)
 from app.render import render  # noqa: E402
 from engine.config import load_config  # noqa: E402
 from engine.freshness import status  # noqa: E402
-from engine.store.snapshots import latest_table, read_manifest  # noqa: E402
+from engine.pages.players import player_detail  # noqa: E402
+from engine.store.snapshots import latest_table, player_history, read_manifest  # noqa: E402
 
 st.set_page_config(page_title="FPL v2", page_icon="⚽", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -116,8 +118,29 @@ def explorer_page() -> None:
         _error("Player Explorer", exc)
 
 
+@st.cache_data(show_spinner=False)
+def cached_history(root: str, snapshot_ts: str, season: str):
+    return player_history(Path(root), season)
+
+
+def player_page() -> None:
+    try:
+        b, status = board()
+        detail = None
+        pid = str(st.query_params.get("id", ""))
+        if b and pid.isdigit():
+            root = data_root()
+            rows = {r["id"]: r for r in b["players"]}
+            hist = cached_history(str(root), newest_snapshot_ts(root), b["meta"]["season"])
+            detail = player_detail(int(pid), latest_table(root, "players"), hist, rows,
+                                   b["grid"], latest_table(root, "teams"))
+        st.html(render_player(detail, status))
+    except Exception as exc:  # noqa: BLE001 - show the problem, never a blank page
+        _error("player page", exc)
+
+
 PAGES = {"chips": chips_page, "fixtures": fixtures_page, "team": team_page,
-         "explorer": explorer_page}
+         "explorer": explorer_page, "player": player_page}
 
 
 def main() -> None:

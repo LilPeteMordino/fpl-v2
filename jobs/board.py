@@ -23,20 +23,13 @@ from engine.model.project import project, team_strength
 from engine.pages.fixtures import fixture_grid
 from engine.pages.players import player_rows
 from engine.pages.team import my_team
-from engine.store.snapshots import latest_table, load_table, read_manifest
+from engine.store.snapshots import latest_table, player_history, read_manifest
 from engine.view import HistoryView
 from jobs.decide import _write
 from jobs.predict import model_version
 
 SCHEMA = 1
 GRID_GWS = 6
-
-
-def history(root: Path, season: str) -> pd.DataFrame:
-    h = load_table(root, "element_history", season)
-    if not len(h):
-        return h
-    return h.sort_values("snapshot_ts").drop_duplicates(["element", "fixture"], keep="last")
 
 
 def previous_players(hist: pd.DataFrame, events: pd.DataFrame, gw: int) -> pd.DataFrame:
@@ -75,7 +68,7 @@ def make_board(root: Path, now: datetime, rec=None) -> dict:
     gw = inp.gw
     x_now = rec.projections[["element", "gw", "xpts", "xmins"]]
     t = {n: latest_table(root, n) for n in ("fixtures", "teams", "events")}
-    hist = history(root, inp.season)
+    hist = player_history(root, inp.season)
     prev = previous_players(hist, t["events"], gw)
     x5_prev = previous_x5(root, inp, cfg)
     rows = player_rows(inp.players, prev, hist, x_now, x5_prev, t["teams"], gw)

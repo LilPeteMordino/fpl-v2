@@ -195,3 +195,33 @@ def test_explorer_show_more_and_empty():
     assert "show more" in html and "n=100" in html
     assert "No players match" in render_explorer(board(), "ok", {"q": "zzz"})
     assert "No player data yet" in render_explorer(None, "missing", {})
+
+
+# ---------------------------------------------------------------- player page
+def detail():
+    row = next(r for r in board()["players"] if r["id"] == 1)
+    hist = [{"gw": g, "opp": "BUR" if g % 2 else "avl", "home": bool(g % 2), "mins": 90,
+             "pts": g, "xg": 0.3, "xa": 0.1, "xgi": 0.4, "price": 60 + g, "own": 1000 * g}
+            for g in range(1, 15)]
+    groups = ["Price and ownership", "Season", "Per 90", "Set pieces", "Status"]
+    return {"row": row, "fields": {g: [("Label", "Value")] for g in groups}, "history": hist,
+            "sparks": {k: [h[k] for h in hist] for k in ("pts", "mins", "xgi", "price")},
+            "fixtures": [cell(g, 0, 0) for g in range(15, 21)]}
+
+
+def test_player_render_groups_and_history():
+    from app.pages_view import render_player
+    html = render_player(detail(), "ok")
+    for g in ("Price and ownership", "Season", "Per 90", "Set pieces", "Status"):
+        assert g in html
+    assert len(re.findall(r'<tr class="hr">', html)) == 14
+    assert html.count('class="spark"') == 4
+    assert html.index(">GW14<") < html.index(">GW1<")           # newest first
+    links, on = nav_links(html)
+    assert len(links) == 6 and "Explorer" in html
+
+
+def test_player_not_found():
+    from app.pages_view import render_player
+    html = render_player(None, "ok")
+    assert "Player not found" in html and 'href="?page=explorer"' in html

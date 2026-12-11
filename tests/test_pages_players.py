@@ -108,3 +108,10 @@ def test_player_detail_groups():
     assert set(d["sparks"]) == {"pts", "mins", "xgi", "price"}
     assert d["fixtures"] == [{"gw": 11}]
     assert player_detail(999, players(), hist(), {}, grid, TEAMS) is None
+
+
+def test_status_shown_in_words():
+    grid = {"teams": []}
+    rows = {r["id"]: r for r in build()}
+    d = player_detail(11, players(), hist(), rows, grid, TEAMS)
+    assert ("Status", "Doubtful") in d["fields"]["Status"]

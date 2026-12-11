@@ -137,3 +137,19 @@ def test_app_fixtures_page_runs(root, monkeypatch):
     assert not at.exception
     page = "".join(e.proto.body for e in at.get("html"))
     assert "Good to defend" in page and "couldn't load" not in page and "ARS" in page
+
+
+@pytest.mark.parametrize("pid,text", [("411", "Game by game"), ("999999", "Player not found"),
+                                      ("abc", "Player not found")])
+def test_app_player_page_runs(root, monkeypatch, pid, text):
+    from streamlit.testing.v1 import AppTest
+    from jobs.board import write_board
+    write_board(root, NOW, log=lambda *_: None)
+    monkeypatch.setenv("FPL_DATA_ROOT", str(root))
+    at = AppTest.from_file(str(APP))
+    at.query_params["page"] = "player"
+    at.query_params["id"] = pid
+    at.run(timeout=60)
+    assert not at.exception
+    page = "".join(e.proto.body for e in at.get("html"))
+    assert text in page and "couldn't load" not in page

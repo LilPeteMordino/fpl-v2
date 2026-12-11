@@ -151,3 +151,11 @@ def load_table(root: Path, table: str, season: str | None = None) -> pd.DataFram
 def latest_table(root: Path, table: str) -> pd.DataFrame:
     files = sorted((Path(root) / "tables" / table).glob("*/*.parquet"))
     return pd.read_parquet(files[-1]) if files else pd.DataFrame()
+
+
+def player_history(root: Path, season: str) -> pd.DataFrame:
+    """element_history for a season, the newest copy of each player-fixture row."""
+    h = load_table(root, "element_history", season)
+    if not len(h):
+        return h
+    return h.sort_values("snapshot_ts").drop_duplicates(["element", "fixture"], keep="last")

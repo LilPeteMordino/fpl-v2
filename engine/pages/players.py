@@ -79,6 +79,8 @@ def player_rows(players: pd.DataFrame, prev_players: pd.DataFrame | None, hist: 
     return out
 
 
+STATUS = {"a": "Available", "d": "Doubtful", "i": "Injured", "s": "Suspended",
+          "u": "Unavailable", "n": "Not eligible"}
 GROUPS = {
     "Price and ownership": [("Price", "now_cost", "money"), ("Selected by", "selected_by_percent", "pct"),
                             ("Transfers in (GW)", "transfers_in_event", ""),
@@ -94,7 +96,7 @@ GROUPS = {
     "Set pieces": [("Penalties", "penalties_order", "order"),
                    ("Corners and indirect free kicks", "corners_and_indirect_freekicks_order", "order"),
                    ("Direct free kicks", "direct_freekicks_order", "order")],
-    "Status": [("Status", "status", ""), ("Chance next round", "chance_of_playing_next_round", "pct"),
+    "Status": [("Status", "status", "status"), ("Chance next round", "chance_of_playing_next_round", "pct"),
                ("News", "news", "")],
 }
 
@@ -106,6 +108,8 @@ def _fmt(v, kind: str) -> str:
         return f"£{int(v) / 10:.1f}m"
     if kind == "pct":
         return f"{_num(v):g}%"
+    if kind == "status":
+        return STATUS.get(str(v), str(v))
     if kind == "order":
         return f"#{int(_num(v))}"
     return str(v)

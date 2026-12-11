@@ -1,0 +1,39 @@
+{% include "_head.html.j2" %}
+<div class="fl">
+<div class="wrap">
+<header>
+  <div class="brand"><div class="mark num">v2</div>{{ d.row.name if d else 'Player' }}{% if d %}<span class="pill num">{{ d.row.team }} · {{ d.row.pos }}</span>{% endif %}</div>
+  {% include "_nav.html.j2" %}
+</header>
+{% if status == 'stale' %}<div class="banner">Projections are older than the latest data. They refresh after the next snapshot.</div>{% endif %}
+{% if not d %}
+<section class="card"><div class="pname">Player not found</div><p class="soft">He may have left the league, or the link is wrong.</p><a class="more" href="?page=explorer" target="_self">Back to the Explorer</a></section>
+{% else %}
+<section class="card">
+  <div class="stats">
+    <div><div class="lbl">xPts next GW</div><div class="big num">{{ '%.1f' % d.row.xp1 }}</div></div>
+    <div><div class="lbl">xPts next 5</div><div class="big num">{{ '%.1f' % d.row.xp5 }}</div></div>
+    <div><div class="lbl">Expected minutes</div><div class="big num">{{ '%.0f' % d.row.xmins }}</div><div class="muted">{{ d.row.mins_label }}</div></div>
+    <div><div class="lbl">Price</div><div class="big num">£{{ '%.1f' % (d.row.price / 10) }}m</div></div>
+  </div>
+  {% if d.row.news %}<p class="soft">{{ d.row.news }}</p>{% endif %}
+  <div class="lbl" style="margin:16px 0 8px">Next fixtures</div>
+  <div class="minis six">{% for c in d.fixtures %}{% if not c.opps %}<span class="mini blank">GW{{ c.gw }} —</span>{% else %}<span class="mini b{{ c.dfn_band if d.row.pos in ('GK', 'DEF') else c.att_band }}">{% for o in c.opps %}{{ o.short if o.home else o.short | lower }}{% if not loop.last %}+{% endif %}{% endfor %}</span>{% endif %}{% endfor %}</div>
+</section>
+<section class="card">
+  <div class="stats">
+  {% for key, label in (('pts', 'Points'), ('mins', 'Minutes'), ('xgi', 'Expected goal involvements'), ('price', 'Price')) %}<div><div class="lbl">{{ label }}</div>{{ spark(d.sparks[key], 150, 36) | safe }}</div>{% endfor %}
+  </div>
+</section>
+<section class="card"><div class="groups">
+  {% for g, items in d.fields.items() %}<div><div class="lbl">{{ g }}</div>{% for k, v in items %}<div class="kv"><span class="muted">{{ k }}</span><span class="num">{{ v }}</span></div>{% endfor %}</div>{% endfor %}
+</div></section>
+<section class="card">
+  <div class="head"><div class="lbl">Game by game</div><div class="muted">Capitals = home</div></div>
+  <div class="calwrap"><table class="cal expl">
+    <tr><th>GW</th><th>Opp</th><th>Mins</th><th>Pts</th><th>xG</th><th>xA</th><th>Price</th><th>Owned by</th></tr>
+    {% for h in d.history | reverse %}<tr class="hr"><td class="num">GW{{ h.gw }}</td><td>{{ h.opp }}</td><td class="num">{{ h.mins }}</td><td class="num strong">{{ h.pts }}</td><td class="num">{{ '%.2f' % h.xg }}</td><td class="num">{{ '%.2f' % h.xa }}</td><td class="num">{{ '%.1f' % (h.price / 10) }}</td><td class="num">{{ '%.2fm' % (h.own / 1000000) }}</td></tr>{% endfor %}
+  </table></div>
+</section>
+{% endif %}
+</div></div>

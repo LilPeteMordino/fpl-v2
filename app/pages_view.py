@@ -51,3 +51,8 @@ def render_explorer(board: dict | None, status: str, params) -> str:
         css=_css, board=board, status=status, rows=rows, st=st, link=link, spark=sparkline,
         cols=EXPLORER_COLS, teams=sorted({r["team"] for r in rows_all}), made=_made(board),
         page="explorer")
+
+
+def render_player(detail: dict | None, status: str) -> str:
+    return _env.get_template("player.html.j2").render(
+        css=_css, d=detail, status=status, spark=sparkline, page="explorer")
