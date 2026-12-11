@@ -50,3 +50,13 @@ def test_eo_table_counts_captain_bench_and_tc():
     assert t.loc[12, "eo"] == 1.5 and t.loc[12, "captain"] == 0.5
     assert t.loc[11, "eo"] == 1.0 and t.loc[11, "captain"] == 0.0
     assert set(t["group"]) == {"near"}
+
+
+def test_picks_rows_total_is_before_the_sampled_gw():
+    """Standings may already include GW n points depending on when the sample runs; the
+    stored total is always the total before GW n (net of GW n hits), from entry_history."""
+    pk = _picks((1, 2))
+    pk["entry_history"] = {"total_points": 800, "points": 50, "event_transfers_cost": 4}
+    rows = picks_rows("near", 0, 1, 800, pk)
+    assert rows[0]["total"] == 750         # 800 - 50: before GW n's points, after its hit
+    assert picks_rows("near", 0, 1, 777, _picks((1, 2)))[0]["total"] == 777   # fallback

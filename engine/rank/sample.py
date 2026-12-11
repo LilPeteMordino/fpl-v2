@@ -32,7 +32,13 @@ def draw_pages(lo: int, hi: int, n: int, seed: int) -> list[int]:
 
 
 def picks_rows(group: str, idx: int, rank: int, total: int, picks_payload: dict) -> list[dict]:
+    """`total` is stored as the total BEFORE the sampled GW's points (net of its hits):
+    entry_history total_points - points. Standings totals may or may not include GW n
+    yet, depending on when the sample runs; this doesn't. Falls back to `total`."""
     chip = picks_payload.get("active_chip") or None
+    eh = picks_payload.get("entry_history") or {}
+    if "total_points" in eh and "points" in eh:
+        total = int(eh["total_points"]) - int(eh["points"])
     return [{"group": group, "idx": idx, "rank": int(rank), "total": int(total),
              "element": int(p["element"]), "position": int(p["position"]),
              "multiplier": int(p["multiplier"]), "chip": chip}
