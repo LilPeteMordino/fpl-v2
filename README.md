@@ -15,7 +15,8 @@ pip install -r requirements.txt
 ## Commands
 | Command | What it does |
 |---|---|
-| `pytest -q` | full test suite (no network) |
+| `pytest -q` | full test suite (no network), about 4 min |
+| `pytest -q -m "not slow"` | quick set, under 30 s |
 | `python -m jobs.tick` | hourly scheduler: takes whatever snapshot is due |
 | `python -m jobs.tick --dry-run` | show what is due without fetching it |
 | `python -m jobs.refresh --kind daily` | force a snapshot (`daily`, `pre_deadline`, `post_gw --gw N`) |

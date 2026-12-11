@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pandas as pd
+import pytest
 
 from engine.chips.baseline import simulate_plan
 from engine.chips.calendar import top_weeks
@@ -140,9 +141,9 @@ def test_flag_matches_decide():
     assert f.best["bboost"][0] == 20 and round(f.gain, 1) == 40.0
 
 
+@pytest.mark.slow
 def test_flag_none_before_window():
     import pathlib
-    import pytest
     data = pathlib.Path(__file__).resolve().parent.parent / "data"
     if not (data / "manifest.jsonl").exists():
         pytest.skip("no snapshot data")
@@ -164,6 +165,7 @@ def test_flag_none_before_window():
     assert all(g >= 20 for g, _ in f.best.values())
 
 
+@pytest.mark.slow
 def test_both_sets_held_values_stay_in_the_earliest_window():
     inp, X, teams, fx = _inp(15)
     X = X.copy()

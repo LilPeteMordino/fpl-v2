@@ -46,6 +46,7 @@ def test_baseline_banks_free_transfers():
     assert all(not w.ins for w in weeks)
 
 
+@pytest.mark.slow
 def test_baseline_squads_stay_legal():
     cands, X, squad, pos, team, prices = market()
     for w in simulate_plan(cands, X, squad, 0, 1, prices, R, POL):
@@ -53,6 +54,7 @@ def test_baseline_squads_stay_legal():
         assert w.bank_after >= 0 and len(w.outs) == len(w.ins)
 
 
+@pytest.mark.slow
 def test_baseline_buys_the_riser():
     cands, X, squad, pos, team, prices = market()
     weeks = simulate_plan(cands, X, squad, 0, 1, prices, R, POL)
@@ -61,6 +63,7 @@ def test_baseline_buys_the_riser():
     assert all(RISER in w.after for w in weeks if w.gw >= 23)
 
 
+@pytest.mark.slow
 def test_baseline_survives_missing_price():
     cands, X, squad, pos, team, prices = market()
     del prices[3]
@@ -74,6 +77,7 @@ def test_baseline_survives_missing_price():
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
+@pytest.mark.slow
 @pytest.mark.skipif(not (DATA / "manifest.jsonl").exists(), reason="no snapshot data")
 def test_first_week_matches_recommend():
     from backtest.frozen import load_frozen

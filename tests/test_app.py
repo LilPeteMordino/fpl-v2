@@ -23,6 +23,7 @@ def root(tmp_path):
     return tmp_path
 
 
+@pytest.mark.slow
 def test_load_decision_prefers_file(root):
     from app.data import load_decision
     from jobs.decide import write_decision
@@ -31,6 +32,7 @@ def test_load_decision_prefers_file(root):
     assert live is False and payload["schema"] == 2
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("breakage", ["missing", "not_json", "old_schema", "old_snapshot"])
 def test_load_decision_fallbacks(root, breakage):
     from app.data import load_decision
@@ -51,6 +53,7 @@ def test_load_decision_fallbacks(root, breakage):
     assert live is True and payload["schema"] == 2 and len(payload["xi"]) == 11
 
 
+@pytest.mark.slow
 def test_app_runs(root, monkeypatch):
     from streamlit.testing.v1 import AppTest
     from jobs.decide import write_decision
@@ -71,6 +74,7 @@ def test_chrome_css_does_not_hide_page_footer():
     assert not re.search(r"(^|[\s,])footer\s*[,{]", style)
 
 
+@pytest.mark.slow
 def test_load_decision_accepts_v1_file(root):
     from app.data import load_decision
     from jobs.decide import write_decision
@@ -102,6 +106,7 @@ def test_load_plan_status(root):
     assert load_plan(root) == (None, "missing")
 
 
+@pytest.mark.slow
 def test_app_chips_page_runs(root, monkeypatch):
     from streamlit.testing.v1 import AppTest
     from jobs.chips import write_plan
@@ -178,3 +183,35 @@ def test_load_track_stale_only_after_newer_gameweek(root):
     f.write_text(json.dumps({"schema": 1, "meta": {"snapshot_ts": "20261201T0000Z"}}),
                  encoding="utf-8")
     assert load_track(root)[1] == "stale"
+
+
+@pytest.mark.slow
+def test_every_page_loads_under_two_seconds(root, monkeypatch):
+    import time
+    from streamlit.testing.v1 import AppTest
+    from jobs.board import write_board
+    from jobs.chips import write_plan
+    from jobs.decide import write_decision
+    from tests.test_pages_view import track_doc
+    quiet = dict(log=lambda *_: None)
+    write_decision(root, NOW, **quiet)
+    write_plan(root, NOW, **quiet)
+    write_board(root, NOW, **quiet)
+    (root / "track").mkdir()
+    (root / "track" / "latest.json").write_text(json.dumps(track_doc()), encoding="utf-8")
+    monkeypatch.setenv("FPL_DATA_ROOT", str(root))
+    AppTest.from_file(str(APP)).run(timeout=60)                 # imports, not page time
+    took = {}
+    for page in ("decision", "team", "explorer", "fixtures", "chips", "track", "player"):
+        import streamlit as st
+        st.cache_data.clear()
+        at = AppTest.from_file(str(APP))
+        at.query_params["page"] = page
+        at.query_params["id"] = "411"
+        t = time.perf_counter()
+        at.run(timeout=60)
+        took[page] = round(time.perf_counter() - t, 2)
+        html = "".join(e.proto.body for e in at.get("html"))
+        assert not at.exception and "couldn't load" not in html and "No " + page not in html
+    print(f"\npage seconds: {took}")
+    assert max(took.values()) < 2

@@ -22,6 +22,7 @@ def root(tmp_path):
     return tmp_path
 
 
+@pytest.mark.slow
 def test_write_plan_files(root):
     from jobs.chips import write_plan
     path = write_plan(root, NOW, log=lambda *_: None)
@@ -38,6 +39,7 @@ def test_write_plan_files(root):
     assert plan["meta"]["run_seconds"] < 120
 
 
+@pytest.mark.slow
 def test_after_snapshot_chip_failure_keeps_old_plan(root, monkeypatch, capsys):
     import jobs.chips as chips
     from jobs.tick import after_snapshot

@@ -24,6 +24,7 @@ def root(tmp_path):
     return tmp_path
 
 
+@pytest.mark.slow
 def test_write_decision_files(root):
     from jobs.decide import write_decision
     path = write_decision(root, NOW, log=lambda *_: None)
@@ -34,6 +35,7 @@ def test_write_decision_files(root):
     assert json.loads(latest.read_text(encoding="utf-8"))["schema"] == 2
 
 
+@pytest.mark.slow
 def test_screen_matches_log(root):
     from backtest.frozen import load_frozen
     from engine.live import recommend
@@ -51,6 +53,7 @@ def test_screen_matches_log(root):
     assert logged == {(t["out"]["id"], t["in"]["id"]) for t in payload["transfers"]}
 
 
+@pytest.mark.slow
 def test_after_snapshot_daily_writes_decision(root):
     from jobs.tick import after_snapshot
     after_snapshot("daily", root, NOW)
@@ -59,6 +62,7 @@ def test_after_snapshot_daily_writes_decision(root):
         "select count(*) n from predictions_log", sqlite3.connect(root / "app.sqlite"))["n"][0] == 0
 
 
+@pytest.mark.slow
 def test_after_snapshot_survives_failure(root, monkeypatch, capsys):
     import jobs.decide
     from jobs.tick import after_snapshot
@@ -70,6 +74,7 @@ def test_after_snapshot_survives_failure(root, monkeypatch, capsys):
     assert "::warning::" in capsys.readouterr().out
 
 
+@pytest.mark.slow
 def test_after_snapshot_survives_import_failure(root, monkeypatch, capsys):
     import sys
     from jobs.tick import after_snapshot
@@ -88,6 +93,7 @@ def test_forced_refresh_runs_after_snapshot(monkeypatch, tmp_path):
     assert calls == [("pre_deadline", tmp_path.resolve())]
 
 
+@pytest.mark.slow
 def test_rank_layer_failure_still_writes_decision(root, monkeypatch, capsys):
     import engine.rank.layer
     from jobs.decide import write_decision
@@ -101,6 +107,7 @@ def test_rank_layer_failure_still_writes_decision(root, monkeypatch, capsys):
     assert "::warning::rank layer failed" in capsys.readouterr().out
 
 
+@pytest.mark.slow
 def test_log_follows_chase_captain(root, monkeypatch):
     import engine.rank.layer
     from backtest.frozen import load_frozen
@@ -121,6 +128,7 @@ def test_log_follows_chase_captain(root, monkeypatch):
     assert int(df.loc[df.record_type == "vice", "element_id"].iloc[0]) == payload["vice"]["id"]
 
 
+@pytest.mark.slow
 def test_after_snapshot_pre_deadline_logs_payload_captain(root, monkeypatch):
     import engine.rank.layer
     from jobs.tick import after_snapshot
@@ -137,6 +145,7 @@ def _rank_rows(root):
     return pd.read_sql("select * from rank_log", sqlite3.connect(root / "app.sqlite"))
 
 
+@pytest.mark.slow
 def test_rank_rows_written_from_v2_payload(root, monkeypatch):
     import engine.rank.layer
     from backtest.frozen import load_frozen
@@ -158,6 +167,7 @@ def test_rank_rows_written_from_v2_payload(root, monkeypatch):
     assert json.loads(pr.payload_json)["recommended"] is True
 
 
+@pytest.mark.slow
 def test_no_rank_rows_without_rank_block(root):
     from backtest.frozen import load_frozen
     from engine.live import recommend
@@ -206,6 +216,7 @@ def test_chip_flag_failure_still_writes_decision(root, monkeypatch, capsys):
     assert "chip flag failed" in capsys.readouterr().out
 
 
+@pytest.mark.slow
 def test_decision_chip_tile_lists_best_weeks(root):
     import time
     from jobs.decide import write_decision
@@ -239,6 +250,7 @@ def test_predict_logs_chip(root, monkeypatch):
         assert squad["chip"] == chip
 
 
+@pytest.mark.slow
 def test_inputs_loaded_once(root, monkeypatch):
     """One snapshot run reads the live inputs once and shares them between its steps."""
     import engine.live as live

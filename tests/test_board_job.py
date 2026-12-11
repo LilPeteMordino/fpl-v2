@@ -55,6 +55,7 @@ def test_board_sell_marks_match_decision(board):
     assert {p["id"] for p in every if p["sell"]} == {379, 127}
 
 
+@pytest.mark.slow
 def test_after_snapshot_board_failure_keeps_old(root, monkeypatch, capsys):
     import jobs.board as board
     from jobs.tick import after_snapshot

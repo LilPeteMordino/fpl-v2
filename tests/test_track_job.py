@@ -23,6 +23,7 @@ def root(tmp_path_factory):
     return tmp
 
 
+@pytest.mark.slow
 def test_write_track_totals_to_gw14(root):
     from jobs.track import write_track
     path = write_track(root, NOW, log=lambda *_: None)
@@ -62,6 +63,7 @@ def test_live_rows_join_the_replay(root, monkeypatch):
         c.execute("DELETE FROM predictions_log")
 
 
+@pytest.mark.slow
 def test_after_snapshot_track_failure_keeps_old(root, monkeypatch, capsys):
     import jobs.track as track
     from jobs.tick import after_snapshot
