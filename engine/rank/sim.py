@@ -1,7 +1,7 @@
 """Expected rank change per captain choice, simulated against the near-you sample (Step 4).
 
 Every player gets one points draw per simulation, shared by your team and every sampled
-team. Field managers keep the XI they had at the sampled deadline and captain their
+team. Field managers keep the XI (positions 1-11) they had at the sampled deadline and captain their
 highest-xPts starter. No autosubs and no teammate correlation (v1 simplifications)."""
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ def simulate_rank(my_xi: list[int], candidates: list[int], my_total: int,
                   field_total: Mapping[int, float], info: pd.DataFrame, table: PointsTable,
                   scale: float, n_draws: int = 5000, seed: int = 0) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
-    xi_rows = field[field["multiplier"] >= 1]
+    xi_rows = field[field["position"] <= 11]          # bench boosts don't carry over
     players = sorted(set(my_xi) | set(candidates) | set(xi_rows["element"].astype(int))
                      | {int(e) for e in field_captain.values()})
     col = {e: i for i, e in enumerate(players)}

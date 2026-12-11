@@ -12,7 +12,7 @@ import pandas as pd
 
 from engine.gameweeks import parse_time
 from engine.rank.differentials import POS, find_differentials
-from engine.rank.eo import estimate_eo, predicted_captains
+from engine.rank.eo import estimate_eo, predicted_captains, usable_picks
 from engine.rank.points import load_points_table
 from engine.rank.sim import pick_protect_chase, simulate_rank
 from engine.store.snapshots import format_ts, latest_table, load_table, read_manifest
@@ -71,7 +71,8 @@ def rank_context(root: Path, rec, now: datetime) -> dict | None:
     if n < rec.gw - 1:
         return None
     d = root / "ownership" / season
-    picks = pd.read_parquet(d / f"gw{n}.parquet")
+    sampled = pd.read_parquet(d / f"gw{n}.parquet")
+    picks = usable_picks(sampled)
     players = latest_table(root, "players")
     events = latest_table(root, "events")
     proj = rec.projections.drop_duplicates(["element", "gw"])

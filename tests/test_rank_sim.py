@@ -16,8 +16,9 @@ def info(extra=()):
 
 
 def mirror_field(n, captain):
-    rows = [(i, e, 2 if e == captain else 1) for i in range(n) for e in XI]
-    return pd.DataFrame(rows, columns=["idx", "element", "multiplier"])
+    rows = [(i, e, pos + 1, 2 if e == captain else 1) for i in range(n)
+            for pos, e in enumerate(XI)]
+    return pd.DataFrame(rows, columns=["idx", "element", "position", "multiplier"])
 
 
 def run(field, caps, cands, inf=None, seed=0, n=2000, totals=None):
@@ -81,3 +82,12 @@ def test_ties_go_to_higher_xpts():
     sim = pd.DataFrame({"element": [1, 2], "mean": [0.0, 0.0], "p10": [-10.0, -10.0],
                         "p90": [50.0, 50.0]})
     assert pick_protect_chase(sim, {1: 5, 2: 6})["protect"] == 2
+
+
+def test_bench_boost_bench_not_counted_next_week():
+    f = mirror_field(50, 9)
+    bench = pd.DataFrame([(i, 20 + b, 12 + b, 1) for i in range(50) for b in range(4)],
+                         columns=["idx", "element", "position", "multiplier"])
+    inf = info([(20 + b, "MID", 6.0, False) for b in range(4)])
+    s = run(pd.concat([f, bench]), {i: 9 for i in range(50)}, [9], inf=inf).set_index("element")
+    assert s.loc[9, "mean"] == 0 and s.loc[9, "p10"] == 0

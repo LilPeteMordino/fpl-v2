@@ -5,7 +5,19 @@ from engine.rank.eo import estimate_eo, predicted_captains
 
 
 def picks(rows):
-    return pd.DataFrame(rows, columns=["group", "idx", "element", "multiplier"])
+    """rows: (group, idx, element, multiplier); position = order within the manager,
+    with multiplier-0 rows placed on the bench (12+)."""
+    out, seen = [], {}
+    for g, i, e, m in rows:
+        k = seen.setdefault((g, i), {"xi": 0, "bench": 11})
+        if m == 0:
+            k["bench"] += 1
+            pos = k["bench"]
+        else:
+            k["xi"] += 1
+            pos = k["xi"]
+        out.append((g, i, e, pos, m, None))
+    return pd.DataFrame(out, columns=["group", "idx", "element", "position", "multiplier", "chip"])
 
 
 P = picks([
@@ -28,10 +40,10 @@ def test_predicted_captain_tie_goes_to_lower_id():
 
 def test_ownership_scaled_by_overall_trend_and_capped():
     t = estimate_eo(P, own_then={1: 0.5, 2: 0.2, 3: 0.4, 4: 0.5},
-                    own_now={1: 0.5, 2: 0.3, 3: 0.8, 4: 0.5}, xpts=XP).set_index("element")
+                    own_now={1: 0.8, 2: 0.3, 3: 0.8, 4: 0.5}, xpts=XP).set_index("element")
     assert t.loc[2, "owned"] == pytest.approx(0.5 * 0.3 / 0.2)   # 0.75
-    assert t.loc[3, "owned"] == 1.0                               # 1.0 x 2 capped
-    assert t.loc[1, "owned"] == 1.0
+    assert 3 not in t.index or t.loc[3, "owned"] == 0.0           # benched by everyone
+    assert t.loc[1, "owned"] == 1.0                               # 1.0 x 1.6 capped
 
 
 def test_eo_is_owned_plus_captain():
@@ -45,5 +57,23 @@ def test_unseen_player_gets_scaled_overall_ownership():
     t = estimate_eo(P, own_then={1: 0.5, 2: 0.25, 3: 0.5, 4: 0.25},
                     own_now={1: 0.5, 2: 0.25, 3: 0.5, 4: 0.25, 9: 0.1}, xpts=XP)
     s = t.set_index("element")
-    # sampled owned 1+.5+1+.5 = 3.0 against overall 1.5 -> ratio 2
+    # started 1+.5+.5 = 2.0 against overall .5+.25+.25 = 1.0 (benched 3 not counted) -> ratio 2
     assert s.loc[9, "owned"] == pytest.approx(0.2) and s.loc[9, "captain"] == 0
+
+
+def test_bench_boost_bench_is_not_a_starter_or_captain():
+    p = P.copy()
+    p.loc[p["element"] == 3, "multiplier"] = 1          # bench boost: bench multiplier 1
+    p["chip"] = "bboost"
+    c = predicted_captains(p, XP).set_index("idx")["element"]
+    assert c[0] == 2 and c[1] == 4                      # 3 (9 xPts) is on the bench
+    t = estimate_eo(p, {}, {}, XP).set_index("element")
+    assert 3 not in t.index or t.loc[3, "owned"] == 0.0
+
+
+def test_free_hit_managers_dropped():
+    from engine.rank.eo import usable_picks
+    p = P.copy()
+    p.loc[p["idx"] == 1, "chip"] = "freehit"
+    u = usable_picks(p)
+    assert set(u["idx"]) == {0}
