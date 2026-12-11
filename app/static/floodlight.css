@@ -120,16 +120,16 @@
 .fl .nav a.on{background:var(--accent);color:var(--ground)}
 .fl .nav a:hover:not(.on){color:var(--accent)}
 .fl .soft{color:var(--soft);font-size:14px;margin:8px 0 0}
-.fl .chipgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px}
+.fl .chipgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:14px}
 .fl .chipcard{background:var(--inset);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}
 .fl .calwrap{overflow-x:auto;margin-top:14px;-webkit-overflow-scrolling:touch}
 .fl table.cal{border-collapse:separate;border-spacing:0 3px;width:100%;font-size:13px}
 .fl .cal th{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 10px;white-space:nowrap}
-.fl .cal th:first-child,.fl .cal th.fx{text-align:left}
+.fl .cal th:first-child{text-align:left}
 .fl .cal td{padding:8px 10px;background:var(--inset);text-align:right;white-space:nowrap}
 .fl .cal td:first-child{border-radius:8px 0 0 8px;text-align:left;position:sticky;left:0;z-index:1}
 .fl .cal td:last-child{border-radius:0 8px 8px 0}
-.fl .cal td.fx{text-align:left;color:var(--soft);font-size:12px;white-space:normal;min-width:120px}
+.fl .cal .fx{font:500 11px Inter,sans-serif;white-space:normal;max-width:160px;margin-top:3px}
 .fl .cal tr.far td{opacity:.55}
 .fl .cal tr.clash td.gwc{box-shadow:inset 3px 0 0 var(--warn)}
 .fl .clashtag{font-size:10px;font-weight:600;color:var(--warn);text-transform:uppercase;letter-spacing:.06em}
@@ -139,4 +139,4 @@
 .fl.chipsfl{min-height:0;padding-bottom:16px}
 .fl.wi{padding-top:16px;padding-bottom:48px}
 .fl.chipsfl .cap .big,.fl.chipsfl .vc .big{font-size:26px}
-@media (max-width:600px){.fl .cal td,.fl .cal th{padding:6px 7px}.fl .cal{font-size:12px}}
+@media (max-width:600px){.fl .cal td,.fl .cal th{padding:6px 6px}.fl .cal{font-size:12px}.fl .cal th{font-size:9px;letter-spacing:.04em;white-space:normal}.fl .tag.sm{display:block;margin:3px 0 0 auto;width:max-content}.fl .chipcard{padding:10px}}
