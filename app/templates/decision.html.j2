@@ -1,7 +1,8 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
 {{ css | safe }}</style>
-{% macro eo(x) %}{% if x.eo_near is defined and x.eo_near is not none %}<div class="muted eo">EO {{ '%.0f' % x.eo_near }}% near you{% if x.eo_top is not none %} · {{ '%.0f' % x.eo_top }}% top 10k{% endif %}</div>{% endif %}{% endmacro %}
+{% macro eo(x) %}{% if x.eo_near is defined and x.eo_near is not none %}<div class="muted eo">EO {{ '%.0f' % x.eo_near }}% near you{% if x.eo_top is not none %} · {{ '%.0f' % x.eo_top }}% top 10k{% endif %}</div>{% elif x.eo_top is defined and x.eo_top is not none %}<div class="muted eo">EO {{ '%.0f' % x.eo_top }}% top 10k</div>{% endif %}{% endmacro %}
+{% macro eo_short(x) %}{% if x.eo_near is defined and x.eo_near is not none %}EO {{ '%.0f' % x.eo_near }}%{% elif x.eo_top is defined and x.eo_top is not none %}EO {{ '%.0f' % x.eo_top }}% top 10k{% endif %}{% endmacro %}
 <div class="fl{% if passed %} passed{% endif %}">
 <div class="wrap">
 
@@ -76,7 +77,7 @@
       <details><summary>Why</summary><div class="body"><div>{{ d.why }}. Would replace {{ d.replaces }}.</div><div class="muted">Chance of 10+ points next GW: {{ '%.0f' % d.haul_pct }}%. Expected minutes {{ '%.0f' % d.xmins }}.</div></div></details>
     </div>
     {% else %}
-    <div class="muted">No differential clears the bar this week.</div>
+    <div class="muted">{% if p.ownership.n_near %}No differential clears the bar this week.{% else %}The differential finder needs your overall rank, which FPL shows after your first gameweek.{% endif %}</div>
     {% endfor %}
   </div>
   {% endif %}
@@ -117,7 +118,8 @@
       <div class="vc"><div class="lbl">Vice</div><div class="big num">{{ p.vice.name }}</div><div style="font-size:13px;margin-top:2px;color:var(--soft)">{{ p.vice.fixture }} · <strong>{{ '%.1f' % p.vice.xpts }}</strong> pts</div></div>
     </div>
     <details><summary>Why</summary><div class="body"><div>{{ p.captain.why }}</div><div class="muted" style="margin-top:6px">{{ p.captain.name }}: {{ cap_detail }}</div></div></details>
-    {% if p.schema is defined and p.schema >= 2 %}<div class="muted">Ownership sample arrives after the GW{{ p.meta.gw }} deadline.</div>{% endif %}
+    {% if p.ownership is defined and p.ownership %}<div class="muted">Protect/Chase needs your overall rank, which FPL shows after your first gameweek.</div>
+    {% elif p.schema is defined and p.schema >= 2 %}<div class="muted">No ownership sample yet. The ownership sample is taken about an hour after each deadline; ownership (EO) and the rank-aware captain picks appear once it lands.</div>{% endif %}
   </div>
   {% endif %}
 
@@ -128,11 +130,11 @@
     <div class="head" style="padding:20px 20px 0"><div class="lbl">Starting XI</div><div class="muted">projected points · opponent</div></div>
     <div class="pitch">
       {% for line in lines %}<div class="line">{% for x in line %}
-        <div class="pl"><div class="shirt{% if x.new %} new{% endif %}{% if x.role == 'C' %} c{% endif %}">{{ '%.1f' % x.xpts }}</div><div class="pn">{{ x.name }}{% if x.role == 'C' %} (C){% endif %}</div><div class="po">{{ x.fixture }}{% if x.new %} · new{% endif %}</div>{% if x.eo_near is defined and x.eo_near is not none %}<div class="po eo">EO {{ '%.0f' % x.eo_near }}%</div>{% endif %}</div>
+        <div class="pl"><div class="shirt{% if x.new %} new{% endif %}{% if x.role == 'C' %} c{% endif %}">{{ '%.1f' % x.xpts }}</div><div class="pn">{{ x.name }}{% if x.role == 'C' %} (C){% endif %}</div><div class="po">{{ x.fixture }}{% if x.new %} · new{% endif %}</div>{% set e = eo_short(x) %}{% if e | trim %}<div class="po eo">{{ e }}</div>{% endif %}</div>
       {% endfor %}</div>{% endfor %}
     </div>
     <div class="list">
-      {% for x in p.xi %}<div class="lr"><span class="po" style="width:32px">{{ x.pos }}</span><span style="flex:1{% if x.new %};color:var(--accent){% endif %}">{{ x.name }}{% if x.role == 'C' %} (C){% endif %}</span><span class="po">{{ x.fixture }}</span>{% if x.eo_near is defined and x.eo_near is not none %}<span class="po" style="width:52px;text-align:right">EO {{ '%.0f' % x.eo_near }}%</span>{% endif %}<span class="num" style="width:34px;text-align:right">{{ '%.1f' % x.xpts }}</span></div>{% endfor %}
+      {% for x in p.xi %}<div class="lr"><span class="po" style="width:32px">{{ x.pos }}</span><span style="flex:1{% if x.new %};color:var(--accent){% endif %}">{{ x.name }}{% if x.role == 'C' %} (C){% endif %}</span><span class="po">{{ x.fixture }}</span>{% set e = eo_short(x) %}{% if e | trim %}<span class="po" style="text-align:right">{{ e }}</span>{% endif %}<span class="num" style="width:34px;text-align:right">{{ '%.1f' % x.xpts }}</span></div>{% endfor %}
     </div>
     <div style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:10px">
       <div class="lbl">Bench, in order</div>

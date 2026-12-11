@@ -114,10 +114,39 @@ def test_render_v2_without_sample():
     for k in ("protect", "chase", "recommended"):
         p["captain"].pop(k)
     html = render(p, FRESH, BEFORE)
-    assert f"Ownership sample arrives after the GW{p['meta']['gw']} deadline." in html
+    assert "ownership sample is taken about an hour after each deadline" in html
     assert "Protect" not in html and "Differentials worth a look" not in html
 
 
 def test_render_v1_still_works():
     html = render(PAYLOAD, FRESH, BEFORE)
     assert "Protect" not in html and PAYLOAD["captain"]["name"] in html
+
+
+def _rank_unknown():
+    p = copy.deepcopy(V2)
+    p["ownership"]["n_near"] = 0
+    p["differentials"] = []
+    for k in ("protect", "chase", "recommended"):
+        p["captain"].pop(k)
+    for x in p["xi"] + p["bench"] + [t[s] for t in p["transfers"] for s in ("in", "out")]:
+        x["eo_near"] = None
+    return p
+
+
+def test_render_rank_unknown_shows_top_eo_and_says_why():
+    html = render(_rank_unknown(), FRESH, BEFORE)
+    assert "% top 10k" in html
+    assert "needs your overall rank" in html
+    assert "Ownership sample arrives" not in html
+    assert "No differential clears the bar" not in html
+
+
+def test_render_no_sample_copy_makes_no_wrong_gw_claim():
+    p = copy.deepcopy(V2)
+    p["ownership"] = None
+    p["differentials"] = []
+    for k in ("protect", "chase", "recommended"):
+        p["captain"].pop(k)
+    html = render(p, FRESH, BEFORE)
+    assert "The ownership sample is taken about an hour after each deadline" in html
