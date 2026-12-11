@@ -39,6 +39,11 @@ def after_snapshot(kind: str, root: Path, now: datetime) -> None:
     except Exception as exc:  # noqa: BLE001 - the last plan stays; never blocks the rest
         print(f"::warning::chip plan failed: {type(exc).__name__}: {exc}")
     try:
+        import jobs.board as board
+        board.write_board(root, now, rec=rec)
+    except Exception as exc:  # noqa: BLE001 - the last board stays; never blocks the rest
+        print(f"::warning::board failed: {type(exc).__name__}: {exc}")
+    try:
         if kind == "pre_deadline":
             from jobs.predict import write_predictions
             write_predictions(root, now, rec=rec, payload=payload)
