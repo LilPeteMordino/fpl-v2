@@ -35,6 +35,23 @@ Put it online (once, with your own login): on share.streamlit.io choose "Create 
 repository, branch `main`, main file `app/streamlit_app.py`, Python 3.12. It redeploys on every
 push, so each bot snapshot commit brings new advice.
 
+## Rank layer (Step 4)
+
+After each deadline (20+ minutes, once picks are visible) the hourly **ownership sample**
+workflow (`.github/workflows/sample.yml`, `python -m jobs.sample`) reads 1,000 managers within
+±500k places of your overall rank and 1,000 from the top 10k, about 35 minutes at one
+request a second. It stores only their ranks, totals and picks (no names, no entry ids)
+under `data/ownership/<season>/`, then rewrites the decision file.
+
+The Decision Screen then shows EO for every player (near you · top 10k), a Protect and a
+Chase captain with the expected rank change and a likely range (5,000 simulated gameweeks
+against the near-you sample), and up to five differentials. All of it is tagged
+**Unvalidated**: there is no ownership history to backtest it on, so each week's picks go to
+the `rank_log` table and are scored against your actual rank change after the gameweek.
+
+The points distributions the simulation draws from (`engine/rank/points_table.parquet`) come
+from 2023-24 to 2025-26 only; rebuild with `python -m engine.rank.points`.
+
 ## Data
 - `data/manifest.jsonl`: one line per completed snapshot
 - `data/tables/<table>/<season>/<ts>_<kind>.parquet`: tidy tables, never overwritten
