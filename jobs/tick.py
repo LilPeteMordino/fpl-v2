@@ -22,7 +22,7 @@ from jobs.schedule import decide
 
 
 def after_snapshot(kind: str, root: Path, now: datetime) -> None:
-    """Decision file after every snapshot; predictions before a deadline, scoring after a
+    """Decision file and chip plan after every snapshot; predictions before a deadline, scoring after a
     gameweek. Each step is separate and never blocks a snapshot."""
     rec = payload = None
     try:
@@ -33,6 +33,11 @@ def after_snapshot(kind: str, root: Path, now: datetime) -> None:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001 - logged, snapshot already safe
         print(f"::warning::decision after {kind} failed: {type(exc).__name__}: {exc}")
+    try:
+        import jobs.chips as chips
+        chips.write_plan(root, now)
+    except Exception as exc:  # noqa: BLE001 - the last plan stays; never blocks the rest
+        print(f"::warning::chip plan failed: {type(exc).__name__}: {exc}")
     try:
         if kind == "pre_deadline":
             from jobs.predict import write_predictions
