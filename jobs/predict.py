@@ -27,6 +27,21 @@ def model_version(frozen_hash: str) -> str:
     return f"{sha or 'nogit'}+{frozen_hash}"
 
 
+def _rank_rows(payload, created, gw, snap, ver) -> list[tuple]:
+    """Step 4 rank-layer rows: Protect, Chase and differentials, from a v2 payload."""
+    cap = (payload or {}).get("captain") or {}
+    out = []
+    for kind in ("protect", "chase"):
+        b = cap.get(kind)
+        if b:
+            out.append((created, gw, snap, ver, kind, int(b["id"]), json.dumps(
+                {**b, "recommended": cap.get("recommended") == kind,
+                 "sample": payload.get("ownership")})))
+    for d in (payload or {}).get("differentials") or []:
+        out.append((created, gw, snap, ver, "differential", int(d["id"]), json.dumps(d)))
+    return out
+
+
 def write_predictions(root: Path, now: datetime, log=print, rec=None, payload=None) -> int:
     """rec: reuse a recommendation already made (so the screen and the log match).
     payload: the decision payload written from it; its captain and vice (which the rank
@@ -53,12 +68,16 @@ def write_predictions(root: Path, now: datetime, log=print, rec=None, payload=No
     for o, n in pair_transfers(rec.outs, rec.ins, etype):
         rows.append((created, rec.gw, snap, ver, "transfer", int(n), float(rec.gain),
                      json.dumps({"out": int(o), "in": int(n), "hits": rec.hits})))
+    rank_rows = _rank_rows(payload, created, rec.gw, snap, ver)
     conn = db.connect(root / "app.sqlite")
     with conn:
         conn.executemany(
             "INSERT INTO predictions_log (created_at, gw, snapshot_ts, model_version, "
             "record_type, element_id, projected_points, payload_json) VALUES (?,?,?,?,?,?,?,?)",
             rows)
+        conn.executemany(
+            "INSERT INTO rank_log (created_at, gw, snapshot_ts, model_version, kind, "
+            "element_id, payload_json) VALUES (?,?,?,?,?,?,?)", rank_rows)
     names = rec.projections.drop_duplicates("element").set_index("element")["web_name"]
     log(f"  GW{rec.gw} predictions: {len(p)} players; captain {names.get(cap)}, "
         f"vice {names.get(vice)}; transfers "

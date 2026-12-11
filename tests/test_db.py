@@ -31,3 +31,16 @@ def test_transfers_dedupe(tmp_path, all_payloads):
     assert insert_my_transfers(conn, t) == len(t)
     assert insert_my_transfers(conn, t) == 0
     assert insert_my_transfers(conn, pd.DataFrame()) == 0
+
+
+def test_rank_log_added_to_existing_db(tmp_path):
+    import sqlite3
+    from engine.store import db
+    p = tmp_path / "app.sqlite"
+    old = sqlite3.connect(p)
+    old.executescript(db.SCHEMA.split("CREATE TABLE IF NOT EXISTS rank_log")[0])
+    old.close()
+    conn = db.connect(p)
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(rank_log)")]
+    assert cols == ["id", "created_at", "gw", "snapshot_ts", "model_version", "kind",
+                    "element_id", "payload_json", "actual_rank_change", "in_range", "scored_at"]

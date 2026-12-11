@@ -24,6 +24,21 @@ CREATE TABLE IF NOT EXISTS predictions_log (
 );
 CREATE INDEX IF NOT EXISTS ix_pred_gw ON predictions_log (gw, record_type);
 
+CREATE TABLE IF NOT EXISTS rank_log (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at         TEXT NOT NULL,
+    gw                 INTEGER NOT NULL,
+    snapshot_ts        TEXT NOT NULL,
+    model_version      TEXT NOT NULL,
+    kind               TEXT NOT NULL CHECK (kind IN ('protect','chase','differential')),
+    element_id         INTEGER,
+    payload_json       TEXT,
+    actual_rank_change REAL,
+    in_range           INTEGER,
+    scored_at          TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_rank_gw ON rank_log (gw);
+
 CREATE TABLE IF NOT EXISTS my_transfers (
     time             TEXT NOT NULL,
     event            INTEGER NOT NULL,

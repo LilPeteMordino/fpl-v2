@@ -131,3 +131,65 @@ def test_after_snapshot_pre_deadline_logs_payload_captain(root, monkeypatch):
     payload = json.loads((root / "decisions" / "latest.json").read_text(encoding="utf-8"))
     df = pd.read_sql("select * from predictions_log", sqlite3.connect(root / "app.sqlite"))
     assert int(df.loc[df.record_type == "captain", "element_id"].iloc[0]) == payload["captain"]["id"]
+
+
+def _rank_rows(root):
+    return pd.read_sql("select * from rank_log", sqlite3.connect(root / "app.sqlite"))
+
+
+def test_rank_rows_written_from_v2_payload(root, monkeypatch):
+    import engine.rank.layer
+    from backtest.frozen import load_frozen
+    from engine.live import recommend
+    from jobs.decide import write_decision
+    from jobs.predict import write_predictions
+    from tests.test_decision import _rank
+    cfg, pol, _ = load_frozen()
+    rec = recommend(root, NOW, cfg, pol)
+    monkeypatch.setattr(engine.rank.layer, "rank_context", lambda root, rec, now: _rank(rec))
+    payload = json.loads(write_decision(root, NOW, rec, log=lambda *_: None)
+                         .read_text(encoding="utf-8"))
+    write_predictions(root, NOW, log=lambda *_: None, rec=rec, payload=payload)
+    df = _rank_rows(root)
+    assert sorted(df["kind"]) == ["chase", "differential", "protect"]
+    pr = df[df.kind == "protect"].iloc[0]
+    assert int(pr.element_id) == payload["captain"]["protect"]["id"]
+    assert json.loads(pr.payload_json)["rank_p90"] == payload["captain"]["protect"]["rank_p90"]
+    assert json.loads(pr.payload_json)["recommended"] is True
+
+
+def test_no_rank_rows_without_rank_block(root):
+    from backtest.frozen import load_frozen
+    from engine.live import recommend
+    from jobs.decide import write_decision
+    from jobs.predict import write_predictions
+    cfg, pol, _ = load_frozen()
+    rec = recommend(root, NOW, cfg, pol)
+    payload = json.loads(write_decision(root, NOW, rec, log=lambda *_: None)
+                         .read_text(encoding="utf-8"))
+    write_predictions(root, NOW, log=lambda *_: None, rec=rec, payload=payload)
+    assert _rank_rows(root).empty
+
+
+def test_score_rank_log(root):
+    from engine.store import db
+    from engine.store.snapshots import latest_table
+    from jobs.score import score_predictions
+    picks = latest_table(root, "my_picks")
+    gw = int(picks["event"].iloc[0])
+    cap = int(picks.loc[picks["is_captain"], "element"].iloc[0])
+    other = int(picks.loc[~picks["is_captain"], "element"].iloc[0])
+    h = latest_table(root, "my_gw_history").set_index("event")["overall_rank"]
+    change = int(h[gw - 1]) - int(h[gw])
+    conn = db.connect(root / "app.sqlite")
+    with conn:
+        for kind, e, p10, p90 in (("protect", cap, change - 1000, change + 1000),
+                                  ("chase", other, -5.0, 5.0), ("differential", 1, 0, 0)):
+            conn.execute("INSERT INTO rank_log (created_at, gw, snapshot_ts, model_version, kind, "
+                         "element_id, payload_json) VALUES ('t', ?, 's', 'v', ?, ?, ?)",
+                         (gw, kind, e, json.dumps({"rank_p10": p10, "rank_p90": p90})))
+    score_predictions(root, NOW, log=lambda *_: None)
+    df = _rank_rows(root).set_index("kind")
+    assert (df["actual_rank_change"] == change).all() and df["scored_at"].notna().all()
+    assert df.at["protect", "in_range"] == 1
+    assert pd.isna(df.at["chase", "in_range"]) and pd.isna(df.at["differential", "in_range"])
