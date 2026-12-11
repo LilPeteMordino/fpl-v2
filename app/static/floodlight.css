@@ -105,5 +105,7 @@
 .fl .var.vhigh{background:rgba(255,155,133,.14);color:var(--out)}
 @media (max-width:600px){
   .fl .pc{grid-template-columns:1fr}
-  .fl .dline{flex-wrap:wrap}
+  .fl .dline{flex-wrap:wrap;gap:8px 14px}
+  .fl .dline .side{flex-basis:100%}
+  .fl .dstat{text-align:left;min-width:0}
 }

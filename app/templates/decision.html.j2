@@ -62,25 +62,6 @@
     <div class="muted">Based on your squad at the GW{{ p.meta.gw - 1 }} deadline. Already made these? You're done.</div>
   </div>
 
-  {% if p.ownership is defined and p.ownership %}
-  <div class="card" style="display:flex;flex-direction:column;gap:12px">
-    <div class="head"><div class="lbl">Differentials worth a look</div><span class="tag unval">Unvalidated</span></div>
-    <div class="muted">EO under 10% near you, 75+ expected minutes, affordable with one transfer.</div>
-    {% for d in p.differentials %}
-    <div class="diff">
-      <div class="dline">
-        <div class="side"><div class="pname">{{ d.name }}</div><div class="muted">{{ d.team }} · {{ d.pos }} · {{ money(d.price) }} · {{ d.fixture }}</div></div>
-        <div class="dstat"><div class="num">{{ '%.1f' % d.eo_near }}%</div><div class="muted">EO near you</div></div>
-        <div class="dstat"><div class="num">{{ '%.1f' % d.xpts5 }}</div><div class="muted">next {{ p.meta.horizon[1] - p.meta.horizon[0] + 1 }} GWs</div></div>
-        <span class="var v{{ d.variance | lower }}">{{ d.variance }} variance</span>
-      </div>
-      <details><summary>Why</summary><div class="body"><div>{{ d.why }}. Would replace {{ d.replaces }}.</div><div class="muted">Chance of 10+ points next GW: {{ '%.0f' % d.haul_pct }}%. Expected minutes {{ '%.0f' % d.xmins }}.</div></div></details>
-    </div>
-    {% else %}
-    <div class="muted">{% if p.ownership.n_near %}No differential clears the bar this week.{% else %}The differential finder needs your overall rank, which FPL shows after your first gameweek.{% endif %}</div>
-    {% endfor %}
-  </div>
-  {% endif %}
 
   {% if p.captain.protect is defined and p.captain.protect %}
   <div class="card" style="display:flex;flex-direction:column;gap:14px">
@@ -120,6 +101,26 @@
     <details><summary>Why</summary><div class="body"><div>{{ p.captain.why }}</div><div class="muted" style="margin-top:6px">{{ p.captain.name }}: {{ cap_detail }}</div></div></details>
     {% if p.ownership is defined and p.ownership %}<div class="muted">Protect/Chase needs your overall rank, which FPL shows after your first gameweek.</div>
     {% elif p.schema is defined and p.schema >= 2 %}<div class="muted">No ownership sample yet. The ownership sample is taken about an hour after each deadline; ownership (EO) and the rank-aware captain picks appear once it lands.</div>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if p.ownership is defined and p.ownership %}
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div class="head"><div class="lbl">Differentials worth a look</div><span class="tag unval">Unvalidated</span></div>
+    <div class="muted">EO under 10% near you, 75+ expected minutes, affordable with one transfer.</div>
+    {% for d in p.differentials %}
+    <div class="diff">
+      <div class="dline">
+        <div class="side"><div class="pname">{{ d.name }}</div><div class="muted">{{ d.team }} · {{ d.pos }} · {{ money(d.price) }} · {{ d.fixture }}</div></div>
+        <div class="dstat"><div class="num">{{ '%.1f' % d.eo_near }}%</div><div class="muted">EO near you</div></div>
+        <div class="dstat"><div class="num">{{ '%.1f' % d.xpts5 }}</div><div class="muted">next {{ p.meta.horizon[1] - p.meta.horizon[0] + 1 }} GWs</div></div>
+        <span class="var v{{ d.variance | lower }}">{{ d.variance }} variance</span>
+      </div>
+      <details><summary>Why</summary><div class="body"><div>{{ d.why }}. Would replace {{ d.replaces }}.</div><div class="muted">Chance of 10+ points next GW: {{ '%.0f' % d.haul_pct }}%. Expected minutes {{ '%.0f' % d.xmins }}.</div></div></details>
+    </div>
+    {% else %}
+    <div class="muted">{% if p.ownership.n_near %}No differential clears the bar this week.{% else %}The differential finder needs your overall rank, which FPL shows after your first gameweek.{% endif %}</div>
+    {% endfor %}
   </div>
   {% endif %}
 
