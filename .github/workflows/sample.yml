@@ -38,5 +38,10 @@ jobs:
           git add data/ownership data/decisions
           gw=$(ls -t data/ownership/*/gw*_meta.json | head -n 1 | sed -E 's/.*gw([0-9]+)_meta.json/\1/')
           git commit -m "data: ownership sample GW$gw"
-          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          # Both data workflows write data/decisions/latest.json; on a clash keep this run's copy
+          # (-X theirs = the commit being replayed) and never retry inside a stuck rebase.
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs; then git push && exit 0; else git rebase --abort || true; fi
+            sleep 5
+          done
           exit 1
