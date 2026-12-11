@@ -173,3 +173,13 @@ def test_rank_context_shape(base, tmp_path):
     assert c["chase"] is None or set(c["chase"]) == keys
     e = r["eo"][rec.captain]
     assert 0 <= e["near"] <= 300 and e["near"] == round(e["near"], 1)
+
+
+def test_my_total_matches_field_timing():
+    from engine.rank.layer import my_total_at
+    hist = pd.DataFrame({"event": [13, 14, 15], "total_points": [705, 764, 790]})
+    # GW15 live points known for the field -> compare totals after GW15
+    assert my_total_at(hist, 15, have_live=True) == 790
+    # GW15 still being played (no post_gw live table yet): both sides at GW14
+    assert my_total_at(hist, 15, have_live=False) == 764
+    assert my_total_at(hist.iloc[:0], 1, have_live=False) == 0

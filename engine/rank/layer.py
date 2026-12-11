@@ -57,6 +57,15 @@ def _field_gw_points(root: Path, season: str, picks: pd.DataFrame, gw: int) -> d
     return s.groupby("idx")["p"].sum().to_dict()
 
 
+def my_total_at(hist: pd.DataFrame, n: int, have_live: bool) -> int:
+    """Your total at the same point as the field's: after GW n when the field's GW n points
+    are known (post_gw live table), otherwise after GW n-1 (daily snapshots during GW n
+    already include your partial GW n score)."""
+    want = n if have_live else n - 1
+    rows = hist[hist["event"] <= want].sort_values("event") if len(hist) else hist
+    return int(rows["total_points"].iat[-1]) if len(rows) else 0
+
+
 def _pct(v) -> float | None:
     return None if v is None or pd.isna(v) else round(100.0 * float(v), 1)
 
@@ -99,8 +108,8 @@ def rank_context(root: Path, rec, now: datetime) -> dict | None:
         gw_pts = _field_gw_points(root, season, near, n)
         totals = near.drop_duplicates("idx").set_index("idx")["total"]
         field_total = {int(i): float(t) + gw_pts.get(i, 0.0) for i, t in totals.items()}
-        hist = latest_table(root, "my_gw_history").sort_values("event")
-        my_total = int(hist["total_points"].iat[-1])
+        hist = latest_table(root, "my_gw_history")
+        my_total = my_total_at(hist, n, have_live=bool(gw_pts))
         g = meta["groups"]["near"]
         scale = g["band_managers"] / max(1, g["n"])
         pl = players.drop_duplicates("id").set_index("id")
