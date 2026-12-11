@@ -21,8 +21,10 @@ from backtest.strategies import Strategy, fixture_counts, projections, season_pp
 from backtest.v1_chips import V1ChipRule
 
 
-def load_with_prior(season: str) -> tuple[SeasonData, SeasonData | None]:
-    data = load_season(season)
+def load_with_prior(season: str, data_root: str | None = None
+                    ) -> tuple[SeasonData, SeasonData | None]:
+    """data_root: where this season's snapshots are (the prior always comes from the archive)."""
+    data = load_season(season, data_root)
     prev = previous_season(season)
     prior = load_season(prev) if prev in RULES else None
     return data, prior
@@ -80,8 +82,9 @@ def _v1_call(rule: V1ChipRule, gw, chips, view, data, strategy, before, after, m
 
 
 def simulate(strategy: Strategy, season: str, initial: list | None = None,
-             last_gw: int | None = None, progress=None) -> pd.DataFrame:
-    data, prior = load_with_prior(season)
+             last_gw: int | None = None, progress=None,
+             data_root: str | None = None) -> pd.DataFrame:
+    data, prior = load_with_prior(season, data_root)
     rules = data.rules
     last = last_gw or data.last_gw
     H = max(1, strategy.policy.horizon)

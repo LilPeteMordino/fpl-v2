@@ -52,6 +52,12 @@ def after_snapshot(kind: str, root: Path, now: datetime) -> None:
             score_predictions(root, now)
     except Exception as exc:  # noqa: BLE001 - logged, snapshot already safe
         print(f"::warning::{kind} follow-up failed: {type(exc).__name__}: {exc}")
+    if kind == "post_gw":
+        try:
+            import jobs.track as track
+            track.write_track(root, now)
+        except Exception as exc:  # noqa: BLE001 - the last track record stays
+            print(f"::warning::track record failed: {type(exc).__name__}: {exc}")
 
 
 def main(argv=None) -> int:
