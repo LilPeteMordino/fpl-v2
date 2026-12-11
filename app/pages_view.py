@@ -17,3 +17,9 @@ def render_fixtures(board: dict | None, status: str, view: str = "att", sort: st
     return _env.get_template("fixtures.html.j2").render(
         css=_css, board=board, status=status, view=view, sort=sort, teams=teams,
         made=_made(board), page="fixtures")
+
+
+def render_team(board: dict | None, status: str) -> str:
+    return _env.get_template("team.html.j2").render(
+        css=_css, board=board, status=status, team=(board or {}).get("team"),
+        made=_made(board), page="team")

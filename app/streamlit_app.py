@@ -18,7 +18,7 @@ import streamlit as st  # noqa: E402
 
 from app.chips_view import NAMES, render_chips, render_whatif  # noqa: E402
 from app.data import load_board, load_decision, load_plan, newest_snapshot_ts  # noqa: E402
-from app.pages_view import render_fixtures  # noqa: E402
+from app.pages_view import render_fixtures, render_team  # noqa: E402
 from app.render import render  # noqa: E402
 from engine.config import load_config  # noqa: E402
 from engine.freshness import status  # noqa: E402
@@ -102,7 +102,14 @@ def fixtures_page() -> None:
         _error("Fixtures page", exc)
 
 
-PAGES = {"chips": chips_page, "fixtures": fixtures_page}
+def team_page() -> None:
+    try:
+        st.html(render_team(*board()))
+    except Exception as exc:  # noqa: BLE001 - show the problem, never a blank page
+        _error("My Team page", exc)
+
+
+PAGES = {"chips": chips_page, "fixtures": fixtures_page, "team": team_page}
 
 
 def main() -> None:

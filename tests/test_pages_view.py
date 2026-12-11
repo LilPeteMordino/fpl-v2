@@ -92,3 +92,64 @@ def test_fixtures_blank_double_and_junk_params():
 def test_fixtures_missing_and_stale_banners():
     assert "No fixture data yet" in render_fixtures(None, "missing")
     assert "older than the latest data" in render_fixtures(board(), "stale")
+
+
+# ---------------------------------------------------------------- My Team
+def card(i, pos, **over):
+    c = {"id": i, "name": f"Mine{i}", "team": "ARS", "pos": pos, "price": 55, "xp1": 4.0 + i / 10,
+         "xp5": 20.0 + i, "xmins": 82.0, "mins_label": "nailed", "status": "a", "news": "",
+         "sell": False, "eo_near": None, "eo_top": None, "rank_pos": 5, "spark": [],
+         "reason": f"#5 xPts at {pos}. Next: ARS, bur, WOL. 82 xMins.",
+         "next5": [cell(g, 0, 0) for g in range(15, 20)]}
+    c.update(over)
+    return c
+
+
+def with_team(**over):
+    b = board()
+    b["team"] = {"xi": {"GK": [card(1, "GK")], "DEF": [card(i, "DEF") for i in range(2, 6)],
+                        "MID": [card(i, "MID") for i in range(6, 10)],
+                        "FWD": [card(10, "FWD"), card(11, "FWD", sell=True)]},
+                 "bench": [card(12, "GK"), card(13, "DEF"), card(14, "MID"), card(15, "MID")],
+                 "notes": [], "eo_available": False}
+    b["team"].update(over)
+    return b
+
+
+def test_team_render_rows():
+    from app.pages_view import render_team
+    html = render_team(with_team(), "ok")
+    for i in range(1, 16):
+        assert f"Mine{i}<" in html
+    assert html.count('class="mini ') == 15 * 5
+    assert "nailed" in html and "5.0" in html            # xp1 of Mine10
+    assert html.count("—") >= 15                          # no EO sample
+    links, on = nav_links(html)
+    assert len(links) == 6 and len(on) == 1
+
+
+def test_team_sell_badge():
+    from app.pages_view import render_team
+    html = render_team(with_team(), "ok")
+    assert len(re.findall(r'class="pcard sell"', html)) == 1
+    seg = html[html.index('class="pcard sell"'):]
+    assert "Mine11" in seg[:600]
+
+
+def test_team_notes_banner():
+    from app.pages_view import render_team
+    note = "last GW was a Free Hit: picks shown are the Free Hit team, not yours"
+    html = render_team(with_team(notes=[note]), "ok")
+    assert f'<div class="banner">{note}' in html
+
+
+def test_team_no_eo_text():
+    from app.pages_view import render_team
+    assert "EO appears after the first ownership sample" in render_team(with_team(), "ok")
+    html = render_team(with_team(eo_available=True), "ok")
+    assert "EO appears after" not in html
+
+
+def test_team_missing():
+    from app.pages_view import render_team
+    assert "No team data yet" in render_team(None, "missing")

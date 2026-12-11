@@ -158,3 +158,20 @@
 .fl .foot{font-size:12px}
 @media (max-width:600px){.fl header{gap:10px}.fl .nav{flex-wrap:wrap;border-radius:18px;width:100%}.fl .nav a{flex:1 1 30%;text-align:center;padding:7px 4px;font-size:12px}
 .fl .tick td{font-size:10px;padding:7px 2px}.fl .tick th{padding:6px 2px}.fl .tick .pname{font-size:13px}.fl .card:has(.tick){padding:16px 10px}}
+.fl .pitch{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.fl .pitch .row{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.fl .pcard{flex:0 1 196px;min-width:0;background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.fl .pcard.sell{border-color:var(--warn)}
+.fl .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.fl .pc-top .pname{color:var(--text);text-decoration:none;font-weight:600}.fl .pc-top .pname:hover{color:var(--accent)}
+.fl .pc-top .muted{font-size:12px;display:block}
+.fl .xp1{font-size:22px;font-weight:700;color:var(--accent)}
+.fl .pc-mid{display:flex;align-items:center;gap:6px}
+.fl .chip{margin-left:auto;font:600 10px Inter,sans-serif;border-radius:999px;padding:3px 8px;background:#1F3B2E;color:#9BE7B0}
+.fl .chip.m-likely{background:#2E3A1F;color:#D7E89B}.fl .chip.m-rotation-risk{background:#3A2A12;color:#FFD9A8}.fl .chip.m-doubtful{background:#3D1F25;color:#F4A3A3}
+.fl .minis{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.fl .mini{font:700 9px Inter,sans-serif;color:#0B1020;text-align:center;border-radius:4px;padding:4px 0;white-space:nowrap;overflow:hidden}
+.fl .mini.blank{color:var(--muted)}
+.fl .tag.sellt{background:#3A2A12;color:#FFD9A8;border:0}
+.fl .pcard .why{font-size:12px;color:var(--soft);line-height:1.4}
+@media (max-width:600px){.fl .pcard{flex:1 1 100%}.fl .teamfl .pitch,.fl.teamfl .pitch{padding:8px}}
