@@ -68,3 +68,8 @@ def test_render_chips_no_chips_left():
 def test_render_whatif_shows_before_after():
     html = render_whatif(plan(), "bboost", 24)
     assert "GW24" in html and "GW26" in html and "+5.5" in html and "Unvalidated" in html
+
+
+def test_wildcard_outs_labelled_against_future_squad():
+    html = render_chips(plan(), "ok", NOW)     # wildcard GW20, plan from GW15
+    assert "vs the squad you'd have by GW20" in html

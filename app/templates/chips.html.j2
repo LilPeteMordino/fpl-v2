@@ -48,7 +48,7 @@
       <div class="vc"><div class="lbl">Cost of waiting a week</div><div class="big num">{{ signed(wc.cost_of_waiting) }}</div><div class="muted">GW{{ wc.gw + 1 }} instead: {{ signed(wc.gain_next) }} pts</div></div>
     </div>
     <p class="muted">Your call: the engine never plays the wildcard for you.</p>
-    <details><summary>Ins ({{ wc.ins | length }}) and outs ({{ wc.outs | length }})</summary><div class="body">
+    <details><summary>Ins ({{ wc.ins | length }}) and outs ({{ wc.outs | length }}){% if wc.gw > plan.meta.gw %}, vs the squad you'd have by GW{{ wc.gw }} after the engine's normal transfers{% endif %}</summary><div class="body">
       <div class="lbl" style="margin:8px 0">In</div>{{ players(wc.ins) }}
       <div class="lbl" style="margin:12px 0 8px">Out</div>{{ players(wc.outs) }}</div></details>
     <details><summary>The full 15 (xPts over GW{{ wc.gw }}–{{ wc.gw + 4 }})</summary><div class="body">{{ players(wc.squad) }}</div></details>

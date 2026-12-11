@@ -162,3 +162,23 @@ def test_flag_none_before_window():
     f = chip_flag(inp, rec, X, n_fix, api)
     assert f.chip is None and set(f.best) == {"freehit", "bboost", "3xc"}
     assert all(g >= 20 for g, _ in f.best.values())
+
+
+def test_both_sets_held_values_stay_in_the_earliest_window():
+    inp, X, teams, fx = _inp(15)
+    X = X.copy()
+    X.loc[8, 30] = 40.0                        # a Triple Captain spike in the second half
+    none_used = pd.DataFrame({"name": [], "event": []})
+    plan = build_plan(inp, X.loc[:, 15:32], fx, teams, none_used, API, POL, "t", "x", NOW)
+    tc = {w["gw"]: w["values"]["3xc"] for w in plan["weeks"]}
+    assert all(tc[g] is not None for g in range(15, 20))
+    assert all(tc[g] is None for g in range(20, 33))
+    assert all(w["gw"] <= 19 for w in plan["weeks"] if "3xc" in w["top"])
+
+
+def test_wildcard_cost_of_waiting_none_at_window_end():
+    inp, X, teams, fx = _inp(19)
+    none_used = pd.DataFrame({"name": [], "event": []})
+    plan = build_plan(inp, X.loc[:, 19:24], fx, teams, none_used, API, POL, "t", "x", NOW)
+    wc = plan["wildcard"]
+    assert wc["gw"] == 19 and wc["gain_next"] is None and wc["cost_of_waiting"] is None

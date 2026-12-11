@@ -136,7 +136,10 @@ def build_plan(inp, X_long: pd.DataFrame, fixtures: pd.DataFrame, teams: pd.Data
     gws = [int(g) for g in X_long.columns]
     short = dict(zip(teams["id"].astype(int), teams["short_name"]))
     wins = windows(chips, my_chips)
-    held = ApiChips(wins).held(gw)
+    held = []                       # each chip's earliest held window only: a chip held in
+    for w in ApiChips(wins).held(gw):   # two sets is planned for the window that expires first
+        if all(h.chip != w.chip for h in held):
+            held.append(w)
     held_chips = sorted({w.chip for w in held}, key=CHIPS.index)
     weeks = simulate_plan(inp.cands, X_long, inp.squad, inp.bank, inp.ft, inp.prices,
                           inp.rules, policy)
