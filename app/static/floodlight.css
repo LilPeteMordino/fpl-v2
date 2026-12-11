@@ -139,4 +139,4 @@
 .fl.chipsfl{min-height:0;padding-bottom:16px}
 .fl.wi{padding-top:16px;padding-bottom:48px}
 .fl.chipsfl .cap .big,.fl.chipsfl .vc .big{font-size:26px}
-@media (max-width:600px){.fl .cal td,.fl .cal th{padding:6px 6px}.fl .cal{font-size:12px}.fl .cal th{font-size:9px;letter-spacing:.04em;white-space:normal}.fl .tag.sm{display:block;margin:3px 0 0 auto;width:max-content}.fl .chipcard{padding:10px}}
+@media (max-width:600px){.fl .tile.chiptile{grid-column:1/-1}.fl .cal td,.fl .cal th{padding:6px 6px}.fl .cal{font-size:12px}.fl .cal th{font-size:9px;letter-spacing:.04em;white-space:normal}.fl .tag.sm{display:block;margin:3px 0 0 auto;width:max-content}.fl .chipcard{padding:10px}}

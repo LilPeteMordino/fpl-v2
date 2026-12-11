@@ -158,4 +158,5 @@ def test_render_chip_tile_links_to_planner():
                  "best": [{"chip": "bboost", "name": "Bench Boost", "gw": 26, "value": 9.1}]}
     html = render(p, FRESH, BEFORE)
     assert 'href="?page=chips"' in html
-    assert "Bench Boost: GW26 (+9.1) on your current squad" in html
+    assert "Best weeks left, on your current squad" in html
+    assert 'Bench Boost · <span class="num">GW26</span> · <span class="num">+9.1</span>' in html
