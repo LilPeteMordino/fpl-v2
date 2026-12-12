@@ -1,0 +1,537 @@
+{
+ "schema": 1,
+ "meta": {
+  "season": "2026-27",
+  "snapshot_ts": "20261212T1442Z",
+  "created_at": "2026-12-12T14:42:51+00:00",
+  "model_version": "db05309+48874e2ab16b",
+  "fixtures_from": "2026-12-09",
+  "run_seconds": 20.5
+ },
+ "gws": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "replay_gws": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "lines": [
+  {
+   "key": "you",
+   "name": "You",
+   "source": "Your FPL entry history, hits taken off",
+   "points": [
+    38,
+    85,
+    66,
+    49,
+    41,
+    66,
+    60,
+    38,
+    61,
+    82,
+    28,
+    44,
+    47,
+    59
+   ],
+   "total": 764
+  },
+  {
+   "key": "model",
+   "name": "Model's own team",
+   "source": "Frozen model with the live chip rule, picking from GW1 under real rules (model db05309+48874e2ab16b)",
+   "points": [
+    25,
+    74,
+    45,
+    53,
+    60,
+    65,
+    82,
+    56,
+    45,
+    72,
+    41,
+    61,
+    43,
+    71
+   ],
+   "total": 793
+  },
+  {
+   "key": "advice",
+   "name": "Advice on your squad",
+   "source": "Logged before each deadline: the advised XI with its captain, hits taken off, no autosubs",
+   "points": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "total": null,
+   "you_same_weeks": null
+  },
+  {
+   "key": "B1_do_nothing",
+   "name": "Do nothing",
+   "source": "The model's GW1 squad, never changed",
+   "points": [
+    25,
+    98,
+    34,
+    37,
+    59,
+    44,
+    48,
+    36,
+    42,
+    26,
+    36,
+    42,
+    57,
+    56
+   ],
+   "total": 640
+  },
+  {
+   "key": "B2_ppg_x_starts",
+   "name": "PPG baseline",
+   "source": "Points per game x start rate, one free transfer a week",
+   "points": [
+    39,
+    75,
+    43,
+    73,
+    47,
+    61,
+    36,
+    22,
+    45,
+    62,
+    20,
+    54,
+    43,
+    46
+   ],
+   "total": 666
+  },
+  {
+   "key": "B3_last3_chaser",
+   "name": "Last-3 chaser",
+   "source": "Points over the last 3 GWs, one free transfer a week",
+   "points": [
+    39,
+    75,
+    43,
+    73,
+    47,
+    62,
+    51,
+    38,
+    49,
+    62,
+    27,
+    59,
+    59,
+    32
+   ],
+   "total": 716
+  },
+  {
+   "key": "avg",
+   "name": "Overall average",
+   "source": "FPL's average score per gameweek",
+   "points": [
+    50,
+    81,
+    51,
+    69,
+    48,
+    58,
+    59,
+    45,
+    47,
+    55,
+    35,
+    46,
+    43,
+    48
+   ],
+   "total": 735
+  }
+ ],
+ "advice_from": null,
+ "rank": [
+  7485068,
+  5689183,
+  3763714,
+  5874767,
+  6370382,
+  5569011,
+  5441030,
+  5906576,
+  5010845,
+  3561167,
+  3962669,
+  4170168,
+  4090286,
+  3552324
+ ],
+ "by_gw": [
+  {
+   "gw": 1,
+   "replay": true,
+   "you": 38,
+   "model": 25,
+   "advice": null,
+   "B1_do_nothing": 25,
+   "B2_ppg_x_starts": 39,
+   "B3_last3_chaser": 39,
+   "avg": 50,
+   "gap": 13
+  },
+  {
+   "gw": 2,
+   "replay": true,
+   "you": 85,
+   "model": 74,
+   "advice": null,
+   "B1_do_nothing": 98,
+   "B2_ppg_x_starts": 75,
+   "B3_last3_chaser": 75,
+   "avg": 81,
+   "gap": 11
+  },
+  {
+   "gw": 3,
+   "replay": true,
+   "you": 66,
+   "model": 45,
+   "advice": null,
+   "B1_do_nothing": 34,
+   "B2_ppg_x_starts": 43,
+   "B3_last3_chaser": 43,
+   "avg": 51,
+   "gap": 21
+  },
+  {
+   "gw": 4,
+   "replay": true,
+   "you": 49,
+   "model": 53,
+   "advice": null,
+   "B1_do_nothing": 37,
+   "B2_ppg_x_starts": 73,
+   "B3_last3_chaser": 73,
+   "avg": 69,
+   "gap": -4
+  },
+  {
+   "gw": 5,
+   "replay": true,
+   "you": 41,
+   "model": 60,
+   "advice": null,
+   "B1_do_nothing": 59,
+   "B2_ppg_x_starts": 47,
+   "B3_last3_chaser": 47,
+   "avg": 48,
+   "gap": -19
+  },
+  {
+   "gw": 6,
+   "replay": true,
+   "you": 66,
+   "model": 65,
+   "advice": null,
+   "B1_do_nothing": 44,
+   "B2_ppg_x_starts": 61,
+   "B3_last3_chaser": 62,
+   "avg": 58,
+   "gap": 1
+  },
+  {
+   "gw": 7,
+   "replay": true,
+   "you": 60,
+   "model": 82,
+   "advice": null,
+   "B1_do_nothing": 48,
+   "B2_ppg_x_starts": 36,
+   "B3_last3_chaser": 51,
+   "avg": 59,
+   "gap": -22
+  },
+  {
+   "gw": 8,
+   "replay": true,
+   "you": 38,
+   "model": 56,
+   "advice": null,
+   "B1_do_nothing": 36,
+   "B2_ppg_x_starts": 22,
+   "B3_last3_chaser": 38,
+   "avg": 45,
+   "gap": -18
+  },
+  {
+   "gw": 9,
+   "replay": true,
+   "you": 61,
+   "model": 45,
+   "advice": null,
+   "B1_do_nothing": 42,
+   "B2_ppg_x_starts": 45,
+   "B3_last3_chaser": 49,
+   "avg": 47,
+   "gap": 16
+  },
+  {
+   "gw": 10,
+   "replay": true,
+   "you": 82,
+   "model": 72,
+   "advice": null,
+   "B1_do_nothing": 26,
+   "B2_ppg_x_starts": 62,
+   "B3_last3_chaser": 62,
+   "avg": 55,
+   "gap": 10
+  },
+  {
+   "gw": 11,
+   "replay": true,
+   "you": 28,
+   "model": 41,
+   "advice": null,
+   "B1_do_nothing": 36,
+   "B2_ppg_x_starts": 20,
+   "B3_last3_chaser": 27,
+   "avg": 35,
+   "gap": -13
+  },
+  {
+   "gw": 12,
+   "replay": true,
+   "you": 44,
+   "model": 61,
+   "advice": null,
+   "B1_do_nothing": 42,
+   "B2_ppg_x_starts": 54,
+   "B3_last3_chaser": 59,
+   "avg": 46,
+   "gap": -17
+  },
+  {
+   "gw": 13,
+   "replay": true,
+   "you": 47,
+   "model": 43,
+   "advice": null,
+   "B1_do_nothing": 57,
+   "B2_ppg_x_starts": 43,
+   "B3_last3_chaser": 59,
+   "avg": 43,
+   "gap": 4
+  },
+  {
+   "gw": 14,
+   "replay": true,
+   "you": 59,
+   "model": 71,
+   "advice": null,
+   "B1_do_nothing": 56,
+   "B2_ppg_x_starts": 46,
+   "B3_last3_chaser": 32,
+   "avg": 48,
+   "gap": -12
+  }
+ ],
+ "accuracy": [
+  {
+   "gw": 1,
+   "spearman": 0.4,
+   "p20": 0.1,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 2,
+   "spearman": 0.67,
+   "p20": 0.25,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 3,
+   "spearman": 0.75,
+   "p20": 0.1,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 4,
+   "spearman": 0.7,
+   "p20": 0.15,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 5,
+   "spearman": 0.74,
+   "p20": 0.15,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 6,
+   "spearman": 0.68,
+   "p20": 0.05,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 7,
+   "spearman": 0.67,
+   "p20": 0.15,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 8,
+   "spearman": 0.67,
+   "p20": 0.15,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 9,
+   "spearman": 0.73,
+   "p20": 0.25,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 10,
+   "spearman": 0.76,
+   "p20": 0.3,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 11,
+   "spearman": 0.71,
+   "p20": 0.1,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 12,
+   "spearman": 0.75,
+   "p20": 0.1,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 13,
+   "spearman": 0.74,
+   "p20": 0.2,
+   "captain_hit": null,
+   "kind": "replay"
+  },
+  {
+   "gw": 14,
+   "spearman": 0.75,
+   "p20": 0.15,
+   "captain_hit": null,
+   "kind": "replay"
+  }
+ ],
+ "chips": [
+  {
+   "who": "You",
+   "chip": "3xc",
+   "gw": 3,
+   "projected": null,
+   "actual": null,
+   "gw_points": 66
+  },
+  {
+   "who": "Model",
+   "chip": "bboost",
+   "gw": 6,
+   "projected": 5.96,
+   "actual": 7,
+   "gw_points": 65
+  },
+  {
+   "who": "Model",
+   "chip": "3xc",
+   "gw": 7,
+   "projected": 7.2,
+   "actual": 13,
+   "gw_points": 82
+  },
+  {
+   "who": "You",
+   "chip": "freehit",
+   "gw": 9,
+   "projected": null,
+   "actual": null,
+   "gw_points": 61
+  },
+  {
+   "who": "You",
+   "chip": "wildcard",
+   "gw": 13,
+   "projected": null,
+   "actual": null,
+   "gw_points": 47
+  },
+  {
+   "who": "You",
+   "chip": "bboost",
+   "gw": 14,
+   "projected": null,
+   "actual": null,
+   "gw_points": 59
+  }
+ ]
+}
