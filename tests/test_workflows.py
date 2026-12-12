@@ -12,3 +12,10 @@ def test_push_loop_recovers_from_conflicts(name):
     text = (WF / name).read_text(encoding="utf-8")
     assert "git pull --rebase -X theirs" in text       # keep this run's files on a clash
     assert "git rebase --abort" in text                  # never retry inside a stuck rebase
+
+
+def test_refresh_runs_when_overrides_are_saved():
+    text = (WF / "refresh.yml").read_text(encoding="utf-8")
+    on = text[:text.index("permissions:")]
+    assert "push:" in on and "branches: [main]" in on and "paths: [overrides.toml]" in on
+    assert "if: ${{ !inputs.kind }}" in text               # the tick runs for a push too

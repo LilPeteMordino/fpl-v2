@@ -7,6 +7,10 @@ on:
     # Every 15 min at off-peak minutes: GitHub skips scheduled runs under load, and
     # jobs.tick only fetches when something is due, so extra ticks are cheap.
     - cron: "7,22,37,52 * * * *"
+  # Saving overrides.toml (on GitHub, from a phone) reworks the pages straight away.
+  push:
+    branches: [main]
+    paths: [overrides.toml]
   workflow_dispatch:
     inputs:
       kind:
@@ -55,7 +59,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           last=$(tail -n 1 data/manifest.jsonl | python -c "import sys,json;r=json.loads(sys.stdin.read());print(r['ts']+' '+r['kind']+' GW'+str(r['gw']))")
-          git commit -m "data: snapshot $last"
+          if git diff --cached --quiet -- data/manifest.jsonl; then
+            git commit -m "data: pages reworked after an overrides change"
+          else
+            git commit -m "data: snapshot $last"
+          fi
           # Both data workflows write data/decisions/latest.json; on a clash keep this run's copy
           # (-X theirs = the commit being replayed) and never retry inside a stuck rebase.
           for i in 1 2 3; do
