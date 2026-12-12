@@ -17,7 +17,7 @@ from datetime import date
 
 import pandas as pd
 
-COLS = ["element", "fixture", "factor", "note"]
+COLS = ["element", "fixture", "factor", "note", "override"]
 OUT = {"i", "s", "u", "n"}
 MONTHS = {m: i for i, m in enumerate(
     "jan feb mar apr may jun jul aug sep oct nov dec".split(), start=1)}
@@ -90,19 +90,35 @@ def _fpl_chance(status, chance: float, back: date | None, loans: set, gw: int, d
 
 def fixture_availability(players: pd.DataFrame, sched: pd.DataFrame, next_gw: int, asof: date,
                          overrides=()) -> pd.DataFrame:
-    """One row per (player, fixture) whose chance is not 100%. sched: HistoryView.schedule."""
+    """One row per (player, fixture) with a chance below 100% or an override.
+
+    sched: HistoryView.schedule. overrides: engine.overrides.Override; `plays` replaces
+    everything FPL says for those weeks (override=True: factor is then the chance he plays
+    outright, see project()), and the later of two entries wins.
+    """
     by_team = _matches(sched)
+    mine: dict[int, list] = {}
+    for o in overrides:
+        mine.setdefault(o.element, []).append(o)
     rows = []
     for p in players.to_dict("records"):
         status = p.get("status") or "a"
         c = p.get("chance_of_playing_next_round")
         chance = 1.0 if c is None or pd.isna(c) else float(c) / 100
         loans = loan_gws(p.get("scout_risks"))
-        if status == "a" and chance >= 1 and not loans:
+        own = mine.get(int(p["id"]), [])
+        if status == "a" and chance >= 1 and not loans and not own:
             continue
         back = return_date(p.get("news"), asof)
         for fixture, gw, day in by_team.get(int(p["team"]), []):
             f, note = _fpl_chance(status, chance, back, loans, gw, day, next_gw)
-            if f < 1:
-                rows.append((int(p["id"]), fixture, f, note))
+            now = [o for o in own if o.gw_from <= gw <= o.gw_to]
+            said = next((o for o in reversed(now) if o.plays is not None), None)
+            if said:
+                f, note = said.plays, f"your override: {said.plays:.0%} to play"
+                note += f". {said.note}" if said.note else ""
+            elif now and now[-1].note:
+                note = "; ".join(x for x in (note, f"your note: {now[-1].note}") if x)
+            if f < 1 or note:
+                rows.append((int(p["id"]), fixture, f, note, said is not None))
     return pd.DataFrame(rows, columns=COLS)

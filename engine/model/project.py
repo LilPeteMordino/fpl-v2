@@ -176,7 +176,8 @@ def minutes_model(view: HistoryView, roster: pd.DataFrame, cfg: ModelConfig) -> 
     out["e_min"] = factor * (out["p_start"] * out["m_start"] + out["p_sub"] * out["m_sub"])
     out["p60"] = factor * out["p_start"] * out["q60"]
     out["p_play"] = factor * (out["p_start"] + out["p_sub"])
-    return out[["p_start", "p_sub", "e_min", "p60", "p_play", "avail", "proxy_flag"]]
+    return out[["p_start", "p_sub", "e_min", "p60", "p_play", "avail", "proxy_flag",
+                "m_start", "q60"]]
 
 
 # ---------------------------------------------------------------- teams
@@ -219,7 +220,9 @@ def project(view: HistoryView, gws, cfg: ModelConfig | None = None,
     """Expected points for every rostered player for each GW in `gws`.
 
     availability (cfg.availability "given" only): chance of playing per match, from
-    engine.model.availability.fixture_availability; a match not listed is 100%.
+    engine.model.availability.fixture_availability; a match not listed is 100%. It scales the
+    minutes model, except for the user's override, which sets the chance he plays outright:
+    after a long absence the model alone expects almost no minutes.
     Returns columns: element, gw, xpts, xmins, n_fix, p_start, avail, avail_note, why, PARTS.
     """
     cfg = cfg or ModelConfig()
@@ -264,8 +267,15 @@ def project(view: HistoryView, gws, cfg: ModelConfig | None = None,
         fac = a["factor"].astype(float).fillna(1.0).to_numpy()
         pf["note"] = a["note"].fillna("").to_numpy()
     pf["factor"] = fac
-    m90 = fac * mm["e_min"].to_numpy() / 90
-    p60, pplay = fac * mm["p60"].to_numpy(), fac * mm["p_play"].to_numpy()
+    e_min, p60, pplay = (fac * mm[c].to_numpy() for c in ("e_min", "p60", "p_play"))
+    if given and availability is not None and len(availability):
+        told = a["override"].eq(True).to_numpy()
+        scale = fac / np.maximum(mm["p_play"].to_numpy(), 1e-6)
+        gk = pos == "GK"                             # a keeper who plays, starts
+        e_min = np.where(told, np.where(gk, fac * mm["m_start"], scale * mm["e_min"]), e_min)
+        p60 = np.where(told, np.where(gk, fac * mm["q60"], scale * mm["p60"]), p60)
+        pplay = np.where(told, fac, pplay)
+    m90 = e_min / 90
 
     zero = np.zeros(len(pf))
     goal_pts = pd.Series(pos).map(SCORING["goals_scored"]).to_numpy()

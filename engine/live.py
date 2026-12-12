@@ -2,7 +2,7 @@
 the backtest). Used by jobs.predict now and the Decision Screen in Step 3."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
@@ -15,6 +15,7 @@ from engine.model.config import ModelConfig
 from engine.model.availability import fixture_availability
 from engine.model.project import project
 from engine.opt.milp import TransferPolicy, best_transfers, pick_lineup
+from engine.overrides import load_overrides, overrides_path
 from engine.rules import rules_for
 from engine.sim.squad import roll_free_transfers
 from engine.store.snapshots import latest_table, read_manifest
@@ -74,6 +75,8 @@ class LiveInputs:
     notes: list
     view: HistoryView
     avail: pd.DataFrame            # chance of playing per match (model/availability.py)
+    overrides: list = field(default_factory=list)
+    override_problems: list = field(default_factory=list)
 
 
 def load_inputs(data_root: Path, now) -> LiveInputs:
@@ -103,9 +106,10 @@ def load_inputs(data_root: Path, now) -> LiveInputs:
     pos = dict(zip(roster["element"], roster["position"]))
     team = dict(zip(roster["element"], roster["team"]))
     asof = datetime.strptime(snap.ts, "%Y%m%dT%H%MZ").date()
-    avail = fixture_availability(players, view.schedule(range(gw, 39)), gw, asof)
+    mine, problems = load_overrides(overrides_path(root), players, latest_table(root, "teams"), gw)
+    avail = fixture_availability(players, view.schedule(range(gw, 39)), gw, asof, mine)
     return LiveInputs(gw, season, rules_for(season), players, roster, cands, pos, team, prices,
-                      squad, bank, ft, notes, view, avail)
+                      squad, bank, ft, notes, view, avail, mine, problems)
 
 
 def project_gws(inp: LiveInputs, cfg: ModelConfig, gws: list[int]) -> pd.DataFrame:

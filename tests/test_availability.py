@@ -142,7 +142,7 @@ def test_double_gw_one_match_missed(inp):
     v2._schedule = v._schedule.assign(
         gw=v._schedule["gw"].where(v._schedule["fixture"] != second, 16))
     av = pd.DataFrame({"element": [372], "fixture": [first], "factor": [0.0],
-                       "note": ["flagged out"]})
+                       "note": ["flagged out"], "override": [False]})
     r = project(v2, [16], cfg, av).set_index("element").loc[372]
     assert r["n_fix"] == 2 and late > 0 and r["avail"] == 0.5
     assert r["xpts"] == pytest.approx(late)

@@ -1,0 +1,23 @@
+# Overrides: things you know that FPL doesn't show yet.
+#
+# On your phone: open this file on GitHub, tap the pencil, add an entry at the bottom,
+# then Commit changes. The app updates a few minutes later.
+#
+# Copy this block, remove the # signs and change the values:
+#
+# [[player]]
+# name = "Saka"
+# gw = 16
+# plays = 50
+# note = "Manager hinted he'll be rested"
+#
+# name   the player's name as the app shows it (accents don't matter)
+# team   only if two players share the name, for example team = "ARS"
+# gw     one gameweek, or a range such as [16, 18]. It expires by itself afterwards
+# plays  % chance he plays, 0 to 100. It replaces FPL's figure for those gameweeks.
+#        Leave it out to add only a note, which never changes points
+# note   why, in your own words. It shows in the app, and this file is public if the
+#        repo is public
+#
+# A mistake never breaks the app: the entry is ignored and the Decision page says why.
+

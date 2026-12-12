@@ -58,7 +58,7 @@ from 2023-24 to 2025-26 only; rebuild with `python -m engine.rank.points`.
 - `data/tables/<table>/<season>/<ts>_<kind>.parquet`: tidy tables, never overwritten
 - `data/raw/<season>/<ts>_<kind>/*.json.gz`: raw API responses (pre_deadline and post_gw only)
 - `data/app.sqlite`: predictions_log, my_transfers, my_results
-- `overrides/overrides.csv`: manual notes the engine reads (from Step 2)
+- `overrides.toml`: what you know that FPL does not show yet; see Overrides
 
 ## If the scheduled refresh stops
 - Check the Actions tab for "refresh data" runs (every 15 min at :07/:22/:37/:52 UTC; GitHub often skips some).
