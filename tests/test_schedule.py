@@ -37,7 +37,7 @@ DONE = [rec("post_gw", datetime(2026, 12, 8, 23, tzinfo=UTC), gw=14),
         rec("post_gw", datetime(2026, 12, 1, 23, tzinfo=UTC), gw=13)]
 
 
-@pytest.mark.parametrize("mins,fires", [(59, False), (60, True), (95, True), (150, True),
+@pytest.mark.parametrize("mins,fires", [(9, False), (10, True), (59, True), (95, True), (150, True),
                                         (151, False)])
 def test_pre_deadline_window_edges(mins, fires):
     now = DEADLINE - timedelta(minutes=mins)
