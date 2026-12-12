@@ -1,6 +1,6 @@
 # Step 7: Facts and alerts (short design)
 
-Status: waiting for approval.
+Status: approved 12 Dec 2026.
 
 ## Why
 Recon on 2023-24 to 2025-26 (2026-27 untouched) found no extra signal worth adding to the
@@ -22,13 +22,14 @@ facts FPL already publishes, and facts the user knows.
    | FPL says | Next GW | Later GWs |
    |---|---|---|
    | 75 / 50 / 25% chance | that chance | 100% |
-   | "Suspended until" / "Expected back" a date | 0 for matches before the date | 100% from the date |
+   | "Suspended until" a date | 0 for matches before the date | 100% from the date |
+   | "Expected back" a date | 0, until FPL raises his chance | 100% from the date |
    | "Unknown return date", or left the club | 0 | 0 |
 
    A date is compared with each fixture's kick-off day. A player back from injury still has
    lower expected minutes, because the minutes model counts the games he missed.
 2. **Loan rules.** A player FPL lists as unable to face his parent club is out for that match
-   (Garnacho GW16, Grealish GW18, Marmoush GW19).
+   (Garnacho GW16, Grealish GW18, Marmoush GW19). If he is in the squad, an alert says so.
 3. **Suspension risk.** An alert on the Decision page for squad players and advised buys who
    are one yellow card from a ban. No change to points.
 4. **Price alerts.** Squad alerts exist already. Added: an advised buy likely to rise, and an
