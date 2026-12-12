@@ -154,7 +154,7 @@
 
   <div class="card" style="display:flex;flex-direction:column;gap:12px">
     <div class="lbl">Alerts</div>
-    {% for a in p.alerts %}<div class="alert"><span class="dot" style="background:var(--{{ a.level }})"></span><div>{{ a.text }}</div></div>{% endfor %}
+    {% for a in p.alerts %}<div class="alert"><span class="dot" style="background:var(--{{ a.level }})"></span><div>{{ a.text }}{% if a.tag %} <span class="tag unval sm">Unvalidated</span>{% endif %}</div></div>{% endfor %}
   </div>
 
 </div>

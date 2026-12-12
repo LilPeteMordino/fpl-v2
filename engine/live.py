@@ -2,7 +2,8 @@
 the backtest). Used by jobs.predict now and the Decision Screen in Step 3."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -11,8 +12,10 @@ from engine.gameweeks import next_deadline_event
 from engine.history import load_season, previous_season
 from engine.history.canonical import POSITIONS
 from engine.model.config import ModelConfig
-from engine.model.project import live_availability, project
+from engine.model.availability import fixture_availability
+from engine.model.project import project
 from engine.opt.milp import TransferPolicy, best_transfers, pick_lineup
+from engine.overrides import load_overrides, overrides_path
 from engine.rules import rules_for
 from engine.sim.squad import roll_free_transfers
 from engine.store.snapshots import latest_table, read_manifest
@@ -35,6 +38,8 @@ class LiveRecommendation:
     free_transfers: int
     bank: int
     notes: list
+    overrides: list = field(default_factory=list)          # engine.overrides.Override
+    override_problems: list = field(default_factory=list)
 
 
 def estimate_free_transfers(gw_history: pd.DataFrame, chips: pd.DataFrame, season: str,
@@ -71,7 +76,9 @@ class LiveInputs:
     ft: int
     notes: list
     view: HistoryView
-    avail: dict
+    avail: pd.DataFrame            # chance of playing per match (model/availability.py)
+    overrides: list = field(default_factory=list)
+    override_problems: list = field(default_factory=list)
 
 
 def load_inputs(data_root: Path, now) -> LiveInputs:
@@ -80,7 +87,8 @@ def load_inputs(data_root: Path, now) -> LiveInputs:
     events = latest_table(root, "events")
     nxt = next_deadline_event(now, events.to_dict("records"))
     gw = int(nxt["id"])
-    season = read_manifest(root)[-1].season
+    snap = read_manifest(root)[-1]
+    season = snap.season
     data = load_season(season, str(root))
     prior = load_season(previous_season(season))
     roster = players.rename(columns={"id": "element", "now_cost": "value"}).assign(
@@ -99,8 +107,12 @@ def load_inputs(data_root: Path, now) -> LiveInputs:
     cands = roster.rename(columns={"value": "cost"})[["element", "position", "team", "cost"]]
     pos = dict(zip(roster["element"], roster["position"]))
     team = dict(zip(roster["element"], roster["team"]))
+    asof = datetime.strptime(snap.ts, "%Y%m%dT%H%MZ").date()
+    mine, problems = load_overrides(overrides_path(root), players, latest_table(root, "teams"), gw)
+    avail = fixture_availability(players, view.schedule(range(gw, 39)),
+                                 int(snap.next_gw or gw), asof, mine)
     return LiveInputs(gw, season, rules_for(season), players, roster, cands, pos, team, prices,
-                      squad, bank, ft, notes, view, live_availability(players))
+                      squad, bank, ft, notes, view, avail, mine, problems)
 
 
 def project_gws(inp: LiveInputs, cfg: ModelConfig, gws: list[int]) -> pd.DataFrame:
@@ -125,4 +137,5 @@ def recommend(data_root: Path, now, cfg: ModelConfig, policy: TransferPolicy,
     xi, bench, cap, vice = pick_lineup(new_squad, X[gw].to_dict(), inp.pos)
     return LiveRecommendation(gw, proj, new_squad, plan.outs, plan.ins, plan.hits,
                               plan.objective - plan.baseline, xi, bench, cap, vice, inp.ft,
-                              inp.bank, list(inp.notes))
+                              inp.bank, list(inp.notes), list(inp.overrides),
+                              list(inp.override_problems))

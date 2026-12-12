@@ -17,6 +17,7 @@ from engine.config import load_config
 from engine.decision import build_decision
 from engine.gameweeks import next_deadline_event
 from engine.live import load_inputs, project_gws, recommend
+from engine.overrides import overrides_hash
 from engine.store.snapshots import latest_table, read_manifest
 from jobs.predict import model_version
 
@@ -46,7 +47,8 @@ def make_decision(root: Path, now: datetime, rec=None, inp=None) -> dict:
     return build_decision(rec, t["players"], t["teams"], t["fixtures"], t["my_chips"],
                           t["chips"], season=snap.season, snapshot_ts=snap.ts,
                           snapshot_kind=snap.kind, deadline=deadline,
-                          model_version=model_version(h), now=now, rank=rank, chip_flag=flag)
+                          model_version=model_version(h), now=now, rank=rank, chip_flag=flag,
+                          overrides_hash=overrides_hash(root))
 
 
 def chip_flag_for(root: Path, now: datetime, cfg, rec, fixtures, chips, my_chips, inp=None):

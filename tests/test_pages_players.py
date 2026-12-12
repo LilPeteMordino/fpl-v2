@@ -55,7 +55,7 @@ def x_now():
 
 def build(**kw):
     prev = players(now_cost=[128, 60, 50], selected_by_percent=["10.0", "30.0", "0.4"])
-    return player_rows(kw.get("players", players()), prev, hist(), x_now(),
+    return player_rows(kw.get("players", players()), prev, hist(), kw.get("x", x_now()),
                        pd.Series({10: 30.0, 11: 21.0}), TEAMS, 11)
 
 
@@ -115,3 +115,25 @@ def test_status_shown_in_words():
     rows = {r["id"]: r for r in build()}
     d = player_detail(11, players(), hist(), rows, grid, TEAMS)
     assert ("Status", "Doubtful") in d["fields"]["Status"]
+
+
+def test_avail_note_is_what_fpl_news_does_not_say():
+    from engine.pages.players import avail_note
+    assert avail_note([(15, ""), (16, "can't face his parent club"), (17, "")]) == \
+        "GW16: can't face his parent club"
+    assert avail_note([(15, "out until 20 Dec"), (16, "")]) == ""
+    assert avail_note([(15, "flagged out"), (16, "your override: 100% to play. Fit")]) == \
+        "GW16: your override: 100% to play. Fit"
+    assert avail_note([(15, "75% chance of playing; your note: On penalties")]) == \
+        "GW15: your note: On penalties"
+    assert avail_note([]) == ""
+
+
+def test_rows_carry_avail_note():
+    x = x_now().assign(avail_note="")
+    e = int(x["element"].iloc[0])
+    x.loc[x.index[x["element"] == e][1], "avail_note"] = "can't face his parent club"
+    rows = {r["id"]: r for r in build(x=x)}
+    assert rows[e]["avail_note"].endswith(": can't face his parent club")
+    assert all(r["avail_note"] == "" for k, r in rows.items() if k != e)
+    assert all(r["avail_note"] == "" for r in build())          # projections without notes

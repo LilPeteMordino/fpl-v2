@@ -26,7 +26,7 @@
   <div class="calwrap"><table class="cal expl">
     <tr>{% for key, label in cols %}<th{% if key == st.sort %} class="on"{% endif %}>{% if key %}<a href="{{ link(sort=key) }}" target="_self">{{ label }}{% if key == st.sort %} {{ '▾' if st.order == 'desc' else '▴' }}{% endif %}</a>{% else %}{{ label }}{% endif %}</th>{% endfor %}</tr>
     {% for r in rows %}<tr class="pr">
-      <td class="nm"><a class="pname" href="?page=player&amp;id={{ r.id }}" target="_self">{{ r.name }}</a>{% if not r.avail %} <span class="inj" title="{{ r.news }}">●</span>{% endif %}<div class="muted">{{ r.team }} · {{ r.pos }}</div></td>
+      <td class="nm"><a class="pname" href="?page=player&amp;id={{ r.id }}" target="_self">{{ r.name }}</a>{% if not r.avail or r.avail_note %} <span class="{{ 'noted' if r.avail else 'inj' }}" title="{{ [r.news, r.avail_note] | select | join('. ') }}">●</span>{% endif %}<div class="muted">{{ r.team }} · {{ r.pos }}</div></td>
       <td class="num">{{ '%.1f' % (r.price / 10) }} {{ delta(r.d_price, 'price') }}</td>
       <td class="num">{{ '%.1f' % r.own }}% {{ delta(r.d_own, 'f') }}</td>
       <td class="num">{{ '%.1f' % r.xp1 }}</td>

@@ -160,3 +160,14 @@ def test_render_chip_tile_links_to_planner():
     assert 'href="?page=chips"' in html
     assert "Best weeks left, on your current squad" in html
     assert 'Bench Boost · <span class="num">GW26</span> · <span class="num">+9.1</span>' in html
+
+
+def test_render_alert_tag_and_escape():
+    p = copy.deepcopy(PAYLOAD)
+    p["alerts"] = [{"level": "info", "text": "Your note on X: <i>hi</i>"},
+                   {"level": "warn", "tag": "unvalidated", "text": "Y likely to fall in price."}]
+    html = render(p, FRESH, BEFORE)
+    assert "&lt;i&gt;hi&lt;/i&gt;" in html
+    block = html[html.index(">Alerts<"):html.index("Y likely to fall") + 200]
+    assert block.count("Unvalidated") == 1
+    assert block.index("Unvalidated") > block.index("Y likely to fall")

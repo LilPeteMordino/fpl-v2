@@ -1,4 +1,5 @@
-"""Hourly entry point for the scheduler: fetch events + fixtures, decide, run what's due.
+"""Entry point for the scheduler: fetch events + fixtures, decide, run what's due. When
+nothing is, but overrides.toml was edited since the pages were written, rework them.
 
     python -m jobs.tick            # normal
     python -m jobs.tick --dry-run  # only print what would run
@@ -14,8 +15,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from engine.config import load_config
+from engine.gameweeks import parse_time
 from engine.ingest import endpoints as ep
 from engine.ingest.client import FplClient, GameUpdating
+from engine.overrides import overrides_hash
 from engine.store.snapshots import read_manifest
 from jobs.refresh import run
 from jobs.schedule import decide
@@ -61,6 +64,53 @@ def after_snapshot(kind: str, root: Path, now: datetime) -> None:
         print(f"::warning::track record failed: {type(exc).__name__}: {exc}")
 
 
+def stale_pages(root: Path) -> list[str]:
+    """The pages' files not made with today's overrides.toml. Compared on every tick, so an
+    edit is still picked up if GitHub drops the run its push started."""
+    now, out = overrides_hash(root), []
+    for folder in ("decisions", "board", "chips"):
+        try:
+            doc = json.loads((Path(root) / folder / "latest.json").read_text(encoding="utf-8"))
+            fresh = doc["meta"].get("overrides") == now
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            fresh = False
+        if not fresh:
+            out.append(folder)
+    return out
+
+
+def overrides_changed(root: Path) -> bool:
+    return bool(stale_pages(root))
+
+
+def rework(root: Path, now: datetime) -> None:
+    """Everything when the advice is out of date; else only the page that is, so one that
+    keeps failing doesn't rewrite the others on every tick."""
+    stale = stale_pages(root)
+    if "decisions" in stale:
+        after_snapshot(rework_kind(root, now), root, now)
+        return
+    for folder in stale:
+        try:
+            if folder == "board":
+                import jobs.board as board
+                board.write_board(root, now)
+            else:
+                import jobs.chips as chips
+                chips.write_plan(root, now)
+        except Exception as exc:  # noqa: BLE001 - the last one stays; tried again next tick
+            print(f"::warning::{folder} rework failed: {type(exc).__name__}: {exc}")
+
+
+def rework_kind(root: Path, now: datetime) -> str:
+    """Between the pre-deadline run and the deadline the reworked advice is logged as well,
+    so the advice scored later is the advice shown."""
+    last = read_manifest(root)[-1]
+    if last.kind == "pre_deadline" and last.next_deadline and now < parse_time(last.next_deadline):
+        return "pre_deadline"
+    return "overrides"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -73,11 +123,17 @@ def main(argv=None) -> int:
         f = ep.fixtures(client)
         due = decide(now, b["events"], f, read_manifest(Path(cfg.data_root)))
         print(f"{now:%Y-%m-%d %H:%M}Z due: {due or 'nothing'}")
+        root = Path(cfg.data_root)
+        edited = not due and bool(read_manifest(root)) and overrides_changed(root)
+        if edited:
+            print("overrides file changed: reworking the pages")
         if args.dry_run:
             return 0
         for kind, gw in due.items():
             run(kind, now, client, cfg, gw=gw, bootstrap=b, fixtures=f)
-            after_snapshot(kind, Path(cfg.data_root), now)
+            after_snapshot(kind, root, now)
+        if edited:
+            rework(root, now)
     except GameUpdating as exc:
         print(f"FPL is updating, will retry next tick: {exc}")
         return 0

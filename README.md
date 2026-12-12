@@ -53,12 +53,43 @@ the `rank_log` table and are scored against your actual rank change after the ga
 The points distributions the simulation draws from (`engine/rank/points_table.parquet`) come
 from 2023-24 to 2025-26 only; rebuild with `python -m engine.rank.points`.
 
+## Overrides: what you know that FPL doesn't show yet
+Edit `overrides.toml` on GitHub (on a phone: open the file, tap the pencil, add an entry, then
+Commit changes). The pages rework within a few minutes.
+
+```toml
+[[player]]
+name = "Saka"      # as the app shows it; add team = "ARS" if two players share the name
+gw = 16            # or a range such as [16, 18]; it expires by itself
+plays = 50         # % chance he plays. Replaces FPL's figure for those gameweeks
+note = "Manager hinted he'll be rested"
+```
+
+`plays` is the chance he plays that match, so `plays = 100` on a player just back from a long
+injury projects a normal match, where the model alone would expect very few minutes. Leave it
+out to add a note that never changes points. A mistake is ignored and explained on the
+Decision page.
+
+## Who can play, match by match (Step 7)
+| FPL says | Next gameweek | Later gameweeks |
+|---|---|---|
+| 25 / 50 / 75% chance | that chance | 100% |
+| Suspended until a date | 0 before the date, 100% from it | the same |
+| Expected back on a date | 0 until FPL raises his chance | 0 before the date, 100% from it |
+| Unknown return date, or left the club | 0 | 0 |
+| On loan, facing his parent club | 0 that gameweek | 0 that gameweek |
+
+This corrects facts the projection used to miss. It is not a backtested gain: past flags were
+never archived, so there is nothing to test it on. The backtest and the Track Record replay
+don't use it. Price alerts are FPL's own forecast, also marked unvalidated, and never change
+the transfer advice.
+
 ## Data
 - `data/manifest.jsonl`: one line per completed snapshot
 - `data/tables/<table>/<season>/<ts>_<kind>.parquet`: tidy tables, never overwritten
 - `data/raw/<season>/<ts>_<kind>/*.json.gz`: raw API responses (pre_deadline and post_gw only)
 - `data/app.sqlite`: predictions_log, my_transfers, my_results
-- `overrides/overrides.csv`: manual notes the engine reads (from Step 2)
+- `overrides.toml`: what you know that FPL does not show yet; see Overrides
 
 ## If the scheduled refresh stops
 - cron-job.org starts the refresh every 15 minutes (setup and errors: `docs/setup-refresh-trigger.md`). Check its history first, then whether the GitHub token has expired. GitHub's own schedule is only a backup.

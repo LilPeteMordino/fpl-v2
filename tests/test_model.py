@@ -7,7 +7,7 @@ import pytest
 
 from engine.history import SeasonData, load_season
 from engine.model.config import ModelConfig
-from engine.model.project import live_availability, project
+from engine.model.project import project
 from engine.opt.milp import TransferPolicy, best_initial_squad, best_transfers, pick_lineup
 from engine.view import HistoryView
 
@@ -65,12 +65,6 @@ def test_cold_start_uses_last_season(s25):
     p = project(HistoryView.build(data, 1, prior), [1]).set_index("element")
     assert p["xpts"].max() > 4            # established stars still project well at GW1
     assert p["xpts"].notna().all()
-
-
-def test_live_availability_factor():
-    players = pd.DataFrame({"id": [1, 2, 3, 4], "status": ["a", "d", "i", "a"],
-                            "chance_of_playing_next_round": [None, 75, 0, 100]})
-    assert live_availability(players) == {1: 1.0, 2: 0.75, 3: 0.0, 4: 1.0}
 
 
 def test_optimizer_squad_and_transfers_are_legal(s25):

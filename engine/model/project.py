@@ -20,7 +20,6 @@ from engine.view import HistoryView
 RATES = {"xg": "expected_goals", "xa": "expected_assists", "bonus": "bonus",
          "saves": "saves", "yc": "yellow_cards", "rc": "red_cards", "dc": "dc_hit"}
 DEFAULT_BASE = (1.45, 1.15)  # league xG per match, home / away
-UNAVAILABLE_STATUS = {"i", "s", "u", "n"}
 # points by source, summed per (element, gw); they add up to xpts
 PARTS = ("pts_app", "pts_att", "pts_cs", "pts_gc", "pts_saves", "pts_bonus", "pts_cards",
          "pts_dc")
@@ -103,8 +102,7 @@ def _price_start_prior(value: pd.Series, position: pd.Series) -> pd.Series:
     return pd.Series(np.where(position == "GK", np.minimum(p, 0.5), p), index=value.index)
 
 
-def minutes_model(view: HistoryView, roster: pd.DataFrame, cfg: ModelConfig,
-                  availability: dict | None = None) -> pd.DataFrame:
+def minutes_model(view: HistoryView, roster: pd.DataFrame, cfg: ModelConfig) -> pd.DataFrame:
     r = roster.set_index("element")
     past = view.past
     # prior start rate: last season by code, else by price
@@ -170,17 +168,16 @@ def minutes_model(view: HistoryView, roster: pd.DataFrame, cfg: ModelConfig,
         out["p_start"], out["p_sub"] = rate, 0.0
         out["m_start"], out["q60"] = 90.0, 1.0
 
-    # availability
+    # availability from his own recent minutes; live flags are applied per match in project()
     factor = pd.Series(1.0, index=out.index)
     if cfg.availability == "proxy":
         factor = factor.where(~out["proxy_flag"].astype(bool), 0.0)
-    elif cfg.availability == "given" and availability:
-        factor = pd.Series(availability).reindex(out.index).fillna(1.0)
     out["avail"] = factor
     out["e_min"] = factor * (out["p_start"] * out["m_start"] + out["p_sub"] * out["m_sub"])
     out["p60"] = factor * out["p_start"] * out["q60"]
     out["p_play"] = factor * (out["p_start"] + out["p_sub"])
-    return out[["p_start", "p_sub", "e_min", "p60", "p_play", "avail", "proxy_flag"]]
+    return out[["p_start", "p_sub", "e_min", "p60", "p_play", "avail", "proxy_flag",
+                "m_start", "q60"]]
 
 
 # ---------------------------------------------------------------- teams
@@ -219,16 +216,20 @@ def _e_half_floor(lam: np.ndarray) -> np.ndarray:
 
 # ---------------------------------------------------------------- project
 def project(view: HistoryView, gws, cfg: ModelConfig | None = None,
-            availability: dict | None = None) -> pd.DataFrame:
+            availability: pd.DataFrame | None = None) -> pd.DataFrame:
     """Expected points for every rostered player for each GW in `gws`.
 
-    Returns columns: element, gw, xpts, xmins, n_fix, p_start, avail, why, and PARTS.
+    availability (cfg.availability "given" only): chance of playing per match, from
+    engine.model.availability.fixture_availability; a match not listed is 100%. It scales the
+    minutes model, except for the user's override, which sets the chance he plays outright:
+    after a long absence the model alone expects almost no minutes.
+    Returns columns: element, gw, xpts, xmins, n_fix, p_start, avail, avail_note, why, PARTS.
     """
     cfg = cfg or ModelConfig()
     gws = list(gws)
     roster = view.roster()
     rates = player_rates(view, roster, cfg)
-    mins = minutes_model(view, roster, cfg, availability)
+    mins = minutes_model(view, roster, cfg)
     att, dfn, (base_h, base_a) = team_strength(view, cfg)
     base_mean = (base_h + base_a) / 2
 
@@ -256,8 +257,25 @@ def project(view: HistoryView, gws, cfg: ModelConfig | None = None,
     rr = rates.reindex(e)
     mm = mins.reindex(e)
     pos = pf["position"].to_numpy()
-    m90 = mm["e_min"].to_numpy() / 90
-    p60, pplay = mm["p60"].to_numpy(), mm["p_play"].to_numpy()
+    given = cfg.availability == "given"
+    fac = np.ones(len(pf))
+    pf["note"] = ""
+    if given and availability is not None and len(availability):
+        a = pf[["element", "fixture"]].merge(
+            availability.drop_duplicates(["element", "fixture"], keep="last"),
+            on=["element", "fixture"], how="left")
+        fac = a["factor"].astype(float).fillna(1.0).to_numpy()
+        pf["note"] = a["note"].fillna("").to_numpy()
+    pf["factor"] = fac
+    e_min, p60, pplay = (fac * mm[c].to_numpy() for c in ("e_min", "p60", "p_play"))
+    if given and availability is not None and len(availability):
+        told = a["override"].eq(True).to_numpy()
+        scale = fac / np.maximum(mm["p_play"].to_numpy(), 1e-6)
+        gk = pos == "GK"                             # a keeper who plays, starts
+        e_min = np.where(told, np.where(gk, fac * mm["m_start"], scale * mm["e_min"]), e_min)
+        p60 = np.where(told, np.where(gk, fac * mm["q60"], scale * mm["p60"]), p60)
+        pplay = np.where(told, fac, pplay)
+    m90 = e_min / 90
 
     zero = np.zeros(len(pf))
     goal_pts = pd.Series(pos).map(SCORING["goals_scored"]).to_numpy()
@@ -286,6 +304,7 @@ def project(view: HistoryView, gws, cfg: ModelConfig | None = None,
 
     per_gw = pf.groupby(["element", "gw"], as_index=False).agg(
         xpts=("xpts", "sum"), xmins=("xmins", "sum"), n_fix=("fixture", "size"),
+        factor=("factor", "mean"),
         **{k: (k, "sum") for k in PARTS})
     grid = pd.MultiIndex.from_product([roster["element"], gws], names=["element", "gw"])
     out = per_gw.set_index(["element", "gw"]).reindex(grid).reset_index()
@@ -293,32 +312,31 @@ def project(view: HistoryView, gws, cfg: ModelConfig | None = None,
     out["n_fix"] = out["n_fix"].fillna(0).astype(int)
     m = mins.reindex(out["element"])
     out["p_start"] = m["p_start"].to_numpy()
-    out["avail"] = m["avail"].to_numpy()
+    out["avail"] = out.pop("factor").fillna(1.0) if given else m["avail"].to_numpy()
+    out = out.drop(columns="factor", errors="ignore")
+    said = pf[pf["note"] != ""].groupby(["element", "gw"])["note"].agg(
+        lambda n: "; ".join(dict.fromkeys(n)))
+    out["avail_note"] = [said.get(k, "") for k in zip(out["element"], out["gw"])] \
+        if len(said) else ""
     out["why"] = _why(out, m)
     return out
 
 
 def _why(out: pd.DataFrame, m: pd.DataFrame) -> list[str]:
     reasons = []
-    for n_fix, xmins, avail, flag in zip(out["n_fix"], out["xmins"], m["avail"],
-                                         m["proxy_flag"]):
+    for n_fix, xmins, avail, note, flag in zip(out["n_fix"], out["xmins"], out["avail"],
+                                               out["avail_note"], m["proxy_flag"]):
         parts = []
         if n_fix == 0:
             parts.append("blank GW")
         elif n_fix > 1:
             parts.append(f"{n_fix} fixtures")
-        if avail == 0:
+        if note:
+            parts.append(note)
+        elif avail == 0:
             parts.append("0 min in last 2 matches: treated as out" if flag else "flagged out")
         elif avail < 1:
             parts.append(f"{avail:.0%} chance of playing")
         parts.append(f"xMins {xmins:.0f}")
         reasons.append("; ".join(parts))
     return reasons
-
-
-def live_availability(players: pd.DataFrame) -> dict:
-    """FPL flags -> availability factor for live use (chance_of_playing / status)."""
-    cop = players["chance_of_playing_next_round"]
-    f = np.where(players["status"].isin(UNAVAILABLE_STATUS), 0.0,
-                 np.where(cop.notna(), cop.fillna(100) / 100, 1.0))
-    return dict(zip(players["id"], f))

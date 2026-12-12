@@ -20,6 +20,7 @@ from engine.config import load_config
 from engine.history import load_season, previous_season
 from engine.live import load_inputs, recommend
 from engine.model.project import project, team_strength
+from engine.overrides import overrides_hash
 from engine.pages.fixtures import fixture_grid
 from engine.pages.players import player_rows, results_gw
 from engine.pages.team import my_team
@@ -74,7 +75,7 @@ def make_board(root: Path, now: datetime, rec=None, inp=None) -> dict:
     inp = inp or load_inputs(root, now)
     rec = rec or recommend(root, now, cfg, pol, inp=inp)
     gw = inp.gw
-    x_now = rec.projections[["element", "gw", "xpts", "xmins"]]
+    x_now = rec.projections[["element", "gw", "xpts", "xmins", "avail_note"]]
     t = {n: latest_table(root, n) for n in ("fixtures", "teams", "events")}
     hist = player_history(root, inp.season)
     prev = previous_players(root, hist, t["events"], gw)
@@ -98,7 +99,7 @@ def make_board(root: Path, now: datetime, rec=None, inp=None) -> dict:
             "meta": {"season": snap.season, "gw": int(gw),
                      "results_gw": results_gw(hist, gw), "snapshot_ts": snap.ts,
                      "created_at": now.isoformat(timespec="seconds"),
-                     "model_version": model_version(h),
+                     "model_version": model_version(h), "overrides": overrides_hash(root),
                      "run_seconds": round(time.perf_counter() - t0, 1)},
             "grid": json.loads(json.dumps(grid, default=float)), "players": rows, "team": team}
 
