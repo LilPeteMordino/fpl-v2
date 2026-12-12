@@ -64,18 +64,42 @@ def after_snapshot(kind: str, root: Path, now: datetime) -> None:
         print(f"::warning::track record failed: {type(exc).__name__}: {exc}")
 
 
-def overrides_changed(root: Path) -> bool:
-    """The decision or the board was not made with today's overrides.toml. Compared on every
-    tick, so an edit is still picked up if GitHub drops the run its push started."""
-    now = overrides_hash(root)
-    for folder in ("decisions", "board"):
+def stale_pages(root: Path) -> list[str]:
+    """The pages' files not made with today's overrides.toml. Compared on every tick, so an
+    edit is still picked up if GitHub drops the run its push started."""
+    now, out = overrides_hash(root), []
+    for folder in ("decisions", "board", "chips"):
         try:
             doc = json.loads((Path(root) / folder / "latest.json").read_text(encoding="utf-8"))
-            if doc["meta"].get("overrides") != now:
-                return True
+            fresh = doc["meta"].get("overrides") == now
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            return True
-    return False
+            fresh = False
+        if not fresh:
+            out.append(folder)
+    return out
+
+
+def overrides_changed(root: Path) -> bool:
+    return bool(stale_pages(root))
+
+
+def rework(root: Path, now: datetime) -> None:
+    """Everything when the advice is out of date; else only the page that is, so one that
+    keeps failing doesn't rewrite the others on every tick."""
+    stale = stale_pages(root)
+    if "decisions" in stale:
+        after_snapshot(rework_kind(root, now), root, now)
+        return
+    for folder in stale:
+        try:
+            if folder == "board":
+                import jobs.board as board
+                board.write_board(root, now)
+            else:
+                import jobs.chips as chips
+                chips.write_plan(root, now)
+        except Exception as exc:  # noqa: BLE001 - the last one stays; tried again next tick
+            print(f"::warning::{folder} rework failed: {type(exc).__name__}: {exc}")
 
 
 def rework_kind(root: Path, now: datetime) -> str:
@@ -109,7 +133,7 @@ def main(argv=None) -> int:
             run(kind, now, client, cfg, gw=gw, bootstrap=b, fixtures=f)
             after_snapshot(kind, root, now)
         if edited:
-            after_snapshot(rework_kind(root, now), root, now)
+            rework(root, now)
     except GameUpdating as exc:
         print(f"FPL is updating, will retry next tick: {exc}")
         return 0

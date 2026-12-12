@@ -6,7 +6,6 @@ plain words, for the Decision page to show. Names are matched, never guessed.
 from __future__ import annotations
 
 import hashlib
-import math
 import tomllib
 import unicodedata
 from dataclasses import dataclass
@@ -51,10 +50,10 @@ def _parse(text: str) -> dict:
     try:
         return tomllib.loads(text)
     except tomllib.TOMLDecodeError as first:
-        try:
-            return tomllib.loads(text.translate(CURLY))
-        except tomllib.TOMLDecodeError:
-            raise first from None
+        straight = text.translate(CURLY)
+        if straight == text:
+            raise first
+        return tomllib.loads(straight)               # its error is about the real mistake
 
 
 def _int(v) -> bool:
@@ -71,6 +70,7 @@ def _weeks(gw) -> tuple[int, int] | None:
 
 def _entry(e: dict, names: dict, next_gw: int) -> Override | str | None:
     """An Override, a problem in plain words, or None when it has expired."""
+    e = {str(k).lower(): v for k, v in e.items()}    # phones capitalise the first letter
     name = e.get("name")
     if not isinstance(name, str) or not name.strip():
         return "an entry has no player name."
@@ -84,8 +84,10 @@ def _entry(e: dict, names: dict, next_gw: int) -> Override | str | None:
         return None
     plays, note, team = e.get("plays"), e.get("note", ""), e.get("team", "")
     if plays is not None and (isinstance(plays, bool) or not isinstance(plays, (int, float))
-                              or math.isnan(plays) or not 0 <= plays <= 100):
+                              or not 0 <= plays <= 100):              # also refuses nan
         return f"{name}: plays must be a number from 0 to 100."
+    if plays is not None and 0 < plays <= 1:
+        return f"{name}: plays is a percentage, so write 50 for half and 100 for certain."
     if not isinstance(note, str) or not isinstance(team, str):
         return f"{name}: note and team must be text in quotes."
     if plays is None and not note.strip():
@@ -108,6 +110,14 @@ def load_overrides(path: Path, players: pd.DataFrame, teams: pd.DataFrame, next_
                    ) -> tuple[list[Override], list[str]]:
     """(overrides still to come or active, problems in plain words). Never raises."""
     try:
+        return _load(path, players, teams, next_gw)
+    except Exception as exc:  # noqa: BLE001 - numbers or nesting too big for the parser
+        return [], [f"the file can't be read, so every override is ignored ({type(exc).__name__})."]
+
+
+def _load(path: Path, players: pd.DataFrame, teams: pd.DataFrame, next_gw: int
+          ) -> tuple[list[Override], list[str]]:
+    try:
         text = Path(path).read_text(encoding="utf-8-sig")
     except FileNotFoundError:
         return [], []
@@ -117,6 +127,7 @@ def load_overrides(path: Path, players: pd.DataFrame, teams: pd.DataFrame, next_
         doc = _parse(text)
     except tomllib.TOMLDecodeError as exc:
         return [], [f"the file has a typing mistake, so every override is ignored ({exc})."]
+    doc = {str(k).lower(): v for k, v in doc.items()}
     entries = doc.pop("player", [])
     if doc or not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
         return [], ["each player must start with [[player]], so every override is ignored."]
@@ -132,7 +143,8 @@ def load_overrides(path: Path, players: pd.DataFrame, teams: pd.DataFrame, next_
         if isinstance(got, str):
             problems.append(got)
         elif got is not None:
-            if any(o.element == got.element and o.gw_from <= got.gw_to
+            if got.plays is not None and any(
+                    o.element == got.element and o.plays is not None and o.gw_from <= got.gw_to
                    and got.gw_from <= o.gw_to for o in out):
                 problems.append(f"{got.name} is listed twice for the same gameweek; "
                                 "the later entry is used.")

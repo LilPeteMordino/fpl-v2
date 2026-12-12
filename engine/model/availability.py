@@ -4,8 +4,8 @@ correction of facts and not something the backtest can measure.
 
 FPL's "chance of playing next round" is about the next gameweek only. Later gameweeks:
   doubt                         available
-  "Expected back 20 Dec"        out until that day. In the next GW FPL's own chance wins,
-                                because FPL often still says 0% on the day itself
+  "Expected back 20 Dec"        out until that day. For his team's next match FPL's own
+                                chance wins: it often still says 0% on the day itself
   "Suspended until 20 Dec"      out until that day, next GW included: a ban's end is fixed
   no date, or left the club     out
 """
@@ -26,18 +26,16 @@ _DATE = re.compile(r"(?:expected back|until)\s+(\d{1,2})\s+([a-z]{3})[a-z]*", re
 
 def return_date(news, asof: date) -> date | None:
     """The day in 'Expected back 20 Dec' / 'Suspended until 20 Dec'. FPL gives no year: take
-    the one nearest to asof (the snapshot's date), so a date just gone stays in the past."""
+    it from the season asof (the snapshot's date) falls in, July to June."""
     m = _DATE.search(news) if isinstance(news, str) else None
     month = MONTHS.get(m.group(2).lower()) if m else None
     if not month:
         return None
-    found = []
-    for y in (asof.year - 1, asof.year, asof.year + 1):
-        try:
-            found.append(date(y, month, int(m.group(1))))
-        except ValueError:                           # 31 Feb, or 29 Feb in a short year
-            continue
-    return min(found, key=lambda d: abs((d - asof).days), default=None)
+    start = asof.year if asof.month >= 7 else asof.year - 1
+    try:
+        return date(start if month >= 7 else start + 1, month, int(m.group(1)))
+    except ValueError:                               # 31 Feb
+        return None
 
 
 def risks(raw) -> list[dict]:
@@ -51,25 +49,27 @@ def risks(raw) -> list[dict]:
 
 def loan_gws(scout_risks) -> set[int]:
     """Gameweeks in which a loan player can't face his parent club."""
-    return {int(r["gameweek"]) for r in risks(scout_risks)
-            if r.get("property") == "loan_ineligible" and r.get("gameweek")}
+    return {r["gameweek"] for r in risks(scout_risks)
+            if r.get("property") == "loan_ineligible" and isinstance(r.get("gameweek"), int)}
 
 
 def _matches(sched: pd.DataFrame) -> dict[int, list[tuple]]:
-    """{team: [(fixture, gw, day), ...]}; no kick-off time yet -> the GW's first known day."""
+    """{team: [(fixture, gw, day), ...]} in playing order; no kick-off time yet -> the GW's
+    first known day."""
     s = sched.assign(day=pd.to_datetime(sched["kickoff_time"], utc=True, errors="coerce"))
     first = s.groupby("gw")["day"].min().sort_index().ffill()
     s["day"] = s["day"].fillna(s["gw"].map(first))
     out: dict[int, list[tuple]] = {}
-    for r in s.itertuples():
+    for r in s.sort_values(["gw", "day", "fixture"]).itertuples():
         day = None if pd.isna(r.day) else r.day.date()
         for t in (int(r.team_h), int(r.team_a)):
             out.setdefault(t, []).append((int(r.fixture), int(r.gw), day))
     return out
 
 
-def _fpl_chance(status, chance: float, back: date | None, loans: set, gw: int, day, next_gw: int
-                ) -> tuple[float, str]:
+def _fpl_chance(status, chance: float, back: date | None, loans: set, gw: int, day, next_gw: int,
+                first: bool) -> tuple[float, str]:
+    """first: his team's first match of next_gw, the one FPL's chance is about."""
     if gw in loans:                                  # a double GW: FPL doesn't say which match
         return 0.0, "can't face his parent club"
     if status == "a" and chance >= 1:
@@ -79,7 +79,7 @@ def _fpl_chance(status, chance: float, back: date | None, loans: set, gw: int, d
     is_back = back is not None and day is not None and day >= back
     until = f"out until {back.day} {back:%b}" if back and not is_back else "flagged out"
     if status in OUT:
-        ok = is_back and status != "u" and (gw != next_gw or status == "s")
+        ok = is_back and status != "u" and (not first or status == "s")
         return (1.0, "") if ok else (0.0, until)
     if gw == next_gw:
         if chance <= 0:
@@ -92,6 +92,8 @@ def fixture_availability(players: pd.DataFrame, sched: pd.DataFrame, next_gw: in
                          overrides=()) -> pd.DataFrame:
     """One row per (player, fixture) with a chance below 100% or an override.
 
+    next_gw: the gameweek FPL's "next round" meant when the snapshot was taken. After a
+    deadline, until new data comes, that is the gameweek just started.
     sched: HistoryView.schedule. overrides: engine.overrides.Override; `plays` replaces
     everything FPL says for those weeks (override=True: factor is then the chance he plays
     outright, see project()), and the later of two entries wins.
@@ -110,8 +112,11 @@ def fixture_availability(players: pd.DataFrame, sched: pd.DataFrame, next_gw: in
         if status == "a" and chance >= 1 and not loans and not own:
             continue
         back = return_date(p.get("news"), asof)
+        seen = False
         for fixture, gw, day in by_team.get(int(p["team"]), []):
-            f, note = _fpl_chance(status, chance, back, loans, gw, day, next_gw)
+            first = gw == next_gw and not seen
+            seen = seen or first
+            f, note = _fpl_chance(status, chance, back, loans, gw, day, next_gw, first)
             now = [o for o in own if o.gw_from <= gw <= o.gw_to]
             said = next((o for o in reversed(now) if o.plays is not None), None)
             if said:

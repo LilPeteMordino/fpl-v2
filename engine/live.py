@@ -109,7 +109,8 @@ def load_inputs(data_root: Path, now) -> LiveInputs:
     team = dict(zip(roster["element"], roster["team"]))
     asof = datetime.strptime(snap.ts, "%Y%m%dT%H%MZ").date()
     mine, problems = load_overrides(overrides_path(root), players, latest_table(root, "teams"), gw)
-    avail = fixture_availability(players, view.schedule(range(gw, 39)), gw, asof, mine)
+    avail = fixture_availability(players, view.schedule(range(gw, 39)),
+                                 int(snap.next_gw or gw), asof, mine)
     return LiveInputs(gw, season, rules_for(season), players, roster, cands, pos, team, prices,
                       squad, bank, ft, notes, view, avail, mine, problems)
 

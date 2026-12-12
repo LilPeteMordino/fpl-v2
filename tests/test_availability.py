@@ -22,6 +22,9 @@ LOAN15 = '[{"property":"loan_ineligible","notes":"x","gameweek":15,"url":null}]'
     ("Hamstring injury - Expected back 1 Feb", D, date(2027, 2, 1)),
     ("Knee injury - Expected back 12 Dec", date(2026, 12, 14), date(2026, 12, 12)),
     ("Knee injury - Expected back 30 Dec", date(2027, 1, 2), date(2026, 12, 30)),
+    ("Knee injury - Expected back 1 Apr", date(2026, 8, 16), date(2027, 4, 1)),    # far off
+    ("Knee injury - Expected back 10 May", date(2026, 11, 1), date(2027, 5, 10)),
+    ("Knee injury - Expected back 20 Aug", date(2027, 3, 1), date(2026, 8, 20)),
     ("Knee injury - Unknown return date", D, None),
     ("Has joined Hull on loan until January", D, None),
     ("Expected back 31 Feb", D, None), ("", D, None), (None, D, None),
@@ -34,7 +37,9 @@ def test_loan_gws():
     assert loan_gws(LOAN15) == {15}
     assert loan_gws('[{"property":"suspension_risk","gameweek":null}]') == set()
     for bad in (None, float("nan"), "", "{oops", "[1, 2]", '{"a": 1}',
-                '[{"property":"loan_ineligible","gameweek":null}]'):
+                '[{"property":"loan_ineligible","gameweek":null}]',
+                '[{"property":"loan_ineligible","gameweek":"TBC"}]',
+                '[{"property":"loan_ineligible","gameweek":[1]}]'):
         assert loan_gws(bad) == set()
 
 
@@ -73,6 +78,29 @@ def factors(players, sched=SCHED):
 ])
 def test_factors(player, want):
     assert factors(player) == want
+
+
+def test_next_gw_double_keeps_the_second_match():
+    """FPL's 0% is about his team's next match; the return date covers the one after it."""
+    def go(news):
+        a = fixture_availability(frame("i", 0, news), SCHED[SCHED["gw"] >= 16], 16, D)
+        a = a.set_index("fixture")["factor"]
+        return [float(a.get(f, 1.0)) for f in (2, 3, 4)]
+    assert go("x - Expected back 23 Dec") == [0, 1, 1]
+    assert go("x - Expected back 20 Dec") == [0, 1, 1]
+    assert go("x - Expected back 24 Dec") == [0, 0, 1]
+    assert go("x - Unknown return date") == [0, 0, 0]
+
+
+def test_flags_belong_to_the_snapshots_next_gameweek(tmp_path):
+    """After the deadline, until new data comes, a 75% doubt was about the GW just started."""
+    import shutil
+    shutil.copytree(DATA, tmp_path / "data")
+    late = load_inputs(tmp_path / "data", datetime(2026, 12, 12, 14, 0, tzinfo=timezone.utc))
+    assert late.gw == 16
+    a = late.avail.set_index("element")
+    assert 356 not in a.index                        # Virgil, 75% for GW15
+    assert (a.loc[165, "factor"] == 0).all()         # João Pedro, unknown return date
 
 
 def test_fit_player_has_no_rows():

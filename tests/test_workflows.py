@@ -18,4 +18,5 @@ def test_refresh_runs_when_overrides_are_saved():
     text = (WF / "refresh.yml").read_text(encoding="utf-8")
     on = text[:text.index("permissions:")]
     assert "push:" in on and "branches: [main]" in on and "paths: [overrides.toml]" in on
+    assert "ref: main" in text                             # a queued run must see newer data
     assert "if: ${{ !inputs.kind }}" in text               # the tick runs for a push too

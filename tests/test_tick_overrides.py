@@ -22,8 +22,8 @@ def root(tmp_path):
     return r
 
 
-def written(root, decision="none", board="none"):
-    for folder, h in (("decisions", decision), ("board", board)):
+def written(root, decision="none", board="none", chips="none"):
+    for folder, h in (("decisions", decision), ("board", board), ("chips", chips)):
         (root / folder).mkdir(exist_ok=True)
         (root / folder / "latest.json").write_text(
             json.dumps({"meta": {} if h is None else {"overrides": h}}), encoding="utf-8")
@@ -42,6 +42,8 @@ def test_overrides_changed(root):
     written(root, decision=h)                              # the ownership job rewrites only this
     assert tick.overrides_changed(root)
     written(root, h, h)
+    assert tick.stale_pages(root) == ["chips"]
+    written(root, h, h, h)
     assert not tick.overrides_changed(root)
 
 
@@ -71,6 +73,19 @@ def test_rework_only_when_changed_and_nothing_due(root, ticked, capsys):
     capsys.readouterr()
     assert ticked(argv=["--dry-run"]) == []
     assert "overrides file changed" in capsys.readouterr().out
+
+
+def test_a_failing_board_is_retried_alone(root, ticked, monkeypatch):
+    """Otherwise every tick would rewrite, and commit, the decision too."""
+    import jobs.board
+    calls = []
+
+    def boom(*a, **k):
+        calls.append("board")
+        raise RuntimeError("broken")
+    monkeypatch.setattr(jobs.board, "write_board", boom)
+    written(root, board="old")
+    assert ticked() == [] and calls == ["board"]
 
 
 def test_rework_kind_follows_the_deadline(root):

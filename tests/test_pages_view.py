@@ -309,4 +309,5 @@ def test_availability_note_on_player_and_explorer():
         r["avail"] = True
     assert 'class="inj"' not in render_explorer(b, "ok", {})
     b["players"][-1]["avail_note"] = "GW16: your note"
-    assert 'title="GW16: your note"' in render_explorer(b, "ok", {"q": b["players"][-1]["name"]})
+    html = render_explorer(b, "ok", {"q": b["players"][-1]["name"]})
+    assert 'title="GW16: your note"' in html and 'class="inj"' not in html   # fit: no red dot

@@ -150,7 +150,8 @@ def test_override_alerts_come_first():
         {"level": "info", "text": "Your override: Alpha 50% to play in GW16. "
                                   "Manager hinted he'll be rested"},
         {"level": "info", "text": "Your override: Zulu 100% to play in GW17–18."},
-        {"level": "info", "text": "Your note on Bravo (GW16): On penalties"}]
+        {"level": "info", "text": "Your note on Bravo (GW16): On penalties"},
+        {"level": "info", "text": "Saved for later: Charlie 0% to play in GW30."}]
     sure = build_alerts([1, 2, 3], [1, 2, 3], _players(), _proj(), gw=17, last_gw=21,
                         overrides=mine)
     assert sure[-1]["level"] == "ok"                 # nobody in the squad is doubted in GW17

@@ -70,6 +70,7 @@ GOOD = '\n[[player]]\nname = "Haaland"\ngw = 16\nplays = 75\n'
     'gw = 16\nplays = true', 'gw = 16\nplays = nan', 'plays = 50', 'gw = 39\nplays = 50',
     'gw = 0\nplays = 50', 'gw = [18, 16]\nplays = 50', 'gw = [16]\nplays = 50',
     'gw = "16"\nplays = 50', 'gw = true\nplays = 50', 'gw = 16\nplay = 50', 'gw = 16',
+    'gw = 16\nplays = 0.5', 'gw = 16\nplays = 1', 'gw = 16\nplays = ' + '9' * 400,
     'gw = 16\nnote = 5', 'gw = 16\nplays = 50\nteam = 1'])
 def test_bad_entries(read, body):
     got, problems = read(f'[[player]]\nname = "Saka"\n{body}\n{GOOD}')
@@ -93,6 +94,27 @@ def test_broken_file(read):
     assert got == [] and len(problems) == 1 and "line 2" in problems[0]
 
 
+def test_hostile_numbers_and_nesting_never_raise(read):
+    for text in ('[[player]]\nname = "Saka"\ngw = 16\nplays = ' + "9" * 5000,
+                 "a = " + "[" * 5000):
+        got, problems = read(text)
+        assert got == [] and len(problems) == 1
+
+
+def test_error_points_at_the_real_mistake(read):
+    _, problems = read('[[player]]\nname = “Saka”\ngw = 16\nplays = half\n')
+    assert "line 4" in problems[0]
+
+
+def test_capitals_are_fine(read):
+    got, problems = read('[[Player]]\nName = "Saka"\nGW = 16\nPlays = 50\n')
+    assert problems == [] and got[0].plays == 0.5
+
+
+def test_percentage_hint(read):
+    assert "100" in read('[[player]]\nname = "Saka"\ngw = 16\nplays = 0.5\n')[1][0]
+
+
 def test_missing_empty_or_unreadable_file(tables, tmp_path):
     assert load_overrides(tmp_path / "none.toml", *tables, 15) == ([], [])
     f = tmp_path / "x.toml"
@@ -108,6 +130,8 @@ def test_missing_empty_or_unreadable_file(tables, tmp_path):
 def test_two_entries_same_week(read):
     got, problems = read(SAKA + '[[player]]\nname = "Saka"\ngw = [16, 17]\nplays = 100\n')
     assert len(got) == 2 and len(problems) == 1 and "Saka" in problems[0]
+    note = '[[player]]\nname = "Saka"\ngw = 16\nnote = "On penalties"\n'
+    assert read(SAKA + note)[1] == []                        # a chance plus a note is fine
 
 
 def factors(player, *overrides):

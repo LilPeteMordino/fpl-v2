@@ -89,11 +89,11 @@ def _price(level: str, text: str) -> dict:
     return {"level": level, "tag": "unvalidated", "text": text}
 
 
-def _override_text(o) -> str:
+def _override_text(o, later: bool = False) -> str:
     weeks = f"GW{o.gw_from}" if o.gw_from == o.gw_to else f"GW{o.gw_from}–{o.gw_to}"
     if o.plays is None:
-        return f"Your note on {o.name} ({weeks}): {o.note}"
-    return f"Your override: {o.name} {o.plays:.0%} to play in {weeks}. {o.note}".strip()
+        return f"{'your' if later else 'Your'} note on {o.name} ({weeks}): {o.note}"
+    return f"{'' if later else 'Your override: '}{o.name} {o.plays:.0%} to play in {weeks}. {o.note}".strip()
 
 
 def build_alerts(squad: list, xi: list, players: pd.DataFrame, proj_gw: pd.DataFrame, *,
@@ -104,8 +104,10 @@ def build_alerts(squad: list, xi: list, players: pd.DataFrame, proj_gw: pd.DataF
     pl = players.drop_duplicates("id").set_index("id")
     xmins = proj_gw.set_index("element")["xmins"]
     top = [{"level": "warn", "text": f"Overrides file: {p}"} for p in problems]
-    top += [{"level": "info", "text": _override_text(o)} for o in overrides
-            if last_gw is None or o.gw_from <= last_gw]
+    later = [o for o in overrides if last_gw is not None and o.gw_from > last_gw]
+    top += [{"level": "info", "text": _override_text(o)} for o in overrides if o not in later]
+    top += [{"level": "info", "text": "Saved for later: " + _override_text(o, later=True)}
+            for o in later]
     told = {o.element: o.plays for o in overrides
             if o.plays is not None and gw is not None and o.gw_from <= gw <= o.gw_to}
     news, risk, yellow, fall_fast, fall, rise, hurry = [], [], [], [], [], [], []
