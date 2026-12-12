@@ -1,0 +1,26 @@
+{
+ "gw": 14,
+ "season": "2026-27",
+ "taken_at": "2026-12-12T04:31:12+00:00",
+ "my_rank": 3552324,
+ "seed": 202614,
+ "groups": {
+  "near": {
+   "n": 1000,
+   "skipped": 0,
+   "lo_rank": 3052301,
+   "hi_rank": 4052350,
+   "band_managers": 1000050,
+   "pages": 20
+  },
+  "top": {
+   "n": 1000,
+   "skipped": 0,
+   "lo_rank": 1,
+   "hi_rank": 10000,
+   "band_managers": 10000,
+   "pages": 20
+  }
+ },
+ "captain_hit_rate": null
+}

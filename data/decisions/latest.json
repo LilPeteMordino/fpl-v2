@@ -1,13 +1,13 @@
 {
- "schema": 1,
+ "schema": 2,
  "meta": {
   "season": "2026-27",
   "gw": 15,
   "deadline": "2026-12-12T13:30:00Z",
   "snapshot_ts": "20261211T0634Z",
   "snapshot_kind": "daily",
-  "model_version": "8e4a1ac+48874e2ab16b",
-  "created_at": "2026-12-11T06:34:24+00:00",
+  "model_version": "fa06d86+48874e2ab16b",
+  "created_at": "2026-12-12T04:31:12+00:00",
   "horizon": [
    15,
    19
@@ -27,6 +27,8 @@
  "transfers": [
   {
    "out": {
+    "eo_near": 4.5,
+    "eo_top": 0.7,
     "id": 127,
     "name": "Gomez",
     "pos": "MID",
@@ -48,6 +50,8 @@
     "total": 19.4
    },
    "in": {
+    "eo_near": 13.5,
+    "eo_top": 33.2,
     "id": 480,
     "name": "Gibbs-White",
     "pos": "MID",
@@ -73,6 +77,8 @@
   },
   {
    "out": {
+    "eo_near": 30.5,
+    "eo_top": 14.6,
     "id": 379,
     "name": "Isak",
     "pos": "FWD",
@@ -94,6 +100,8 @@
     "total": 22.6
    },
    "in": {
+    "eo_near": 10.2,
+    "eo_top": 19.1,
     "id": 249,
     "name": "Barry",
     "pos": "FWD",
@@ -119,6 +127,8 @@
   }
  ],
  "captain": {
+  "eo_near": 175.3,
+  "eo_top": 189.1,
   "id": 411,
   "name": "Haaland",
   "pos": "FWD",
@@ -129,9 +139,40 @@
   "xmins": 87.6,
   "new": false,
   "role": "C",
-  "why": "Top projections in your XI: Haaland 6.4, Gibbs-White 5.1, Groß 5.0."
+  "why": "Top projections in your XI: Haaland 6.4, Gibbs-White 5.1, Groß 5.0.",
+  "protect": {
+   "id": 411,
+   "xpts": 6.44,
+   "eo_near": 175.3,
+   "eo_top": 189.1,
+   "captain_eo_near": 87.6,
+   "captain_eo_top": 94.6,
+   "rank_mean": 263000.0,
+   "rank_p10": -67000.0,
+   "rank_p90": 533000.0,
+   "name": "Haaland",
+   "team": "MCI",
+   "fixture": "CHE (H)"
+  },
+  "chase": {
+   "id": 480,
+   "xpts": 5.08,
+   "eo_near": 13.5,
+   "eo_top": 33.2,
+   "captain_eo_near": 1.7,
+   "captain_eo_top": 0.4,
+   "rank_mean": 232000.0,
+   "rank_p10": -172000.0,
+   "rank_p90": 563000.0,
+   "name": "Gibbs-White",
+   "team": "NFO",
+   "fixture": "sun (A)"
+  },
+  "recommended": "protect"
  },
  "vice": {
+  "eo_near": 13.5,
+  "eo_top": 33.2,
   "id": 480,
   "name": "Gibbs-White",
   "pos": "MID",
@@ -146,6 +187,8 @@
  },
  "xi": [
   {
+   "eo_near": 7.0,
+   "eo_top": 4.5,
    "id": 496,
    "name": "Kinsky",
    "pos": "GK",
@@ -159,6 +202,8 @@
    "why": "xMins 81 · appearance 1.8 · clean sheet 1.2 · saves 0.7"
   },
   {
+   "eo_near": 62.8,
+   "eo_top": 66.2,
    "id": 115,
    "name": "De Cuyper",
    "pos": "DEF",
@@ -172,6 +217,8 @@
    "why": "xMins 74 · goals and assists 2.0 · appearance 1.8 · clean sheet 1.0"
   },
   {
+   "eo_near": 30.4,
+   "eo_top": 29.8,
    "id": 4,
    "name": "Gabriel",
    "pos": "DEF",
@@ -185,6 +232,8 @@
    "why": "xMins 86 · appearance 1.9 · clean sheet 1.2 · goals and assists 0.8"
   },
   {
+   "eo_near": 15.6,
+   "eo_top": 2.6,
    "id": 112,
    "name": "Van Hecke",
    "pos": "DEF",
@@ -198,6 +247,8 @@
    "why": "xMins 82 · appearance 1.8 · clean sheet 1.1 · goals and assists 0.9"
   },
   {
+   "eo_near": 13.5,
+   "eo_top": 33.2,
    "id": 480,
    "name": "Gibbs-White",
    "pos": "MID",
@@ -211,6 +262,8 @@
    "why": "xMins 88 · goals and assists 2.2 · appearance 2.0 · bonus 0.7"
   },
   {
+   "eo_near": 60.1,
+   "eo_top": 48.5,
    "id": 124,
    "name": "Groß",
    "pos": "MID",
@@ -224,6 +277,8 @@
    "why": "xMins 88 · goals and assists 2.2 · appearance 2.0 · bonus 0.6"
   },
   {
+   "eo_near": 27.8,
+   "eo_top": 53.9,
    "id": 453,
    "name": "Barnes",
    "pos": "MID",
@@ -237,6 +292,8 @@
    "why": "xMins 83 · goals and assists 2.2 · appearance 1.9 · bonus 0.6"
   },
   {
+   "eo_near": 40.4,
+   "eo_top": 72.2,
    "id": 366,
    "name": "Wirtz",
    "pos": "MID",
@@ -250,6 +307,8 @@
    "why": "xMins 83 · appearance 1.9 · goals and assists 1.6 · bonus 1.0"
   },
   {
+   "eo_near": 47.7,
+   "eo_top": 78.9,
    "id": 68,
    "name": "Tavernier",
    "pos": "MID",
@@ -263,6 +322,8 @@
    "why": "xMins 72 · appearance 1.7 · goals and assists 1.2 · bonus 0.9"
   },
   {
+   "eo_near": 175.3,
+   "eo_top": 189.1,
    "id": 411,
    "name": "Haaland",
    "pos": "FWD",
@@ -276,6 +337,8 @@
    "why": "xMins 88 · goals and assists 3.3 · appearance 2.0 · bonus 1.2"
   },
   {
+   "eo_near": 10.2,
+   "eo_top": 19.1,
    "id": 249,
    "name": "Barry",
    "pos": "FWD",
@@ -291,6 +354,8 @@
  ],
  "bench": [
   {
+   "eo_near": 7.9,
+   "eo_top": 14.0,
    "id": 385,
    "name": "Trafford",
    "pos": "GK",
@@ -304,6 +369,8 @@
    "why": "xMins 80 · appearance 1.8 · saves 0.9 · clean sheet 0.7"
   },
   {
+   "eo_near": 42.6,
+   "eo_top": 23.6,
    "id": 79,
    "name": "Evanilson",
    "pos": "FWD",
@@ -317,6 +384,8 @@
    "why": "xMins 82 · appearance 1.9 · goals and assists 1.2 · bonus 0.8"
   },
   {
+   "eo_near": 7.1,
+   "eo_top": 0.0,
    "id": 279,
    "name": "Ajayi",
    "pos": "DEF",
@@ -330,6 +399,8 @@
    "why": "xMins 78 · appearance 1.8 · clean sheet 1.0 · defensive contributions 0.7"
   },
   {
+   "eo_near": 9.4,
+   "eo_top": 76.4,
    "id": 334,
    "name": "Muharemović",
    "pos": "DEF",
@@ -350,6 +421,26 @@
  ],
  "chip": {
   "state": "none_left",
+  "best": [
+   {
+    "chip": "freehit",
+    "name": "Free Hit",
+    "gw": 33,
+    "value": 7.1
+   },
+   {
+    "chip": "bboost",
+    "name": "Bench Boost",
+    "gw": 23,
+    "value": 16.0
+   },
+   {
+    "chip": "3xc",
+    "name": "Triple Captain",
+    "gw": 32,
+    "value": 7.2
+   }
+  ],
   "text": "None this week. All chips for this half are used; the next set opens in GW20."
  },
  "alerts": [
@@ -368,5 +459,99 @@
  ],
  "notes": [
   "sell prices approximated by current price (FPL only exposes them when logged in)"
+ ],
+ "ownership": {
+  "gw": 14,
+  "n_near": 1000,
+  "n_top": 1000,
+  "taken_at": "2026-12-12T04:31:12+00:00",
+  "captain_hit_rate": null
+ },
+ "differentials": [
+  {
+   "id": 183,
+   "name": "Rudoni",
+   "pos": "MID",
+   "team": "COV",
+   "price": 51,
+   "eo_near": 2.8,
+   "xpts5": 21.4,
+   "xpts": 4.56,
+   "xmins": 77.2,
+   "haul_pct": 15.9,
+   "variance": "High",
+   "replaces": "Barnes",
+   "replaces_id": 453,
+   "why": "21.4 pts over the next 5 GWs vs Barnes 22.8",
+   "fixture": "AVL (H)"
+  },
+  {
+   "id": 236,
+   "name": "Dewsbury-Hall",
+   "pos": "MID",
+   "team": "EVE",
+   "price": 67,
+   "eo_near": 6.5,
+   "xpts5": 21.0,
+   "xpts": 4.06,
+   "xmins": 83.5,
+   "haul_pct": 10.8,
+   "variance": "Medium",
+   "replaces": "Barnes",
+   "replaces_id": 453,
+   "why": "21.0 pts over the next 5 GWs vs Barnes 22.8",
+   "fixture": "bha (A)"
+  },
+  {
+   "id": 572,
+   "name": "Tzolakis",
+   "pos": "GK",
+   "team": "HUL",
+   "price": 47,
+   "eo_near": 5.6,
+   "xpts5": 20.4,
+   "xpts": 4.46,
+   "xmins": 82.4,
+   "haul_pct": 3.2,
+   "variance": "Low",
+   "replaces": "Kinsky",
+   "replaces_id": 496,
+   "why": "20.4 pts over the next 5 GWs vs Kinsky 15.3",
+   "fixture": "TOT (H)"
+  },
+  {
+   "id": 598,
+   "name": "Elvedi",
+   "pos": "DEF",
+   "team": "LEE",
+   "price": 45,
+   "eo_near": 0.2,
+   "xpts5": 20.1,
+   "xpts": 3.48,
+   "xmins": 79.5,
+   "haul_pct": 4.1,
+   "variance": "Low",
+   "replaces": "Ajayi",
+   "replaces_id": 279,
+   "why": "20.1 pts over the next 5 GWs vs Ajayi 16.3",
+   "fixture": "liv (A)"
+  },
+  {
+   "id": 529,
+   "name": "Roefs",
+   "pos": "GK",
+   "team": "SUN",
+   "price": 48,
+   "eo_near": 0.1,
+   "xpts5": 20.0,
+   "xpts": 3.98,
+   "xmins": 89.3,
+   "haul_pct": 3.7,
+   "variance": "Low",
+   "replaces": "Kinsky",
+   "replaces_id": 496,
+   "why": "20.0 pts over the next 5 GWs vs Kinsky 15.3",
+   "fixture": "NFO (H)"
+  }
  ]
 }
