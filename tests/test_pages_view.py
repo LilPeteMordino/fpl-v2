@@ -295,3 +295,18 @@ def test_track_says_where_fixtures_come_from():
     t["meta"]["fixtures_from"] = "2026-12-09"
     html = render_track(t, "ok")
     assert "9 Dec" in html and "fixture list" in html
+
+
+def test_availability_note_on_player_and_explorer():
+    from app.pages_view import render_explorer, render_player
+    d = detail()
+    assert "parent club" not in render_player(d, "ok")           # an older board: no key
+    d["row"] = {**d["row"], "news": "Knock", "avail_note": "GW16: can't face his <parent> club"}
+    html = render_player(d, "ok")
+    assert "Knock" in html and "&lt;parent&gt;" in html
+    b = board()
+    for r in b["players"]:
+        r["avail"] = True
+    assert 'class="inj"' not in render_explorer(b, "ok", {})
+    b["players"][-1]["avail_note"] = "GW16: your note"
+    assert 'title="GW16: your note"' in render_explorer(b, "ok", {"q": b["players"][-1]["name"]})

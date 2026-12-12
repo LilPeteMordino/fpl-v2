@@ -74,7 +74,7 @@ def make_board(root: Path, now: datetime, rec=None, inp=None) -> dict:
     inp = inp or load_inputs(root, now)
     rec = rec or recommend(root, now, cfg, pol, inp=inp)
     gw = inp.gw
-    x_now = rec.projections[["element", "gw", "xpts", "xmins"]]
+    x_now = rec.projections[["element", "gw", "xpts", "xmins", "avail_note"]]
     t = {n: latest_table(root, n) for n in ("fixtures", "teams", "events")}
     hist = player_history(root, inp.season)
     prev = previous_players(root, hist, t["events"], gw)

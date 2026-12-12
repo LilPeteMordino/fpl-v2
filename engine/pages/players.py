@@ -43,6 +43,18 @@ def results_gw(hist: pd.DataFrame, gw: int) -> int:
     return int(r.max()) if len(r) else gw - 1
 
 
+def avail_note(by_gw) -> str:
+    """The first week's loan rule, override or note, from [(gw, avail_note)]. FPL's own flags
+    are left out: the pages already show its news."""
+    for gw, note in by_gw:
+        said = [x for x in (note or "").split("; ")]
+        start = next((i for i, x in enumerate(said)
+                      if x.startswith(("your override", "your note", "can't face"))), None)
+        if start is not None:
+            return f"GW{int(gw)}: " + "; ".join(said[start:])
+    return ""
+
+
 def player_rows(players: pd.DataFrame, prev_players: pd.DataFrame | None, hist: pd.DataFrame,
                 x_now: pd.DataFrame, x5_prev: pd.Series, teams: pd.DataFrame,
                 gw: int) -> list[dict]:
@@ -51,6 +63,10 @@ def player_rows(players: pd.DataFrame, prev_players: pd.DataFrame | None, hist: 
     done = results_gw(hist, gw)
     xp = x_now.pivot_table(index="element", columns="gw", values="xpts", aggfunc="first")
     xm = x_now[x_now["gw"] == gw].drop_duplicates("element").set_index("element")["xmins"]
+    notes: dict[int, list] = {}
+    if "avail_note" in x_now:
+        for r in x_now[x_now["avail_note"].fillna("") != ""].sort_values("gw").itertuples():
+            notes.setdefault(int(r.element), []).append((r.gw, r.avail_note))
     prev = (prev_players.set_index("id") if prev_players is not None and len(prev_players)
             else None)
     out = []
@@ -84,6 +100,7 @@ def player_rows(players: pd.DataFrame, prev_players: pd.DataFrame | None, hist: 
             "d_price": d_price, "d_own": d_own,
             "d_xp5": None if prev_x5 is None or pd.isna(prev_x5) else round(xp5 - float(prev_x5), 2),
             "d_pts": int(last - before), "avail": str(p.status) in ("a", "d"),
+            "avail_note": avail_note(notes.get(e, [])),
         })
     return out
 

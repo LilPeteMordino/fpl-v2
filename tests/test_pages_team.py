@@ -84,3 +84,9 @@ def test_rank_pos_among_all_players():
     t = build()
     p12 = next(p for v in t["xi"].values() for p in v if p["id"] == 12)
     assert p12["rank_pos"] == 2                      # only "Other" (100) is above among MIDs
+
+
+def test_reason_ends_with_availability_note():
+    row = {"pos": "MID", "xmins": 45.0, "status": "a", "news": "",
+           "avail_note": "GW16: your override: 50% to play. Rested"}
+    assert reason(row, 9, []).endswith("45 xMins. GW16: your override: 50% to play. Rested")

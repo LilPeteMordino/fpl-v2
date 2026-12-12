@@ -17,6 +17,7 @@
     <div><div class="lbl">Price</div><div class="big num">£{{ '%.1f' % (d.row.price / 10) }}m</div></div>
   </div>
   {% if d.row.news %}<p class="soft">{{ d.row.news }}</p>{% endif %}
+  {% if d.row.avail_note %}<p class="soft">{{ d.row.avail_note }}</p>{% endif %}
   <div class="lbl" style="margin:16px 0 8px">Next fixtures</div>
   <div class="minis six">{% for c in d.fixtures %}{% if not c.opps %}<span class="mini blank">GW{{ c.gw }} —</span>{% else %}<span class="mini b{{ c.dfn_band if d.row.pos in ('GK', 'DEF') else c.att_band }}">{% for o in c.opps %}{{ o.short if o.home else o.short | lower }}{% if not loop.last %}+{% endif %}{% endfor %}</span>{% endif %}{% endfor %}</div>
 </section>

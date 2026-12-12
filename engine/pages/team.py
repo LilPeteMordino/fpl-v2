@@ -23,6 +23,8 @@ def reason(row: dict, rank_pos: int, cells: list[dict]) -> str:
     parts.append(f"{row['xmins']:.0f} xMins.")
     if row.get("status", "a") != "a":
         parts.append(row.get("news") or "Flagged.")
+    if row.get("avail_note"):
+        parts.append(row["avail_note"])
     return " ".join(parts)
 
 
