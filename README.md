@@ -61,6 +61,8 @@ from 2023-24 to 2025-26 only; rebuild with `python -m engine.rank.points`.
 - `overrides/overrides.csv`: manual notes the engine reads (from Step 2)
 
 ## If the scheduled refresh stops
+- cron-job.org starts the refresh every 15 minutes (setup and errors: `docs/setup-refresh-trigger.md`). Check its history first, then whether the GitHub token has expired. GitHub's own schedule is only a backup.
+- A deadline with no pre-deadline snapshot fails one run, for example "GW15 had no pre-deadline snapshot".
 - Check the Actions tab for "refresh data" runs (every 15 min at :07/:22/:37/:52 UTC; GitHub often skips some).
 - GitHub can drop or delay a schedule after a repo is created or its visibility changes. Any push to `main` registers it again.
 - GitHub disables schedules in repos with no activity for 60 days. The refresh's own data commits keep this repo active.

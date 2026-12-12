@@ -1,8 +1,8 @@
 """Decide which snapshot kinds an hourly tick should take. Pure function, no I/O.
 
 Rules (times UTC):
-- pre_deadline: 60-150 min before the next deadline, once per gameweek. The wide window
-  absorbs GitHub cron lag (often 10-30 min, sometimes more).
+- pre_deadline: 10-150 min before the next deadline, once per gameweek. The first tick in
+  the window takes it; the wide window is for late or skipped runs.
 - post_gw: once every fixture of a started gameweek is `finished` (bonus confirmed),
   once per gameweek. Looks back two gameweeks in case a tick was missed.
 - daily: first tick at/after 06:00 with no snapshot of any kind since 05:00 today.
@@ -15,7 +15,7 @@ from datetime import datetime, time, timezone
 from engine.gameweeks import gw_complete, next_deadline_event, parse_time, started_events
 from engine.store.snapshots import SnapshotRecord
 
-PRE_WINDOW_MIN = (60, 150)
+PRE_WINDOW_MIN = (10, 150)
 DAILY_HOUR = 6
 
 

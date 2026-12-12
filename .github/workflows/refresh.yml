@@ -48,6 +48,10 @@ jobs:
       - name: Freshness
         run: python -m engine.freshness || echo "::warning::data is stale"
 
+      - name: Check for a missed deadline
+        id: missed
+        run: python -m jobs.missed || echo "::warning::missed-deadline check failed"
+
       - name: Commit snapshot
         run: |
           if [ -z "$(git status --porcelain data)" ]; then echo "nothing new"; exit 0; fi
@@ -62,4 +66,11 @@ jobs:
             if git pull --rebase -X theirs; then git push && exit 0; else git rebase --abort || true; fi
             sleep 5
           done
+          exit 1
+
+      # After the commit, so the report is saved and the next runs stay green.
+      - name: Missed deadline
+        if: ${{ steps.missed.outputs.gw }}
+        run: |
+          echo "::error::GW${{ steps.missed.outputs.gw }} had no pre-deadline snapshot"
           exit 1
