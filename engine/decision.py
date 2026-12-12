@@ -58,7 +58,10 @@ def player_why(row: Mapping) -> str:
         bits.append("blank GW")
     elif n_fix > 1:
         bits.append(f"{n_fix} fixtures")
-    if avail == 0:
+    note = row.get("avail_note") or ""
+    if note:
+        bits.append(note)
+    elif avail == 0:
         bits.append("flagged out")
     elif avail < 1:
         bits.append(f"{avail:.0%} chance of playing")

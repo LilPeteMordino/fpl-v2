@@ -3,6 +3,7 @@ the backtest). Used by jobs.predict now and the Decision Screen in Step 3."""
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -11,7 +12,8 @@ from engine.gameweeks import next_deadline_event
 from engine.history import load_season, previous_season
 from engine.history.canonical import POSITIONS
 from engine.model.config import ModelConfig
-from engine.model.project import live_availability, project
+from engine.model.availability import fixture_availability
+from engine.model.project import project
 from engine.opt.milp import TransferPolicy, best_transfers, pick_lineup
 from engine.rules import rules_for
 from engine.sim.squad import roll_free_transfers
@@ -71,7 +73,7 @@ class LiveInputs:
     ft: int
     notes: list
     view: HistoryView
-    avail: dict
+    avail: pd.DataFrame            # chance of playing per match (model/availability.py)
 
 
 def load_inputs(data_root: Path, now) -> LiveInputs:
@@ -80,7 +82,8 @@ def load_inputs(data_root: Path, now) -> LiveInputs:
     events = latest_table(root, "events")
     nxt = next_deadline_event(now, events.to_dict("records"))
     gw = int(nxt["id"])
-    season = read_manifest(root)[-1].season
+    snap = read_manifest(root)[-1]
+    season = snap.season
     data = load_season(season, str(root))
     prior = load_season(previous_season(season))
     roster = players.rename(columns={"id": "element", "now_cost": "value"}).assign(
@@ -99,8 +102,10 @@ def load_inputs(data_root: Path, now) -> LiveInputs:
     cands = roster.rename(columns={"value": "cost"})[["element", "position", "team", "cost"]]
     pos = dict(zip(roster["element"], roster["position"]))
     team = dict(zip(roster["element"], roster["team"]))
+    asof = datetime.strptime(snap.ts, "%Y%m%dT%H%MZ").date()
+    avail = fixture_availability(players, view.schedule(range(gw, 39)), gw, asof)
     return LiveInputs(gw, season, rules_for(season), players, roster, cands, pos, team, prices,
-                      squad, bank, ft, notes, view, live_availability(players))
+                      squad, bank, ft, notes, view, avail)
 
 
 def project_gws(inp: LiveInputs, cfg: ModelConfig, gws: list[int]) -> pd.DataFrame:
