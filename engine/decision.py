@@ -106,7 +106,7 @@ def build_alerts(squad: list, xi: list, players: pd.DataFrame, proj_gw: pd.DataF
     top = [{"level": "warn", "text": f"Overrides file: {p}"} for p in problems]
     top += [{"level": "info", "text": _override_text(o)} for o in overrides
             if last_gw is None or o.gw_from <= last_gw]
-    told = {o.element for o in overrides
+    told = {o.element: o.plays for o in overrides
             if o.plays is not None and gw is not None and o.gw_from <= gw <= o.gw_to}
     news, risk, yellow, fall_fast, fall, rise, hurry = [], [], [], [], [], [], []
     for e in squad:
@@ -138,7 +138,7 @@ def build_alerts(squad: list, xi: list, players: pd.DataFrame, proj_gw: pd.DataF
         if e in pl.index and _likelihood(pl.loc[e].get("price_change_projections")) <= -2:
             hurry.append(_price("warn", f"Selling {pl.loc[e]['web_name']}? "
                                         "Likely to fall in price soon."))
-    if not news:
+    if not news and all(told.get(e, 1) >= 1 for e in squad):
         news.append({"level": "ok", "text": "No injuries or doubts in your squad."})
     if yellow:
         risk.append({"level": "warn", "text": f"{_names(yellow)} {'is' if len(yellow) == 1 else 'are'}"
