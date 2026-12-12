@@ -38,6 +38,8 @@ class LiveRecommendation:
     free_transfers: int
     bank: int
     notes: list
+    overrides: list = field(default_factory=list)          # engine.overrides.Override
+    override_problems: list = field(default_factory=list)
 
 
 def estimate_free_transfers(gw_history: pd.DataFrame, chips: pd.DataFrame, season: str,
@@ -134,4 +136,5 @@ def recommend(data_root: Path, now, cfg: ModelConfig, policy: TransferPolicy,
     xi, bench, cap, vice = pick_lineup(new_squad, X[gw].to_dict(), inp.pos)
     return LiveRecommendation(gw, proj, new_squad, plan.outs, plan.ins, plan.hits,
                               plan.objective - plan.baseline, xi, bench, cap, vice, inp.ft,
-                              inp.bank, list(inp.notes))
+                              inp.bank, list(inp.notes), list(inp.overrides),
+                              list(inp.override_problems))

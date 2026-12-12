@@ -64,7 +64,7 @@ def test_alerts_clean_squad():
 def test_alerts_thresholds():
     pl = _players(status=["d", "a", "a"], chance_of_playing_next_round=[75, None, None],
                   news=["Knock - 75% chance of playing", "", ""],
-                  price_change_projections=['[{"offset":0,"likelihood":-3}]',
+                  price_change_projections=['[{"offset":0,"likelihood":-4}]',
                                             '[{"offset":0,"likelihood":-2}]',
                                             '[{"offset":0,"likelihood":2}]'])
     alerts = build_alerts([1, 2, 3], [1, 2, 3], pl, _proj(xmins=(90, 55, 90)))
@@ -76,6 +76,99 @@ def test_alerts_thresholds():
     assert "Bravo likely to fall" in texts
     assert any(a["level"] == "info" and "Charlie likely to rise" in a["text"] for a in alerts)
     assert not any(a["level"] == "ok" for a in alerts)
+
+
+def _texts(alerts):
+    return [a["text"] for a in alerts]
+
+
+def _price(*likelihoods):
+    return [f'[{{"offset":0,"likelihood":{k}}}]' for k in likelihoods]
+
+
+def test_price_alert_wording_and_tag():
+    out = build_alerts([1, 2, 3], [1, 2, 3], _players(price_change_projections=_price(-4, -3, 2)),
+                       _proj())
+    assert out[0] == {"level": "ok", "text": "No injuries or doubts in your squad."}
+    assert out[1:] == [
+        {"level": "warn", "tag": "unvalidated",
+         "text": "Alpha very likely to fall in price soon."},
+        {"level": "warn", "tag": "unvalidated", "text": "Bravo likely to fall in price."},
+        {"level": "info", "tag": "unvalidated", "text": "Charlie likely to rise in price."}]
+
+
+def test_price_alerts_for_advised_moves():
+    """1 and 2 are the squad after the move: 2 is the buy, 3 the sale."""
+    def go(*k):
+        return build_alerts([1, 2], [1, 2], _players(price_change_projections=_price(*k)),
+                            _proj(), ins=[2], outs=[3])[1:]
+    assert go(0, 3, -2) == [
+        {"level": "warn", "tag": "unvalidated",
+         "text": "Buying Bravo? Likely to rise in price soon."},
+        {"level": "warn", "tag": "unvalidated",
+         "text": "Selling Charlie? Likely to fall in price soon."}]
+    assert go(0, -5, 5) == []                # a cheaper buy and a dearer sale need no hurry
+
+
+RISK = '[{"property":"suspension_risk","notes":"4 yellows","gameweek":null}]'
+LOAN = '[{"property":"loan_ineligible","notes":"x","gameweek":16}]'
+
+
+def test_suspension_risk():
+    pl = _players(scout_risks=[RISK, RISK, RISK])
+    assert "Alpha and Bravo are one yellow card from a ban." in _texts(
+        build_alerts([1, 2], [1, 2], pl, _proj()))
+    assert "Alpha is one yellow card from a ban." in _texts(
+        build_alerts([1], [1], pl, _proj()))
+    assert not any("yellow" in t for t in _texts(
+        build_alerts([1], [1], _players(scout_risks=["{oops", None, None]), _proj())))
+
+
+def test_loan_rule_this_gameweek():
+    pl = _players(scout_risks=[LOAN, "[]", None])
+    out = build_alerts([1, 2], [1, 2], pl, _proj(xmins=(0, 90, 90)), gw=16, last_gw=20)
+    assert "Alpha can't play in GW16: he can't face his parent club." in _texts(out)
+    assert not any("rotation" in t for t in _texts(out))
+    from engine.overrides import Override
+    told = build_alerts([1, 2], [1, 2], pl, _proj(), gw=16, last_gw=20,
+                        overrides=[Override(1, "Alpha", 16, 16, 1.0, "Deal waived")])
+    assert not any("parent" in t for t in _texts(told))      # your word beats FPL's
+    later = build_alerts([1, 2], [1, 2], pl, _proj(), gw=15, last_gw=19)
+    assert not any("parent" in t for t in _texts(later))
+
+
+def test_override_alerts_come_first():
+    from engine.overrides import Override
+    mine = [Override(1, "Alpha", 16, 16, 0.5, "Manager hinted he'll be rested"),
+            Override(9, "Zulu", 17, 18, 1.0, ""),
+            Override(2, "Bravo", 16, 16, None, "On penalties"),
+            Override(3, "Charlie", 30, 30, 0.0, "")]
+    out = build_alerts([1, 2, 3], [1, 2, 3], _players(), _proj(xmins=(42, 90, 90)), gw=16,
+                       last_gw=20, overrides=mine, problems=["Wilsn: no player has that name."])
+    assert out == [
+        {"level": "warn", "text": "Overrides file: Wilsn: no player has that name."},
+        {"level": "info", "text": "Your override: Alpha 50% to play in GW16. "
+                                  "Manager hinted he'll be rested"},
+        {"level": "info", "text": "Your override: Zulu 100% to play in GW17–18."},
+        {"level": "info", "text": "Your note on Bravo (GW16): On penalties"},
+        {"level": "ok", "text": "No injuries or doubts in your squad."}]
+
+
+def test_decision_carries_overrides(real):
+    import dataclasses
+    from engine.overrides import Override
+    rec, t, snap = real
+    rec = dataclasses.replace(rec, overrides=[Override(411, "Haaland", 15, 15, None, "Fit")],
+                              override_problems=["bad"])
+    p = build_decision(rec, t["players"], t["teams"], t["fixtures"], t["my_chips"], t["chips"],
+                       season=snap.season, snapshot_ts=snap.ts, snapshot_kind=snap.kind,
+                       deadline="2026-12-12T13:30:00Z", model_version="test", now=NOW,
+                       overrides_hash="abc")
+    assert p["meta"]["overrides"] == "abc"
+    texts = _texts(p["alerts"])
+    assert texts[:2] == ["Overrides file: bad", "Your note on Haaland (GW15): Fit"]
+    assert any(t.startswith("De Cuyper, Groß and ") and t.endswith("a ban.") for t in texts)
+    json.dumps(p)
 
 
 CHIPS = pd.DataFrame({"name": ["wildcard", "wildcard", "freehit", "bboost", "3xc", "freehit",

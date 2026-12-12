@@ -10,6 +10,7 @@ from typing import Mapping
 
 import pandas as pd
 
+from engine.model.availability import loan_gws, risks
 from engine.model.project import PARTS
 from engine.rules import rules_for
 from engine.sim.squad import roll_free_transfers
@@ -83,33 +84,72 @@ def _likelihood(raw) -> int:
         return 0
 
 
-def build_alerts(squad: list, xi: list, players: pd.DataFrame, proj_gw: pd.DataFrame) -> list:
-    pl = players.set_index("id")
+def _price(level: str, text: str) -> dict:
+    """FPL's own price forecast; it has no history to check it against."""
+    return {"level": level, "tag": "unvalidated", "text": text}
+
+
+def _override_text(o) -> str:
+    weeks = f"GW{o.gw_from}" if o.gw_from == o.gw_to else f"GW{o.gw_from}–{o.gw_to}"
+    if o.plays is None:
+        return f"Your note on {o.name} ({weeks}): {o.note}"
+    return f"Your override: {o.name} {o.plays:.0%} to play in {weeks}. {o.note}".strip()
+
+
+def build_alerts(squad: list, xi: list, players: pd.DataFrame, proj_gw: pd.DataFrame, *,
+                 ins=(), outs=(), gw: int | None = None, last_gw: int | None = None,
+                 overrides=(), problems=()) -> list:
+    """squad: after the advised moves. gw, last_gw: the gameweek advised on and the end of the
+    look-ahead. Order: your overrides file, this week's team news, risks, prices."""
+    pl = players.drop_duplicates("id").set_index("id")
     xmins = proj_gw.set_index("element")["xmins"]
-    alerts, fall3, fall2, rise = [], [], [], []
+    top = [{"level": "warn", "text": f"Overrides file: {p}"} for p in problems]
+    top += [{"level": "info", "text": _override_text(o)} for o in overrides
+            if last_gw is None or o.gw_from <= last_gw]
+    told = {o.element for o in overrides
+            if o.plays is not None and gw is not None and o.gw_from <= gw <= o.gw_to}
+    news, risk, yellow, fall_fast, fall, rise, hurry = [], [], [], [], [], [], []
     for e in squad:
         if e not in pl.index:
             continue
         p = pl.loc[e]
         name = p["web_name"]
         cop = p.get("chance_of_playing_next_round")
+        on_loan = gw is not None and gw in loan_gws(p.get("scout_risks"))
         if p.get("status", "a") != "a" or (pd.notna(cop) and cop < 100):
-            news = (p.get("news") or "").strip() or f"flagged ({p.get('status')})"
-            alerts.append({"level": "warn", "text": f"{name}: {news}"})
-        elif e in xi and e in xmins.index and xmins[e] < ROTATION_MIN:
-            alerts.append({"level": "warn",
-                           "text": f"{name}: rotation risk, about {xmins[e]:.0f} expected minutes"})
+            said = (p.get("news") or "").strip() or f"flagged ({p.get('status')})"
+            news.append({"level": "warn", "text": f"{name}: {said}"})
+        elif (e in xi and e in xmins.index and xmins[e] < ROTATION_MIN and not on_loan
+              and e not in told):
+            news.append({"level": "warn",
+                         "text": f"{name}: rotation risk, about {xmins[e]:.0f} expected minutes"})
+        if on_loan and e not in told:
+            risk.append({"level": "warn",
+                         "text": f"{name} can't play in GW{gw}: he can't face his parent club."})
+        if any(r.get("property") == "suspension_risk" for r in risks(p.get("scout_risks"))):
+            yellow.append(name)
         lk = _likelihood(p.get("price_change_projections"))
-        (fall3 if lk <= -3 else fall2 if lk == -2 else rise if lk >= 2 else []).append(name)
-    if not alerts:
-        alerts.append({"level": "ok", "text": "No injuries or doubts in your squad."})
-    if fall3:
-        alerts.append({"level": "warn", "text": f"{_names(fall3)} very likely to fall in price soon."})
-    if fall2:
-        alerts.append({"level": "warn", "text": f"{_names(fall2)} likely to fall in price."})
+        if e in ins:
+            if lk >= 2:
+                hurry.append(_price("warn", f"Buying {name}? Likely to rise in price soon."))
+        else:
+            (fall_fast if lk <= -4 else fall if lk <= -2 else rise if lk >= 2 else []).append(name)
+    for e in outs:
+        if e in pl.index and _likelihood(pl.loc[e].get("price_change_projections")) <= -2:
+            hurry.append(_price("warn", f"Selling {pl.loc[e]['web_name']}? "
+                                        "Likely to fall in price soon."))
+    if not news:
+        news.append({"level": "ok", "text": "No injuries or doubts in your squad."})
+    if yellow:
+        risk.append({"level": "warn", "text": f"{_names(yellow)} {'is' if len(yellow) == 1 else 'are'}"
+                                              " one yellow card from a ban."})
+    if fall_fast:
+        hurry.append(_price("warn", f"{_names(fall_fast)} very likely to fall in price soon."))
+    if fall:
+        hurry.append(_price("warn", f"{_names(fall)} likely to fall in price."))
     if rise:
-        alerts.append({"level": "info", "text": f"{_names(rise)} likely to rise in price."})
-    return alerts
+        hurry.append(_price("info", f"{_names(rise)} likely to rise in price."))
+    return top + news + risk + hurry
 
 
 def chip_tile(flag, my_chips: pd.DataFrame, chips: pd.DataFrame, gw: int) -> dict:
@@ -144,7 +184,7 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
                    my_chips: pd.DataFrame, chips: pd.DataFrame, *, season: str,
                    snapshot_ts: str, snapshot_kind: str, deadline: str, model_version: str,
                    now: datetime, rank: dict | None = None,
-                   chip_flag=None) -> dict:
+                   chip_flag=None, overrides_hash: str = "none") -> dict:
     """rank: engine.rank.layer.rank_context output, or None (no ownership sample yet)."""
     gw = rec.gw
     short = dict(zip(teams["id"].astype(int), teams["short_name"]))
@@ -247,7 +287,7 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
         "meta": {"season": season, "gw": int(gw), "deadline": deadline,
                  "snapshot_ts": snapshot_ts, "snapshot_kind": snapshot_kind,
                  "model_version": model_version, "created_at": now.isoformat(timespec="seconds"),
-                 "horizon": [int(gws[0]), int(gws[-1])]},
+                 "horizon": [int(gws[0]), int(gws[-1])], "overrides": overrides_hash},
         "summary": {"n_transfers": n, "hits": int(rec.hits), "gain": round(float(rec.gain), 1),
                     "gain_points": round(sum(t["gain"] for t in transfers) - 4 * rec.hits, 1),
                     "ft_before": int(rec.free_transfers), "ft_after": int(ft_after),
@@ -261,7 +301,9 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
         "near_ties": ties,
         "chip": chip_tile(chip_flag, my_chips, chips, gw),
         "alerts": build_alerts(list(rec.squad), list(rec.xi), players,
-                               proj[proj["gw"] == gw]),
+                               proj[proj["gw"] == gw], ins=rec.ins, outs=rec.outs, gw=int(gw),
+                               last_gw=int(gws[-1]), overrides=rec.overrides,
+                               problems=rec.override_problems),
         "notes": list(rec.notes),
         "ownership": (rank or {}).get("sample"),
         "differentials": diffs,
