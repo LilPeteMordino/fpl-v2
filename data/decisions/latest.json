@@ -4,10 +4,10 @@
   "season": "2026-27",
   "gw": 16,
   "deadline": "2026-12-19T11:00:00Z",
-  "snapshot_ts": "20261213T0601Z",
+  "snapshot_ts": "20261214T0601Z",
   "snapshot_kind": "daily",
-  "model_version": "9d0cf03+48874e2ab16b",
-  "created_at": "2026-12-13T06:01:26+00:00",
+  "model_version": "9bf9cb3+48874e2ab16b",
+  "created_at": "2026-12-14T06:01:12+00:00",
   "horizon": [
    16,
    20
@@ -26,7 +26,7 @@
  },
  "transfers": [],
  "captain": {
-  "eo_near": 182.8,
+  "eo_near": 183.1,
   "eo_top": 199.4,
   "id": 411,
   "name": "Haaland",
@@ -42,13 +42,13 @@
   "protect": {
    "id": 411,
    "xpts": 6.36,
-   "eo_near": 182.8,
+   "eo_near": 183.1,
    "eo_top": 199.4,
    "captain_eo_near": 91.1,
    "captain_eo_top": 99.4,
    "rank_mean": 252000.0,
-   "rank_p10": -21000.0,
-   "rank_p90": 487000.0,
+   "rank_p10": -19000.0,
+   "rank_p90": 489000.0,
    "name": "Haaland",
    "team": "MCI",
    "fixture": "HUL (H)"
@@ -56,12 +56,12 @@
   "chase": {
    "id": 480,
    "xpts": 5.62,
-   "eo_near": 20.2,
-   "eo_top": 53.5,
+   "eo_near": 20.0,
+   "eo_top": 52.9,
    "captain_eo_near": 1.9,
    "captain_eo_top": 0.3,
    "rank_mean": 240000.0,
-   "rank_p10": -106000.0,
+   "rank_p10": -102000.0,
    "rank_p90": 529000.0,
    "name": "Gibbs-White",
    "team": "NFO",
@@ -70,8 +70,8 @@
   "recommended": "protect"
  },
  "vice": {
-  "eo_near": 20.2,
-  "eo_top": 53.5,
+  "eo_near": 20.0,
+  "eo_top": 52.9,
   "id": 480,
   "name": "Gibbs-White",
   "pos": "MID",
@@ -87,7 +87,7 @@
  "xi": [
   {
    "eo_near": 3.6,
-   "eo_top": 4.9,
+   "eo_top": 5.0,
    "id": 385,
    "name": "Trafford",
    "pos": "GK",
@@ -101,8 +101,8 @@
    "why": "xMins 80 · appearance 1.8 · clean sheet 1.2 · saves 0.9"
   },
   {
-   "eo_near": 66.3,
-   "eo_top": 79.6,
+   "eo_near": 66.4,
+   "eo_top": 79.8,
    "id": 115,
    "name": "De Cuyper",
    "pos": "DEF",
@@ -116,8 +116,8 @@
    "why": "xMins 74 · goals and assists 2.3 · appearance 1.8 · clean sheet 1.2"
   },
   {
-   "eo_near": 31.5,
-   "eo_top": 27.1,
+   "eo_near": 31.7,
+   "eo_top": 27.3,
    "id": 4,
    "name": "Gabriel",
    "pos": "DEF",
@@ -131,8 +131,8 @@
    "why": "xMins 86 · appearance 1.9 · clean sheet 1.3 · goals and assists 1.1"
   },
   {
-   "eo_near": 6.7,
-   "eo_top": 22.4,
+   "eo_near": 7.0,
+   "eo_top": 23.5,
    "id": 334,
    "name": "Muharemović",
    "pos": "DEF",
@@ -146,8 +146,8 @@
    "why": "xMins 81 · appearance 1.8 · clean sheet 1.3 · defensive contributions 1.0"
   },
   {
-   "eo_near": 20.2,
-   "eo_top": 53.5,
+   "eo_near": 20.0,
+   "eo_top": 52.9,
    "id": 480,
    "name": "Gibbs-White",
    "pos": "MID",
@@ -161,8 +161,8 @@
    "why": "xMins 88 · goals and assists 2.7 · appearance 2.0 · bonus 0.7"
   },
   {
-   "eo_near": 61.5,
-   "eo_top": 79.8,
+   "eo_near": 61.8,
+   "eo_top": 80.3,
    "id": 124,
    "name": "Groß",
    "pos": "MID",
@@ -191,8 +191,8 @@
    "why": "xMins 72 · goals and assists 2.2 · appearance 1.7 · bonus 0.9"
   },
   {
-   "eo_near": 51.4,
-   "eo_top": 83.8,
+   "eo_near": 51.7,
+   "eo_top": 84.3,
    "id": 366,
    "name": "Wirtz",
    "pos": "MID",
@@ -206,7 +206,7 @@
    "why": "xMins 83 · appearance 1.9 · goals and assists 1.5 · bonus 1.0"
   },
   {
-   "eo_near": 182.8,
+   "eo_near": 183.1,
    "eo_top": 199.4,
    "id": 411,
    "name": "Haaland",
@@ -221,8 +221,8 @@
    "why": "xMins 88 · goals and assists 3.2 · appearance 2.0 · bonus 1.2"
   },
   {
-   "eo_near": 33.2,
-   "eo_top": 10.1,
+   "eo_near": 33.5,
+   "eo_top": 10.2,
    "id": 79,
    "name": "Evanilson",
    "pos": "FWD",
@@ -236,8 +236,8 @@
    "why": "xMins 82 · goals and assists 2.2 · appearance 1.9 · bonus 0.8"
   },
   {
-   "eo_near": 8.4,
-   "eo_top": 11.9,
+   "eo_near": 8.3,
+   "eo_top": 11.8,
    "id": 249,
    "name": "Barry",
    "pos": "FWD",
@@ -254,7 +254,7 @@
  "bench": [
   {
    "eo_near": 9.0,
-   "eo_top": 19.8,
+   "eo_top": 19.7,
    "id": 496,
    "name": "Kinsky",
    "pos": "GK",
@@ -268,8 +268,8 @@
    "why": "xMins 81 · appearance 1.8 · clean sheet 0.8 · saves 0.7"
   },
   {
-   "eo_near": 36.8,
-   "eo_top": 56.8,
+   "eo_near": 36.6,
+   "eo_top": 56.5,
    "id": 453,
    "name": "Barnes",
    "pos": "MID",
@@ -283,8 +283,8 @@
    "why": "xMins 83 · goals and assists 2.0 · appearance 1.9 · bonus 0.6"
   },
   {
-   "eo_near": 27.8,
-   "eo_top": 63.0,
+   "eo_near": 27.6,
+   "eo_top": 62.5,
    "id": 112,
    "name": "Van Hecke",
    "pos": "DEF",
@@ -323,7 +323,7 @@
     "chip": "freehit",
     "name": "Free Hit",
     "gw": 33,
-    "value": 4.5
+    "value": 4.2
    },
    {
     "chip": "bboost",
@@ -350,12 +350,8 @@
    "text": "Ajayi very likely to fall in price soon."
   },
   {
-   "level": "warn",
-   "text": "Trafford likely to fall in price."
-  },
-  {
    "level": "info",
-   "text": "Kinsky, De Cuyper, Van Hecke, Gibbs-White, Wirtz, Barry, Haaland and Muharemović likely to rise in price."
+   "text": "Kinsky, De Cuyper, Van Hecke, Groß, Gibbs-White, Wirtz, Barry, Haaland, Evanilson and Muharemović likely to rise in price."
   }
  ],
  "notes": [
@@ -375,7 +371,7 @@
    "pos": "MID",
    "team": "EVE",
    "price": 67,
-   "eo_near": 8.0,
+   "eo_near": 7.9,
    "xpts5": 21.6,
    "xpts": 4.05,
    "xmins": 83.5,
@@ -392,7 +388,7 @@
    "pos": "MID",
    "team": "COV",
    "price": 51,
-   "eo_near": 7.1,
+   "eo_near": 7.0,
    "xpts5": 21.3,
    "xpts": 3.88,
    "xmins": 77.2,
