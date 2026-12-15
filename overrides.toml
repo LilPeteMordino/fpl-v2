@@ -19,5 +19,17 @@
 # note   why, in your own words. It shows in the app, and this file is public if the
 #        repo is public
 #
+# Transfers you've already made for the next deadline. FPL only shows your new team once the
+# deadline passes; until then, list each move so the advice starts from your new team:
+#
+# [[transfer]]
+# gw = 16
+# out = "Gomez"
+# in = "Gibbs-White"
+#
+# gw       the next deadline's gameweek. The entry expires by itself afterwards
+# out, in  names as the app shows them, in the order you made the moves
+# in_team  only if two players share the name you bought, for example in_team = "NFO"
+#
 # A mistake never breaks the app: the entry is ignored and the Decision page says why.
 

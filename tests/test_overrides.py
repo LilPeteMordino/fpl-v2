@@ -7,7 +7,8 @@ import pytest
 from backtest.frozen import load_frozen
 from engine.live import load_inputs, project_gws
 from engine.model.availability import fixture_availability
-from engine.overrides import Override, load_overrides, overrides_hash, overrides_path
+from engine.overrides import (MadeEntry, Override, load_overrides, load_transfers,
+                              overrides_hash, overrides_path)
 from engine.store.snapshots import latest_table
 from tests.pinned import DATA
 from tests.test_availability import D, SCHED, frame
@@ -210,3 +211,68 @@ def test_repo_file_loads_and_its_example_works(tables):
     i = lines.index("# [[player]]")
     import tomllib
     assert tomllib.loads("\n".join(x[2:] for x in lines[i:i + 5]))["player"][0]["plays"] == 50
+
+
+# --- transfers already made -------------------------------------------------------------
+TR = '[[transfer]]\ngw = 15\nout = "Isak"\nin = "Barry"\n'
+
+
+@pytest.fixture
+def read_tr(tables, tmp_path):
+    def go(text, next_gw=15):
+        f = tmp_path / "overrides.toml"
+        f.write_text(text, encoding="utf-8")
+        return load_transfers(f, *tables, next_gw)
+    return go
+
+
+def test_reads_a_transfer(read_tr):
+    got, problems = read_tr(TR)
+    assert problems == [] and got == [MadeEntry((379,), "Isak", 249, "Barry")]
+
+
+def test_transfer_block_keeps_player_entries(read):
+    got, problems = read(SAKA + TR)
+    assert problems == [] and [o.name for o in got] == ["Saka"]
+
+
+def test_player_only_file_has_no_transfers(read_tr):
+    assert read_tr(SAKA) == ([], [])
+
+
+def test_transfer_expiry_and_future(read_tr):
+    assert read_tr(TR.replace("15", "14")) == ([], [])
+    got, problems = read_tr(TR.replace("15", "16"))
+    assert got == [] and "GW16" in problems[0]
+
+
+def test_transfer_in_needs_team_when_shared(read_tr):
+    body = '[[transfer]]\ngw = 15\nout = "Isak"\nin = "{}"\n'
+    got, problems = read_tr(body.format("Gomez"))
+    assert got == [] and "in_team" in problems[0]
+    got, _ = read_tr(body.format("Gomez") + 'in_team = "BHA"\n')
+    assert got[0].in_id == 127
+
+
+def test_transfer_out_keeps_every_namesake(read_tr):
+    got, _ = read_tr('[[transfer]]\ngw = 15\nout = "Gomez"\nin = "Gibbs-White"\n')
+    assert set(got[0].out_ids) == {127, 359}
+
+
+def test_transfer_capitals_and_curly_quotes(read_tr):
+    got, problems = read_tr('[[Transfer]]\nGW = 15\nOut = “Isak”\nIn = “Barry”\n')
+    assert problems == [] and got[0].in_id == 249
+
+
+@pytest.mark.parametrize("body", ['gw = 15\nin = "Barry"\n', 'gw = 15\nout = "Isak"\n',
+                                  'out = "Isak"\nin = "Barry"\n', TR[13:] + 'plays = 5\n',
+                                  'gw = 15\nout = "Nobody"\nin = "Barry"\n',
+                                  'gw = 15\nout = "Isak"\nin = "Nobody"\n'])
+def test_bad_transfer_entries(read_tr, body):
+    got, problems = read_tr("[[transfer]]\n" + body)
+    assert got == [] and len(problems) == 1
+
+
+def test_transfers_never_raise(read_tr, tables, tmp_path):
+    assert read_tr("[[transfer]]\ngw = 1e999\nout = 3\nin = []\n")[0] == []
+    assert load_transfers(tmp_path / "missing.toml", *tables, 15) == ([], [])
