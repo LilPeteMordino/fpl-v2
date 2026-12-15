@@ -265,8 +265,15 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
         diffs.append({**d, "team": short.get(int(d["team"]), "?"),
                       "fixture": fixture_text(int(d["team"]), gw, fixtures, short)})
     projected = sum(x["xpts"] for x in xi) + cap["xpts"]
-    headline = (f"Make {n} transfer{'s' if n != 1 else ''}. Captain {cap['name']}." if n
-                else f"No transfers. Captain {cap['name']}.")
+    made = list(getattr(rec, "made", []) or [])
+    made_hits = int(getattr(rec, "made_hits", 0) or 0)
+    m = len(made)
+    if m:
+        headline = (f"You've made {m} transfer{'s' if m != 1 else ''}. "
+                    + (f"Make {n} more. " if n else "Make no more. ") + f"Captain {cap['name']}.")
+    else:
+        headline = (f"Make {n} transfer{'s' if n != 1 else ''}. Captain {cap['name']}." if n
+                    else f"No transfers. Captain {cap['name']}.")
 
     ties = []
     by_pos = {}
@@ -294,8 +301,9 @@ def build_decision(rec, players: pd.DataFrame, teams: pd.DataFrame, fixtures: pd
                     "gain_points": round(sum(t["gain"] for t in transfers) - 4 * rec.hits, 1),
                     "ft_before": int(rec.free_transfers), "ft_after": int(ft_after),
                     "bank_after": bank_after, "projected_points": round(projected, 1),
-                    "headline": headline},
+                    "headline": headline, "made": m, "made_hits": made_hits},
         "transfers": transfers,
+        "made": [{"out": entry(o), "in": entry(i)} for o, i in made],
         "captain": cap,
         "vice": vice,
         "xi": xi,

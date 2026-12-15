@@ -14,6 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 KEYS = {"name", "team", "gw", "plays", "note"}
+TRANSFER_KEYS = {"gw", "out", "in", "in_team"}
 CURLY = str.maketrans({"“": '"', "”": '"', "„": '"', "‘": "'", "’": "'"})
 LETTERS = str.maketrans({"ø": "o", "đ": "d", "ł": "l", "ı": "i", "ß": "ss", "æ": "ae"})
 
@@ -26,6 +27,16 @@ class Override:
     gw_to: int
     plays: float | None                      # chance he plays, 0 to 1; None = note only
     note: str
+
+
+@dataclass(frozen=True)
+class MadeEntry:
+    """A transfer already made for the next deadline. out_ids: every player with that name
+    (the squad decides which one); in_id: the one player bought."""
+    out_ids: tuple[int, ...]
+    out_name: str
+    in_id: int
+    in_name: str
 
 
 def overrides_path(data_root) -> Path:
@@ -115,29 +126,41 @@ def load_overrides(path: Path, players: pd.DataFrame, teams: pd.DataFrame, next_
         return [], [f"the file can't be read, so every override is ignored ({type(exc).__name__})."]
 
 
-def _load(path: Path, players: pd.DataFrame, teams: pd.DataFrame, next_gw: int
-          ) -> tuple[list[Override], list[str]]:
+def _read_doc(path: Path) -> tuple[dict | None, list[str]]:
+    """(top-level tables with lower-case keys, problems). None when nothing can be used."""
     try:
         text = Path(path).read_text(encoding="utf-8-sig")
     except FileNotFoundError:
-        return [], []
+        return None, []
     except (OSError, ValueError):
-        return [], ["the file can't be read, so every override is ignored."]
+        return None, ["the file can't be read, so every override is ignored."]
     try:
         doc = _parse(text)
     except tomllib.TOMLDecodeError as exc:
-        return [], [f"the file has a typing mistake, so every override is ignored ({exc})."]
-    doc = {str(k).lower(): v for k, v in doc.items()}
-    entries = doc.pop("player", [])
-    if doc or not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
-        return [], ["each player must start with [[player]], so every override is ignored."]
+        return None, [f"the file has a typing mistake, so every override is ignored ({exc})."]
+    return {str(k).lower(): v for k, v in doc.items()}, []
+
+
+def _names(players: pd.DataFrame, teams: pd.DataFrame) -> dict[str, list]:
     short = dict(zip(teams["id"].astype(int), teams["short_name"].astype(str)))
     names: dict[str, list] = {}
     for p in players.itertuples():
         names.setdefault(_plain(str(p.web_name)), []).append(
             (int(p.id), str(p.web_name), short.get(int(p.team), "?")))
+    return names
+
+
+def _load(path: Path, players: pd.DataFrame, teams: pd.DataFrame, next_gw: int
+          ) -> tuple[list[Override], list[str]]:
+    doc, problems = _read_doc(path)
+    if doc is None:
+        return [], problems
+    entries = doc.pop("player", [])
+    doc.pop("transfer", None)                          # read by load_transfers
+    if doc or not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
+        return [], ["each player must start with [[player]], so every override is ignored."]
+    names = _names(players, teams)
     out: list[Override] = []
-    problems: list[str] = []
     for e in entries:
         got = _entry(e, names, next_gw)
         if isinstance(got, str):
@@ -150,3 +173,65 @@ def _load(path: Path, players: pd.DataFrame, teams: pd.DataFrame, next_gw: int
                                 "the later entry is used.")
             out.append(got)
     return out, problems
+
+
+def load_transfers(path: Path, players: pd.DataFrame, teams: pd.DataFrame, next_gw: int
+                   ) -> tuple[list[MadeEntry], list[str]]:
+    """Transfers already made for the next deadline, in file order, and problems in plain
+    words. Never raises. A file that can't be read is reported by load_overrides, not here."""
+    try:
+        doc, _ = _read_doc(path)
+        if doc is None:
+            return [], []
+        entries = doc.get("transfer", [])
+        if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
+            return [], ["each transfer must start with [[transfer]], so they are all ignored."]
+        names = _names(players, teams)
+        out: list[MadeEntry] = []
+        problems: list[str] = []
+        for e in entries:
+            got = _transfer(e, names, next_gw)
+            if isinstance(got, str):
+                problems.append(got)
+            elif got is not None:
+                out.append(got)
+        return out, problems
+    except Exception as exc:  # noqa: BLE001 - never stop a run
+        return [], [f"transfers can't be read, so they are ignored ({type(exc).__name__})."]
+
+
+def _transfer(e: dict, names: dict, next_gw: int) -> MadeEntry | str | None:
+    """A MadeEntry, a problem in plain words, or None when its gameweek has passed."""
+    e = {str(k).lower(): v for k, v in e.items()}
+    out, into, team = e.get("out"), e.get("in"), e.get("in_team", "")
+    label = (f"transfer {out if isinstance(out, str) else '?'} → "
+             f"{into if isinstance(into, str) else '?'}")
+    unknown = sorted(set(e) - TRANSFER_KEYS)
+    if unknown:
+        return f"{label}: '{unknown[0]}' is not a setting (use gw, out, in, in_team)."
+    if not (isinstance(out, str) and out.strip() and isinstance(into, str) and into.strip()):
+        return f"{label}: give both out and in, as names in quotes."
+    if not isinstance(team, str):
+        return f"{label}: in_team must be text in quotes, such as \"NFO\"."
+    gw = e.get("gw")
+    if not _int(gw):
+        return f"{label}: gw must be the gameweek of the next deadline, such as {next_gw}."
+    if gw < next_gw:
+        return None
+    if gw > next_gw:
+        return (f"{label}: GW{gw} isn't the next deadline (GW{next_gw}). List a transfer "
+                "only once you've made it.")
+    outs = names.get(_plain(out), [])
+    if not outs:
+        return f"{label}: no player is called {out}. Use the name shown in the app."
+    found = names.get(_plain(into), [])
+    if not found:
+        return f"{label}: no player is called {into}. Use the name shown in the app."
+    if team.strip():
+        found = [p for p in found if p[2].casefold() == team.strip().casefold()]
+        if not found:
+            return f"{label}: no player called {into} at {team.strip()}."
+    if len(found) > 1:
+        teams = ", ".join(sorted(p[2] for p in found))
+        return f"{label}: more than one {into}. Add in_team, one of {teams}."
+    return MadeEntry(tuple(p[0] for p in outs), outs[0][1], found[0][0], found[0][1])

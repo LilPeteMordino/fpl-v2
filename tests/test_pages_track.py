@@ -145,3 +145,12 @@ def test_track_needs_a_final_week():
     import pytest
     with pytest.raises(ValueError, match="no final gameweek"):
         build_track(replays(1), you(1), {}, {}, None, {}, {}, {"model_version": "v"})
+
+
+def test_advice_points_counts_hits_already_taken():
+    rows = log_gw(15)
+    base = advice_points(frame(rows))[15]
+    i = next(k for k, r in enumerate(rows) if r[2] == "squad")
+    r = rows[i]
+    rows[i] = r[:5] + (json.dumps({"xi": XI, "chip": None, "made_hits": 1}),) + r[6:]
+    assert advice_points(frame(rows))[15] == base - 4

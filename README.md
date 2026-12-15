@@ -70,6 +70,18 @@ injury projects a normal match, where the model alone would expect very few minu
 out to add a note that never changes points. A mistake is ignored and explained on the
 Decision page.
 
+**Transfers you've already made.** FPL shows your new team only after the deadline. List each
+move made for the next deadline and the advice, chip plan and squad pages start from your new
+team. Moves are checked like real ones (the bank once, after all of them), each uses a free
+transfer, and the entry expires after the deadline.
+
+```toml
+[[transfer]]
+gw = 16
+out = "Gomez"
+in = "Gibbs-White"   # add in_team = "NFO" if two players share the name
+```
+
 ## Who can play, match by match (Step 7)
 | FPL says | Next gameweek | Later gameweeks |
 |---|---|---|

@@ -1,4 +1,5 @@
 """Live path: predictions are written for the next GW and scored after it."""
+import json
 import shutil
 import sqlite3
 from datetime import datetime, timezone
@@ -76,3 +77,14 @@ def test_project_gws_to_38(root):
     assert list(X.columns) == list(range(15, 39))
     assert X.min().min() >= 0 and X.max().max() <= 30
     assert inp.gw == 15 and len(inp.squad) == 15 and "web_name" in proj
+
+
+def test_predictions_log_moves_made(root):
+    from engine.overrides import overrides_path
+    overrides_path(root).write_text(
+        '[[transfer]]\ngw = 15\nout = "Gomez"\nin = "Gibbs-White"\n'
+        '[[transfer]]\ngw = 15\nout = "Isak"\nin = "Barry"\n', encoding="utf-8")
+    write_predictions(root, datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc), log=lambda *_: None)
+    df = pd.read_sql("select * from predictions_log", sqlite3.connect(root / "app.sqlite"))
+    payload = json.loads(df.loc[df.record_type == "squad", "payload_json"].iloc[0])
+    assert payload["made"] == [[127, 480], [379, 249]] and payload["made_hits"] == 0

@@ -43,6 +43,19 @@
 <section class="row act">
 <div class="col">
 
+  {% if p.made %}
+  <div class="card" style="display:flex;flex-direction:column;gap:14px">
+    <div class="head"><div class="lbl">Transfers already made</div><div class="muted">from your overrides file{% if p.summary.made_hits %} · cost −{{ 4 * p.summary.made_hits }}{% endif %}</div></div>
+    {% for t in p.made %}
+    <div class="tr"><div class="trline">
+      <div class="side"><div class="muted">Out</div><div class="pname outn">{{ t.out.name }}</div><div class="muted">{{ t.out.team }} · {{ t.out.pos }} · {{ money(t.out.price) }}</div></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="side"><div class="muted">In</div><div class="pname inn">{{ t.in.name }}</div><div class="muted">{{ t.in.team }} · {{ t.in.pos }} · {{ money(t.in.price) }}</div></div>
+    </div></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   <div class="card" style="display:flex;flex-direction:column;gap:14px">
     <div class="head"><div class="lbl">Transfers</div><div class="muted">next {{ p.meta.horizon[1] - p.meta.horizon[0] + 1 }} GWs, projected</div></div>
     {% for t in p.transfers %}
@@ -62,7 +75,8 @@
     {% else %}
     <div class="tr"><div style="font-size:15px">Save your free transfer: {{ p.summary.ft_after }} banked next week.</div></div>
     {% endfor %}
-    <div class="muted">Based on your squad at the GW{{ p.meta.gw - 1 }} deadline. Already made these? You're done.</div>
+    {% if p.made %}<div class="muted">Based on your GW{{ p.meta.gw - 1 }} squad plus the transfers you listed as made.</div>
+    {% else %}<div class="muted">Based on your squad at the GW{{ p.meta.gw - 1 }} deadline. Already made these? You're done. Made different ones? List them in overrides.toml.</div>{% endif %}
   </div>
 
 

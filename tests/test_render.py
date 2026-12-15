@@ -171,3 +171,14 @@ def test_render_alert_tag_and_escape():
     block = html[html.index(">Alerts<"):html.index("Y likely to fall") + 200]
     assert block.count("Unvalidated") == 1
     assert block.index("Unvalidated") > block.index("Y likely to fall")
+
+
+def test_decision_page_shows_moves_made():
+    assert "Transfers already made" not in render(PAYLOAD, FRESH, BEFORE)
+    p = copy.deepcopy(PAYLOAD)
+    t = p["transfers"][0]
+    p["made"] = [{"out": t["out"], "in": t["in"]}]
+    p["summary"].update(made=1, made_hits=1)
+    html = render(p, FRESH, BEFORE)
+    assert "Transfers already made" in html and t["out"]["name"] in html
+    assert "−4" in html

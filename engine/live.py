@@ -15,7 +15,8 @@ from engine.model.config import ModelConfig
 from engine.model.availability import fixture_availability
 from engine.model.project import project
 from engine.opt.milp import TransferPolicy, best_transfers, pick_lineup
-from engine.overrides import load_overrides, overrides_path
+from engine.made import apply_made
+from engine.overrides import load_overrides, load_transfers, overrides_path
 from engine.rules import rules_for
 from engine.sim.squad import roll_free_transfers
 from engine.store.snapshots import latest_table, read_manifest
@@ -40,6 +41,8 @@ class LiveRecommendation:
     notes: list
     overrides: list = field(default_factory=list)          # engine.overrides.Override
     override_problems: list = field(default_factory=list)
+    made: list = field(default_factory=list)               # (out, in) already made
+    made_hits: int = 0
 
 
 def estimate_free_transfers(gw_history: pd.DataFrame, chips: pd.DataFrame, season: str,
@@ -79,6 +82,8 @@ class LiveInputs:
     avail: pd.DataFrame            # chance of playing per match (model/availability.py)
     overrides: list = field(default_factory=list)
     override_problems: list = field(default_factory=list)
+    made: list = field(default_factory=list)       # (out, in) already made, from overrides.toml
+    made_hits: int = 0
 
 
 def load_inputs(data_root: Path, now) -> LiveInputs:
@@ -108,11 +113,17 @@ def load_inputs(data_root: Path, now) -> LiveInputs:
     pos = dict(zip(roster["element"], roster["position"]))
     team = dict(zip(roster["element"], roster["team"]))
     asof = datetime.strptime(snap.ts, "%Y%m%dT%H%MZ").date()
-    mine, problems = load_overrides(overrides_path(root), players, latest_table(root, "teams"), gw)
+    teams = latest_table(root, "teams")
+    mine, problems = load_overrides(overrides_path(root), players, teams, gw)
+    entries, tr_problems = load_transfers(overrides_path(root), players, teams, gw)
+    made = apply_made(squad, bank, ft, entries, players, rules_for(season))
+    squad, bank, ft = made.squad, made.bank, made.ft
+    problems = problems + tr_problems + made.problems
     avail = fixture_availability(players, view.schedule(range(gw, 39)),
                                  int(snap.next_gw or gw), asof, mine)
     return LiveInputs(gw, season, rules_for(season), players, roster, cands, pos, team, prices,
-                      squad, bank, ft, notes, view, avail, mine, problems)
+                      squad, bank, ft, notes, view, avail, mine, problems, made.moves,
+                      made.hits)
 
 
 def project_gws(inp: LiveInputs, cfg: ModelConfig, gws: list[int]) -> pd.DataFrame:
@@ -138,4 +149,4 @@ def recommend(data_root: Path, now, cfg: ModelConfig, policy: TransferPolicy,
     return LiveRecommendation(gw, proj, new_squad, plan.outs, plan.ins, plan.hits,
                               plan.objective - plan.baseline, xi, bench, cap, vice, inp.ft,
                               inp.bank, list(inp.notes), list(inp.overrides),
-                              list(inp.override_problems))
+                              list(inp.override_problems), list(inp.made), inp.made_hits)
