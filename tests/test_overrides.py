@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from backtest.frozen import load_frozen
-from engine.live import load_inputs, project_gws
+from engine.live import load_inputs, project_gws, recommend
 from engine.model.availability import fixture_availability
 from engine.overrides import (MadeEntry, Override, load_overrides, load_transfers,
                               overrides_hash, overrides_path)
@@ -276,3 +276,30 @@ def test_bad_transfer_entries(read_tr, body):
 def test_transfers_never_raise(read_tr, tables, tmp_path):
     assert read_tr("[[transfer]]\ngw = 1e999\nout = 3\nin = []\n")[0] == []
     assert load_transfers(tmp_path / "missing.toml", *tables, 15) == ([], [])
+
+
+GW15 = ('[[transfer]]\ngw = 15\nout = "Gomez"\nin = "Gibbs-White"\n'
+        '[[transfer]]\ngw = 15\nout = "Isak"\nin = "Barry"\n')
+
+
+def test_no_file_changes_nothing(root):
+    inp = load_inputs(root, NOW)
+    assert inp.made == [] and inp.made_hits == 0 and 127 in inp.squad and 379 in inp.squad
+
+
+def test_made_moves_start_the_advice(root):
+    before = load_inputs(root, NOW)
+    overrides_path(root).write_text(GW15, encoding="utf-8")
+    inp = load_inputs(root, NOW)
+    assert inp.made == [(127, 480), (379, 249)] and {480, 249} <= set(inp.squad)
+    assert inp.ft == max(before.ft - 2, 0) and inp.override_problems == []
+    cfg, pol, _ = load_frozen()
+    rec = recommend(root, NOW, cfg, pol, inp=inp)
+    assert rec.made == inp.made and rec.made_hits == 0 and rec.outs == [] and rec.captain == 411
+
+
+def test_made_move_problem_reaches_the_page(root):
+    overrides_path(root).write_text('[[transfer]]\ngw = 15\nout = "Saka"\nin = "Barry"\n',
+                                    encoding="utf-8")
+    inp = load_inputs(root, NOW)
+    assert inp.made == [] and "isn't in your squad" in inp.override_problems[0]

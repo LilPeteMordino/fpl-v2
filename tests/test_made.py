@@ -11,7 +11,7 @@ RULES = rules_for("2026-27")
 ROWS = ([(i, 1, i, 45) for i in (1, 2)] + [(i, 2, 8 if i < 5 else i, 50) for i in range(3, 8)]
         + [(i, 3, i, 60) for i in range(8, 13)] + [(i, 4, i, 70) for i in (13, 14, 15)]
         + [(20, 3, 30, 60), (21, 3, 31, 65), (22, 3, 32, 80), (23, 2, 33, 50),
-           (24, 3, 8, 60), (25, 3, 34, 200)])
+           (24, 3, 8, 60), (25, 3, 34, 200), (26, 4, 35, 40)])
 PLAYERS = pd.DataFrame([{"id": i, "element_type": t, "team": c, "now_cost": p,
                          "web_name": f"P{i}"} for i, t, c, p in ROWS])
 SQUAD = list(range(1, 16))
@@ -51,7 +51,6 @@ def test_namesake_out_matched_in_squad():
     (mv(8, 9), "already in your squad"),
     (mv(8, 23), "position"),
     (mv(9, 24), "3 players"),
-    (mv(8, 25), "bank"),
 ])
 def test_rejections(entry, word):
     m = go([entry, mv(10, 22)])
@@ -62,3 +61,20 @@ def test_rejections(entry, word):
 def test_hits():
     m = go([mv(8, 20), mv(9, 21)], ft=1)
     assert (m.ft, m.hits) == (0, 1)
+
+
+def test_bank_below_zero():
+    m = go([mv(8, 25)])
+    assert m.moves == [] and m.squad == SQUAD and "bank" in m.problems[0]
+
+
+def test_bank_is_checked_after_all_moves():
+    # 8 -> 22 costs 20 more than the bank has; the later sale 13 -> 26 pays for it
+    m = go([mv(8, 22), mv(13, 26)], bank=0)
+    assert m.moves == [(8, 22), (13, 26)] and m.bank == 10 and m.problems == []
+
+
+def test_overspend_drops_moves_from_the_end():
+    m = go([mv(13, 26), mv(8, 22), mv(10, 25)], bank=0)
+    assert m.moves == [(13, 26), (8, 22)] and m.bank == 10
+    assert 10 in m.squad and 25 not in m.squad and "bank" in m.problems[0]

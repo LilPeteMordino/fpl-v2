@@ -1,6 +1,7 @@
 """Transfers already made for the next deadline (from overrides.toml), applied to the squad,
 bank and free transfers before the advice is worked out. Each is checked like a real
-transfer; one that fails is skipped with a reason and the next still applies."""
+transfer; one that fails is skipped with a reason and the next still applies. The bank is
+checked once, after all of them, as FPL does."""
 from __future__ import annotations
 
 from collections import Counter
@@ -49,11 +50,16 @@ def apply_made(squad: list[int], bank: int, ft: int, entries: list, players: pd.
             problems.append(f"{label}: you'd have more than {rules.max_per_club} players "
                             "from one club.")
             continue
-        new_bank = bank + int(pl.loc[o, "now_cost"]) - int(pl.loc[i, "now_cost"])
-        if new_bank < 0:
-            problems.append(f"{label}: your bank would go below zero at today's prices.")
-            continue
-        squad, bank = after, new_bank
+        squad = after
+        bank += int(pl.loc[o, "now_cost"]) - int(pl.loc[i, "now_cost"])
         moves.append((o, i))
+    # FPL checks the bank once for moves confirmed together, so a later sale can pay for an
+    # earlier buy. If the total overspends, the last moves are the ones dropped.
+    while bank < 0 and moves:
+        o, i = moves.pop()
+        squad = [o if x == i else x for x in squad]
+        bank -= int(pl.loc[o, "now_cost"]) - int(pl.loc[i, "now_cost"])
+        problems.append(f"transfer {pl.loc[o, 'web_name']} → {pl.loc[i, 'web_name']} skipped: "
+                        "your bank would go below zero at today's prices.")
     n = len(moves)
     return Made(squad, bank, max(ft - n, 0), max(n - ft, 0), moves, problems)

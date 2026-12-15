@@ -31,7 +31,8 @@ matter, curly quotes are fixed, and a pushed change reworks the pages a few minu
    (FPL's own data shows that team by then). An entry for a later one is ignored with a note.
 2. **In the order listed**, so a chain (buy A, later swap A for B) works.
 3. **Checked like a real transfer:** `out` must be in your squad, `in` must not; same
-   position; at most 3 per club; the bank can't go below zero. A failing entry is skipped,
+   position; at most 3 per club; the bank, checked after all the moves as FPL does, can't
+   go below zero (if it would, the last moves are dropped). A failing entry is skipped,
    the Decision page says why, and the next entries still apply.
 4. **Money and free transfers:** sale and purchase at current prices (sale prices are already
    approximated this way). Each move uses one free transfer; moves beyond them cost 4 points
