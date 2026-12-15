@@ -47,8 +47,19 @@ def test_scoring_skips_unfinished_gw(root):
 def test_estimate_free_transfers_with_chips():
     hist = pd.DataFrame({"event": [1, 2, 3, 4, 5], "event_transfers": [0, 0, 3, 0, 1]})
     chips = pd.DataFrame({"event": [3], "name": ["wildcard"]})
-    # GW2: 1, GW3: 2 (banked) -> wildcard keeps 2 -> GW4: 3 -> GW4 makes 0 -> GW5: 4 -> 1 used
-    assert estimate_free_transfers(hist, chips, "2025-26", 6) == 4
+    # GW2: 1, GW3: 2 (banked) -> wildcard keeps 2, no +1 -> GW4: 2 -> GW4 makes 0 -> GW5: 3
+    # -> 1 used -> GW6: 3
+    assert estimate_free_transfers(hist, chips, "2025-26", 6) == 3
+
+
+def test_estimate_free_transfers_real_history():
+    """The user's own season: Free Hit GW9, Wildcard GW13. Every hit FPL charged matches
+    this count, and FPL showed 2 free transfers before GW15."""
+    from engine.store.snapshots import latest_table
+    hist, chips = latest_table(DATA, "my_gw_history"), latest_table(DATA, "my_chips")
+    assert estimate_free_transfers(hist, chips, "2026-27", 15) == 2
+    full = pd.concat([hist, pd.DataFrame({"event": [15], "event_transfers": [2]})])
+    assert estimate_free_transfers(full, chips, "2026-27", 16) == 1
 
 
 NOW = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
@@ -64,7 +75,7 @@ def test_recommend_unchanged_by_refactor(root):
     assert sorted(r.squad) == [4, 68, 79, 112, 115, 124, 249, 279, 334, 366, 385, 411, 453,
                                480, 496]
     assert (r.outs, r.ins, r.captain, round(r.gain, 3)) == ([379, 127], [480, 249], 411, 1.568)
-    assert (r.free_transfers, r.bank) == (4, 0)
+    assert (r.free_transfers, r.bank) == (2, 0)
 
 
 def test_project_gws_to_38(root):

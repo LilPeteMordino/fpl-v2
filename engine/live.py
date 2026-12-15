@@ -18,7 +18,7 @@ from engine.opt.milp import TransferPolicy, best_transfers, pick_lineup
 from engine.made import apply_made
 from engine.overrides import load_overrides, load_transfers, overrides_path
 from engine.rules import rules_for
-from engine.sim.squad import roll_free_transfers
+from engine.sim.squad import free_transfers_after_chip, roll_free_transfers
 from engine.store.snapshots import latest_table, read_manifest
 from engine.view import HistoryView
 
@@ -47,17 +47,18 @@ class LiveRecommendation:
 
 def estimate_free_transfers(gw_history: pd.DataFrame, chips: pd.DataFrame, season: str,
                             next_gw: int) -> int:
-    """Rebuild banked FTs from the public history (wildcard/free hit keep the bank)."""
+    """Rebuild banked FTs from the public history. A Wildcard or Free Hit week keeps the bank
+    as it was, with no +1 for that week (the same rule the backtest uses)."""
     rules = rules_for(season)
     chip_by_gw = dict(zip(chips.get("event", []), chips.get("name", [])))
     ft = 0
     for gw in range(1, next_gw):
         row = gw_history[gw_history["event"] == gw]
         made = int(row["event_transfers"].iloc[0]) if len(row) else 0
-        if gw == 1 or chip_by_gw.get(gw) in ("wildcard", "freehit"):
-            left = ft if gw > 1 else 0
-        else:
-            left = max(ft - made, 0)
+        if gw > 1 and chip_by_gw.get(gw) in ("wildcard", "freehit"):
+            ft = free_transfers_after_chip(ft, rules, gw + 1)
+            continue
+        left = max(ft - made, 0) if gw > 1 else 0
         ft = roll_free_transfers(left, rules, gw + 1)
     return ft
 
