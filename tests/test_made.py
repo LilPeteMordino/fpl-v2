@@ -78,3 +78,22 @@ def test_overspend_drops_moves_from_the_end():
     m = go([mv(13, 26), mv(8, 22), mv(10, 25)], bank=0)
     assert m.moves == [(13, 26), (8, 22)] and m.bank == 10
     assert 10 in m.squad and 25 not in m.squad and "bank" in m.problems[0]
+
+
+def test_price_rise_after_the_move_keeps_it():
+    # sold 8 (60) and bought 21 at 60 with nothing in the bank; 21 has since risen to 62
+    p = PLAYERS.copy()
+    p.loc[p.id == 21, "now_cost"] = 62
+    m = apply_made(SQUAD, 0, 2, [mv(8, 21)], p, RULES)
+    assert m.moves == [(8, 21)] and m.bank == 0 and "price" in m.problems[0]
+
+
+def test_overspend_beyond_price_drift_is_still_dropped():
+    m = go([mv(8, 25)], bank=0)
+    assert m.moves == [] and "bank" in m.problems[0]
+
+
+def test_unexpected_data_never_raises():
+    dup = pd.concat([PLAYERS, PLAYERS[PLAYERS.id == 21]])     # a duplicated player row
+    m = apply_made(SQUAD, 30, 2, [mv(8, 21)], dup, RULES)
+    assert m.squad == SQUAD and m.moves == [] and m.problems

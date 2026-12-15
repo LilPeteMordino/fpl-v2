@@ -9,6 +9,11 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+# The bank is last gameweek's and moves are priced today, so a player bought earlier in the
+# week may have risen since. An overspend up to this much per move (0.3m) is price drift:
+# the move stays and the bank is shown as zero.
+DRIFT_PER_MOVE = 3
+
 
 @dataclass
 class Made:
@@ -23,7 +28,17 @@ class Made:
 def apply_made(squad: list[int], bank: int, ft: int, entries: list, players: pd.DataFrame,
                rules) -> Made:
     """entries: engine.overrides.MadeEntry in file order. Prices are current prices (sale
-    prices are approximated the same way everywhere else)."""
+    prices are approximated the same way everywhere else). Never raises: on unexpected data
+    the moves are ignored and the reason given."""
+    try:
+        return _apply(list(squad), bank, ft, entries, players, rules)
+    except Exception as exc:  # noqa: BLE001 - a scheduled run must never stop here
+        return Made(list(squad), bank, ft, 0, [], [
+            f"transfers already made were ignored: unexpected data ({type(exc).__name__})."])
+
+
+def _apply(squad: list[int], bank: int, ft: int, entries: list, players: pd.DataFrame,
+           rules) -> Made:
     pl = players.set_index("id")
     squad = list(squad)
     moves: list[tuple[int, int]] = []
@@ -55,11 +70,15 @@ def apply_made(squad: list[int], bank: int, ft: int, entries: list, players: pd.
         moves.append((o, i))
     # FPL checks the bank once for moves confirmed together, so a later sale can pay for an
     # earlier buy. If the total overspends, the last moves are the ones dropped.
-    while bank < 0 and moves:
+    while bank < -DRIFT_PER_MOVE * len(moves) and moves:
         o, i = moves.pop()
         squad = [o if x == i else x for x in squad]
         bank -= int(pl.loc[o, "now_cost"]) - int(pl.loc[i, "now_cost"])
         problems.append(f"transfer {pl.loc[o, 'web_name']} → {pl.loc[i, 'web_name']} skipped: "
                         "your bank would go below zero at today's prices.")
+    if bank < 0:
+        problems.append(f"your bank comes to −£{-bank / 10:.1f}m at today's prices, most likely "
+                        "a price rise since your moves, so it is counted as £0.0m.")
+        bank = 0
     n = len(moves)
     return Made(squad, bank, max(ft - n, 0), max(n - ft, 0), moves, problems)
