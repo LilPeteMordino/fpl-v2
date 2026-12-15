@@ -347,3 +347,21 @@ def test_chip_tile_half_used_edge():
     s = chip_tile(ChipFlag(None, None, {}), used, CHIPS, 15)
     assert s["text"] == ("None this week. All chips for this half are used; the next set opens "
                          "in GW20.")
+
+
+def test_headline_with_moves_made(real):
+    import dataclasses
+    rec, t, snap = real
+    none = dataclasses.replace(rec, made=[(127, 480)], outs=[], ins=[], hits=0)
+    p = _build(none, t, snap)
+    assert p["summary"]["headline"].startswith("You've made 1 transfer. Make no more. Captain ")
+    assert p["made"][0]["out"]["name"] == "Gomez" and p["made"][0]["in"]["name"] == "Gibbs-White"
+    assert p["summary"]["made"] == 1 and p["summary"]["made_hits"] == 0
+    more = dataclasses.replace(rec, made=[(127, 480)], made_hits=1)
+    p = _build(more, t, snap)
+    n = p["summary"]["n_transfers"]
+    assert n and f"You've made 1 transfer. Make {n} more. Captain " in p["summary"]["headline"]
+    assert p["summary"]["made_hits"] == 1
+    p = _build(rec, t, snap)
+    assert p["made"] == [] and p["summary"]["headline"].startswith("Make ")
+    json.dumps(p)

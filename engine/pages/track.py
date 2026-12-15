@@ -14,7 +14,8 @@ MODEL_KEY = "live_chips"
 
 def advice_points(log: pd.DataFrame, hit_cost: int = 4) -> dict[int, float]:
     """Points the logged advice scored, per finished GW: its XI plus the captain again
-    (twice more on Triple Captain, plus the bench on Bench Boost), minus hits. A Free Hit or
+    (twice more on Triple Captain, plus the bench on Bench Boost), minus hits (including
+    hits already taken on transfers listed as made). A Free Hit or
     wildcard week is scored on the logged squad: its one-week team isn't logged. No autosubs. The last run before each
     deadline counts."""
     out: dict[int, float] = {}
@@ -36,7 +37,8 @@ def advice_points(log: pd.DataFrame, hit_cost: int = 4) -> dict[int, float]:
         # every transfer row repeats the GW's total hits
         hits = [json.loads(p).get("hits", 0) for p in
                 g[g["record_type"] == "transfer"]["payload_json"].dropna()]
-        out[int(gw)] = score - hit_cost * max(hits, default=0)
+        made_hits = int(payload.get("made_hits") or 0)
+        out[int(gw)] = score - hit_cost * (max(hits, default=0) + made_hits)
     return out
 
 

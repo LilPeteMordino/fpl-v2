@@ -65,7 +65,9 @@ def write_predictions(root: Path, now: datetime, log=print, rec=None, payload=No
     rows.append((created, rec.gw, snap, ver, "squad", None, float(xp.reindex(rec.xi).sum()),
                  json.dumps({"xi": rec.xi, "bench": rec.bench, "squad": rec.squad,
                              "free_transfers": rec.free_transfers, "bank": rec.bank,
-                             "notes": rec.notes, "chip": chip})))
+                             "notes": rec.notes, "chip": chip,
+                             "made": [list(x) for x in getattr(rec, "made", [])],
+                             "made_hits": int(getattr(rec, "made_hits", 0))})))
     etype = latest_table(root, "players").set_index("id")["element_type"]
     for o, n in pair_transfers(rec.outs, rec.ins, etype):
         rows.append((created, rec.gw, snap, ver, "transfer", int(n), float(rec.gain),
