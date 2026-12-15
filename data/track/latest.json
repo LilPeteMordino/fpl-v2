@@ -2,11 +2,11 @@
  "schema": 1,
  "meta": {
   "season": "2026-27",
-  "snapshot_ts": "20261212T1442Z",
-  "created_at": "2026-12-12T14:42:51+00:00",
-  "model_version": "db05309+48874e2ab16b",
+  "snapshot_ts": "20261215T0915Z",
+  "created_at": "2026-12-15T09:15:55+00:00",
+  "model_version": "f2ead20+48874e2ab16b",
   "fixtures_from": "2026-12-09",
-  "run_seconds": 20.5
+  "run_seconds": 31.1
  },
  "gws": [
   1,
@@ -66,7 +66,7 @@
   {
    "key": "model",
    "name": "Model's own team",
-   "source": "Frozen model with the live chip rule, picking from GW1 under real rules (model db05309+48874e2ab16b)",
+   "source": "Frozen model with the live chip rule, picking from GW1 under real rules (model f2ead20+48874e2ab16b)",
    "points": [
     25,
     74,
