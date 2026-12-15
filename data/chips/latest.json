@@ -4,11 +4,12 @@
   "season": "2026-27",
   "gw": 16,
   "snapshot_ts": "20261215T0915Z",
-  "created_at": "2026-12-15T09:15:55+00:00",
-  "model_version": "f2ead20+48874e2ab16b",
-  "run_seconds": 13.0,
+  "created_at": "2026-12-15T16:47:32+00:00",
+  "model_version": "773e8d8+48874e2ab16b",
+  "run_seconds": 9.2,
   "unscheduled": 0,
-  "far_after": 21
+  "far_after": 21,
+  "overrides": "52c8ee19b376"
  },
  "chips": [
   {
@@ -148,7 +149,7 @@
    "blanks": [],
    "values": {
     "wildcard": 4.79,
-    "freehit": 2.22,
+    "freehit": 2.84,
     "bboost": 14.21,
     "3xc": 5.55
    },
@@ -344,7 +345,7 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 4.98,
+    "wildcard": 5.14,
     "freehit": 4.2,
     "bboost": 15.15,
     "3xc": 6.15
@@ -392,7 +393,7 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 2.34,
+    "wildcard": 2.39,
     "freehit": 2.14,
     "bboost": 15.26,
     "3xc": 6.53
@@ -406,8 +407,8 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 2.43,
-    "freehit": 1.05,
+    "wildcard": 2.64,
+    "freehit": 1.18,
     "bboost": 14.75,
     "3xc": 6.73
    },
@@ -420,8 +421,8 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 2.7,
-    "freehit": 2.7,
+    "wildcard": 2.77,
+    "freehit": 2.77,
     "bboost": 14.26,
     "3xc": 6.14
    },
@@ -468,12 +469,12 @@
     "xpts": 20.45
    },
    {
-    "id": 304,
-    "name": "O'Shea",
+    "id": 182,
+    "name": "Amenda",
     "pos": "DEF",
-    "team": "IPS",
-    "price": 39,
-    "xpts": 16.18
+    "team": "COV",
+    "price": 38,
+    "xpts": 0.54
    },
    {
     "id": 426,
@@ -656,12 +657,12 @@
     "xpts": 20.45
    },
    {
-    "id": 304,
-    "name": "O'Shea",
+    "id": 182,
+    "name": "Amenda",
     "pos": "DEF",
-    "team": "IPS",
-    "price": 39,
-    "xpts": 16.18
+    "team": "COV",
+    "price": 38,
+    "xpts": 0.54
    },
    {
     "id": 426,
@@ -691,19 +692,19 @@
   "bb_after": [
    [
     21,
-    10.5
+    8.04
    ],
    [
     22,
-    12.14
+    8.55
    ],
    [
     23,
-    10.73
+    8.08
    ],
    [
     24,
-    11.24
+    7.95
    ]
   ]
  },
@@ -761,12 +762,12 @@
      "xpts": 5.63
     },
     {
-     "id": 529,
-     "name": "Roefs",
+     "id": 82,
+     "name": "Kelleher",
      "pos": "GK",
-     "team": "SUN",
-     "price": 48,
-     "xpts": 3.47
+     "team": "BRE",
+     "price": 50,
+     "xpts": 4.1
     },
     {
      "id": 449,
@@ -785,20 +786,20 @@
      "xpts": 4.39
     },
     {
+     "id": 499,
+     "name": "Pedro Porro",
+     "pos": "DEF",
+     "team": "TOT",
+     "price": 53,
+     "xpts": 3.76
+    },
+    {
      "id": 85,
      "name": "Van den Berg",
      "pos": "DEF",
      "team": "BRE",
      "price": 49,
      "xpts": 3.5
-    },
-    {
-     "id": 330,
-     "name": "Bogle",
-     "pos": "DEF",
-     "team": "LEE",
-     "price": 49,
-     "xpts": 3.12
     },
     {
      "id": 426,
@@ -1033,12 +1034,12 @@
      "xpts": 4.01
     },
     {
-     "id": 111,
-     "name": "Steele",
+     "id": 497,
+     "name": "Dubravka",
      "pos": "GK",
-     "team": "BHA",
+     "team": "TOT",
      "price": 38,
-     "xpts": 0.04
+     "xpts": 0.47
     },
     {
      "id": 566,
@@ -1057,20 +1058,20 @@
      "xpts": 4.17
     },
     {
-     "id": 534,
-     "name": "Hume",
+     "id": 85,
+     "name": "Van den Berg",
      "pos": "DEF",
-     "team": "SUN",
-     "price": 41,
-     "xpts": 3.56
+     "team": "BRE",
+     "price": 49,
+     "xpts": 3.09
     },
     {
-     "id": 173,
-     "name": "Thomas",
+     "id": 182,
+     "name": "Amenda",
      "pos": "DEF",
      "team": "COV",
-     "price": 39,
-     "xpts": 3.1
+     "price": 38,
+     "xpts": 0.1
     },
     {
      "id": 426,
@@ -1587,7 +1588,7 @@
     }
    },
    "33": {
-    "value": 4.98,
+    "value": 5.14,
     "others": {
      "freehit": {
       "before": [
@@ -1692,7 +1693,7 @@
     }
    },
    "36": {
-    "value": 2.34,
+    "value": 2.39,
     "others": {
      "freehit": {
       "before": [
@@ -1727,7 +1728,7 @@
     }
    },
    "37": {
-    "value": 2.43,
+    "value": 2.64,
     "others": {
      "freehit": {
       "before": [
@@ -1762,7 +1763,7 @@
     }
    },
    "38": {
-    "value": 2.7,
+    "value": 2.77,
     "others": {
      "freehit": {
       "before": [
@@ -1799,7 +1800,7 @@
   },
   "freehit": {
    "20": {
-    "value": 2.22,
+    "value": 2.84,
     "others": {
      "wildcard": {
       "before": [
@@ -2394,7 +2395,7 @@
     }
    },
    "37": {
-    "value": 1.05,
+    "value": 1.18,
     "others": {
      "wildcard": {
       "before": [
@@ -2429,7 +2430,7 @@
     }
    },
    "38": {
-    "value": 2.7,
+    "value": 2.77,
     "others": {
      "wildcard": {
       "before": [
