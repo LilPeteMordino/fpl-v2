@@ -2,11 +2,11 @@
  "schema": 1,
  "meta": {
   "season": "2026-27",
-  "snapshot_ts": "20261215T0915Z",
-  "created_at": "2026-12-15T09:15:55+00:00",
-  "model_version": "f2ead20+48874e2ab16b",
+  "snapshot_ts": "20261216T0601Z",
+  "created_at": "2026-12-16T06:01:05+00:00",
+  "model_version": "1368640+48874e2ab16b",
   "fixtures_from": "2026-12-09",
-  "run_seconds": 31.1
+  "run_seconds": 17.6
  },
  "gws": [
   1,
@@ -22,7 +22,8 @@
   11,
   12,
   13,
-  14
+  14,
+  15
  ],
  "replay_gws": [
   1,
@@ -59,14 +60,15 @@
     28,
     44,
     47,
-    59
+    59,
+    47
    ],
-   "total": 764
+   "total": 811
   },
   {
    "key": "model",
    "name": "Model's own team",
-   "source": "Frozen model with the live chip rule, picking from GW1 under real rules (model f2ead20+48874e2ab16b)",
+   "source": "Frozen model with the live chip rule, picking from GW1 under real rules (model 1368640+48874e2ab16b)",
    "points": [
     25,
     74,
@@ -81,9 +83,10 @@
     41,
     61,
     43,
-    71
+    71,
+    56
    ],
-   "total": 793
+   "total": 849
   },
   {
    "key": "advice",
@@ -103,10 +106,11 @@
     null,
     null,
     null,
-    null
+    null,
+    38
    ],
-   "total": null,
-   "you_same_weeks": null
+   "total": 38,
+   "you_same_weeks": 47
   },
   {
    "key": "B1_do_nothing",
@@ -126,9 +130,10 @@
     36,
     42,
     57,
-    56
+    56,
+    42
    ],
-   "total": 640
+   "total": 682
   },
   {
    "key": "B2_ppg_x_starts",
@@ -148,9 +153,10 @@
     20,
     54,
     43,
-    46
+    46,
+    47
    ],
-   "total": 666
+   "total": 713
   },
   {
    "key": "B3_last3_chaser",
@@ -170,9 +176,10 @@
     27,
     59,
     59,
-    32
+    32,
+    54
    ],
-   "total": 716
+   "total": 770
   },
   {
    "key": "avg",
@@ -192,12 +199,13 @@
     35,
     46,
     43,
-    48
+    48,
+    55
    ],
-   "total": 735
+   "total": 790
   }
  ],
- "advice_from": null,
+ "advice_from": 15,
  "rank": [
   7485068,
   5689183,
@@ -212,7 +220,8 @@
   3962669,
   4170168,
   4090286,
-  3552324
+  3552324,
+  4134690
  ],
  "by_gw": [
   {
@@ -382,6 +391,18 @@
    "B3_last3_chaser": 32,
    "avg": 48,
    "gap": -12
+  },
+  {
+   "gw": 15,
+   "replay": false,
+   "you": 47,
+   "model": 56,
+   "advice": 38,
+   "B1_do_nothing": 42,
+   "B2_ppg_x_starts": 47,
+   "B3_last3_chaser": 54,
+   "avg": 55,
+   "gap": -9
   }
  ],
  "accuracy": [
@@ -482,6 +503,13 @@
    "p20": 0.15,
    "captain_hit": null,
    "kind": "replay"
+  },
+  {
+   "gw": 15,
+   "spearman": 0.71,
+   "p20": 0.1,
+   "captain_hit": null,
+   "kind": "live"
   }
  ],
  "chips": [
