@@ -3,10 +3,10 @@
  "meta": {
   "season": "2026-27",
   "gw": 16,
-  "snapshot_ts": "20261217T0601Z",
-  "created_at": "2026-12-17T06:01:17+00:00",
-  "model_version": "139ef31+48874e2ab16b",
-  "run_seconds": 9.7,
+  "snapshot_ts": "20261218T0601Z",
+  "created_at": "2026-12-18T06:01:19+00:00",
+  "model_version": "a41a11e+48874e2ab16b",
+  "run_seconds": 11.4,
   "unscheduled": 0,
   "far_after": 21,
   "overrides": "9a3fa21d6e79"
@@ -445,12 +445,12 @@
     "xpts": 21.1
    },
    {
-    "id": 111,
-    "name": "Steele",
+    "id": 497,
+    "name": "Dubravka",
     "pos": "GK",
-    "team": "BHA",
+    "team": "TOT",
     "price": 38,
-    "xpts": 0.18
+    "xpts": 2.4
    },
    {
     "id": 566,
@@ -469,12 +469,12 @@
     "xpts": 20.45
    },
    {
-    "id": 182,
-    "name": "Amenda",
+    "id": 556,
+    "name": "Targett",
     "pos": "DEF",
-    "team": "COV",
+    "team": "HUL",
     "price": 38,
-    "xpts": 0.54
+    "xpts": 0.0
    },
    {
     "id": 426,
@@ -633,12 +633,12 @@
     "xpts": 21.1
    },
    {
-    "id": 111,
-    "name": "Steele",
+    "id": 497,
+    "name": "Dubravka",
     "pos": "GK",
-    "team": "BHA",
+    "team": "TOT",
     "price": 38,
-    "xpts": 0.18
+    "xpts": 2.4
    },
    {
     "id": 566,
@@ -657,12 +657,12 @@
     "xpts": 20.45
    },
    {
-    "id": 182,
-    "name": "Amenda",
+    "id": 556,
+    "name": "Targett",
     "pos": "DEF",
-    "team": "COV",
+    "team": "HUL",
     "price": 38,
-    "xpts": 0.54
+    "xpts": 0.0
    },
    {
     "id": 426,
@@ -692,19 +692,19 @@
   "bb_after": [
    [
     21,
-    8.04
+    8.38
    ],
    [
     22,
-    8.55
+    8.87
    ],
    [
     23,
-    8.08
+    8.44
    ],
    [
     24,
-    7.95
+    8.29
    ]
   ]
  },
@@ -786,20 +786,20 @@
      "xpts": 4.39
     },
     {
-     "id": 499,
-     "name": "Pedro Porro",
-     "pos": "DEF",
-     "team": "TOT",
-     "price": 53,
-     "xpts": 3.76
-    },
-    {
      "id": 85,
      "name": "Van den Berg",
      "pos": "DEF",
      "team": "BRE",
      "price": 49,
      "xpts": 3.5
+    },
+    {
+     "id": 503,
+     "name": "Van de Ven",
+     "pos": "DEF",
+     "team": "TOT",
+     "price": 50,
+     "xpts": 3.4
     },
     {
      "id": 426,
@@ -910,12 +910,12 @@
      "xpts": 4.59
     },
     {
-     "id": 58,
-     "name": "Forster",
+     "id": 442,
+     "name": "Pope",
      "pos": "GK",
-     "team": "BOU",
-     "price": 39,
-     "xpts": 0.04
+     "team": "NEW",
+     "price": 48,
+     "xpts": 0.3
     },
     {
      "id": 230,
@@ -926,20 +926,20 @@
      "xpts": 4.37
     },
     {
-     "id": 533,
-     "name": "Mukiele",
-     "pos": "DEF",
-     "team": "SUN",
-     "price": 53,
-     "xpts": 4.16
-    },
-    {
      "id": 445,
      "name": "Thiaw",
      "pos": "DEF",
      "team": "NEW",
      "price": 49,
      "xpts": 3.5
+    },
+    {
+     "id": 556,
+     "name": "Targett",
+     "pos": "DEF",
+     "team": "HUL",
+     "price": 38,
+     "xpts": 0.0
     },
     {
      "id": 426,
@@ -958,12 +958,12 @@
      "xpts": 4.47
     },
     {
-     "id": 270,
-     "name": "Reed",
+     "id": 613,
+     "name": "Ahoka",
      "pos": "MID",
-     "team": "FUL",
-     "price": 42,
-     "xpts": 0.04
+     "team": "SUN",
+     "price": 44,
+     "xpts": 3.71
     },
     {
      "id": 346,
@@ -1010,14 +1010,6 @@
      "xpts": 4.93
     },
     {
-     "id": 279,
-     "name": "Ajayi",
-     "pos": "DEF",
-     "team": "HUL",
-     "price": 42,
-     "xpts": 3.08
-    },
-    {
      "id": 366,
      "name": "Wirtz",
      "pos": "MID",
@@ -1042,12 +1034,12 @@
      "xpts": 4.01
     },
     {
-     "id": 497,
-     "name": "Dubravka",
+     "id": 111,
+     "name": "Steele",
      "pos": "GK",
-     "team": "TOT",
+     "team": "BHA",
      "price": 38,
-     "xpts": 0.47
+     "xpts": 0.04
     },
     {
      "id": 566,
@@ -1066,12 +1058,20 @@
      "xpts": 4.17
     },
     {
-     "id": 539,
-     "name": "O'Nien",
+     "id": 175,
+     "name": "van Ewijk",
      "pos": "DEF",
-     "team": "SUN",
-     "price": 39,
-     "xpts": 3.52
+     "team": "COV",
+     "price": 38,
+     "xpts": 2.28
+    },
+    {
+     "id": 182,
+     "name": "Amenda",
+     "pos": "DEF",
+     "team": "COV",
+     "price": 38,
+     "xpts": 0.1
     },
     {
      "id": 426,
@@ -1090,12 +1090,12 @@
      "xpts": 5.21
     },
     {
-     "id": 51,
-     "name": "George Hemmings",
+     "id": 270,
+     "name": "Reed",
      "pos": "MID",
-     "team": "AVL",
+     "team": "FUL",
      "price": 42,
-     "xpts": 0.08
+     "xpts": 0.04
     },
     {
      "id": 379,
@@ -1676,8 +1676,8 @@
        15.52
       ],
       "after": [
-       23,
-       15.52
+       37,
+       16.26
       ]
      },
      "3xc": {
