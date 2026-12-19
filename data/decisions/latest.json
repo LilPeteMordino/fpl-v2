@@ -4,10 +4,10 @@
   "season": "2026-27",
   "gw": 16,
   "deadline": "2026-12-19T11:00:00Z",
-  "snapshot_ts": "20261219T0601Z",
-  "snapshot_kind": "daily",
-  "model_version": "6597166+48874e2ab16b",
-  "created_at": "2026-12-19T06:01:14+00:00",
+  "snapshot_ts": "20261219T0831Z",
+  "snapshot_kind": "pre_deadline",
+  "model_version": "09a56e1+48874e2ab16b",
+  "created_at": "2026-12-19T08:31:07+00:00",
   "horizon": [
    16,
    20
@@ -30,8 +30,8 @@
  "transfers": [
   {
    "out": {
-    "eo_near": 23.5,
-    "eo_top": 53.3,
+    "eo_near": 23.4,
+    "eo_top": 53.0,
     "id": 112,
     "name": "Van Hecke",
     "pos": "DEF",
@@ -53,8 +53,8 @@
     "total": 14.5
    },
    "in": {
-    "eo_near": 8.6,
-    "eo_top": 4.1,
+    "eo_near": 8.8,
+    "eo_top": 4.2,
     "id": 60,
     "name": "Hill",
     "pos": "DEF",
@@ -81,7 +81,7 @@
  ],
  "made": [],
  "captain": {
-  "eo_near": 183.8,
+  "eo_near": 183.9,
   "eo_top": 199.4,
   "id": 411,
   "name": "Haaland",
@@ -97,7 +97,7 @@
   "protect": {
    "id": 411,
    "xpts": 6.65,
-   "eo_near": 183.8,
+   "eo_near": 183.9,
    "eo_top": 199.4,
    "captain_eo_near": 91.1,
    "captain_eo_top": 99.4,
@@ -125,8 +125,8 @@
   "recommended": "protect"
  },
  "vice": {
-  "eo_near": 64.1,
-  "eo_top": 83.0,
+  "eo_near": 64.3,
+  "eo_top": 83.1,
   "id": 124,
   "name": "Groß",
   "pos": "MID",
@@ -171,8 +171,8 @@
    "why": "xMins 76 · goals and assists 2.3 · appearance 1.8 · clean sheet 1.3"
   },
   {
-   "eo_near": 8.6,
-   "eo_top": 4.1,
+   "eo_near": 8.8,
+   "eo_top": 4.2,
    "id": 60,
    "name": "Hill",
    "pos": "DEF",
@@ -186,8 +186,8 @@
    "why": "xMins 84 · appearance 1.9 · clean sheet 1.3 · defensive contributions 1.3"
   },
   {
-   "eo_near": 32.1,
-   "eo_top": 28.0,
+   "eo_near": 32.2,
+   "eo_top": 28.1,
    "id": 4,
    "name": "Gabriel",
    "pos": "DEF",
@@ -201,8 +201,8 @@
    "why": "xMins 86 · appearance 1.9 · clean sheet 1.2 · goals and assists 1.1"
   },
   {
-   "eo_near": 8.1,
-   "eo_top": 27.1,
+   "eo_near": 8.2,
+   "eo_top": 27.3,
    "id": 334,
    "name": "Muharemović",
    "pos": "DEF",
@@ -216,8 +216,8 @@
    "why": "xMins 81 · appearance 1.8 · clean sheet 1.2 · defensive contributions 1.1"
   },
   {
-   "eo_near": 64.1,
-   "eo_top": 83.0,
+   "eo_near": 64.3,
+   "eo_top": 83.1,
    "id": 124,
    "name": "Groß",
    "pos": "MID",
@@ -246,8 +246,8 @@
    "why": "xMins 88 · goals and assists 2.7 · appearance 2.0 · bonus 0.6"
   },
   {
-   "eo_near": 32.7,
-   "eo_top": 19.5,
+   "eo_near": 32.8,
+   "eo_top": 19.6,
    "id": 68,
    "name": "Tavernier",
    "pos": "MID",
@@ -276,7 +276,7 @@
    "why": "xMins 84 · appearance 1.9 · goals and assists 1.8 · bonus 0.9"
   },
   {
-   "eo_near": 183.8,
+   "eo_near": 183.9,
    "eo_top": 199.4,
    "id": 411,
    "name": "Haaland",
@@ -291,7 +291,7 @@
    "why": "xMins 88 · goals and assists 3.6 · appearance 2.0 · bonus 1.1"
   },
   {
-   "eo_near": 35.9,
+   "eo_near": 36.1,
    "eo_top": 11.0,
    "id": 79,
    "name": "Evanilson",
@@ -323,8 +323,8 @@
    "why": "xMins 81 · appearance 1.8 · clean sheet 0.8 · saves 0.7"
   },
   {
-   "eo_near": 34.8,
-   "eo_top": 53.7,
+   "eo_near": 34.5,
+   "eo_top": 53.3,
    "id": 453,
    "name": "Barnes",
    "pos": "MID",
@@ -412,12 +412,17 @@
   {
    "level": "warn",
    "tag": "unvalidated",
+   "text": "Selling Van Hecke? Likely to fall in price soon."
+  },
+  {
+   "level": "warn",
+   "tag": "unvalidated",
    "text": "Ajayi and Barnes likely to fall in price."
   },
   {
    "level": "info",
    "tag": "unvalidated",
-   "text": "Gabriel, De Cuyper, Tavernier, Barry, Haaland, Trafford, Evanilson and Muharemović likely to rise in price."
+   "text": "Gabriel, De Cuyper, Groß, Tavernier, Barry, Haaland, Trafford, Evanilson and Muharemović likely to rise in price."
   }
  ],
  "notes": [
