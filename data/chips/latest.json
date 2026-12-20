@@ -2,13 +2,13 @@
  "schema": 1,
  "meta": {
   "season": "2026-27",
-  "gw": 16,
-  "snapshot_ts": "20261219T0831Z",
-  "created_at": "2026-12-19T08:31:07+00:00",
-  "model_version": "09a56e1+48874e2ab16b",
-  "run_seconds": 9.0,
+  "gw": 17,
+  "snapshot_ts": "20261220T0601Z",
+  "created_at": "2026-12-20T06:01:16+00:00",
+  "model_version": "1739ae1+48874e2ab16b",
+  "run_seconds": 7.7,
   "unscheduled": 0,
-  "far_after": 21,
+  "far_after": 22,
   "overrides": "9a3fa21d6e79"
  },
  "chips": [
@@ -87,20 +87,6 @@
  ],
  "weeks": [
   {
-   "gw": 16,
-   "far": false,
-   "doubles": [],
-   "blanks": [],
-   "values": {
-    "wildcard": null,
-    "freehit": null,
-    "bboost": null,
-    "3xc": null
-   },
-   "top": {},
-   "clash": false
-  },
-  {
    "gw": 17,
    "far": false,
    "doubles": [],
@@ -172,7 +158,7 @@
   },
   {
    "gw": 22,
-   "far": true,
+   "far": false,
    "doubles": [],
    "blanks": [],
    "values": {
@@ -236,7 +222,7 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 3.02,
+    "wildcard": 3.01,
     "freehit": 1.09,
     "bboost": 14.07,
     "3xc": 6.79
@@ -250,7 +236,7 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 3.3,
+    "wildcard": 3.2,
     "freehit": 0.92,
     "bboost": 14.85,
     "3xc": 5.99
@@ -457,7 +443,7 @@
     "name": "Silva",
     "pos": "DEF",
     "team": "BOU",
-    "price": 52,
+    "price": 53,
     "xpts": 20.51
    },
    {
@@ -469,12 +455,12 @@
     "xpts": 20.45
    },
    {
-    "id": 556,
-    "name": "Targett",
+    "id": 175,
+    "name": "van Ewijk",
     "pos": "DEF",
-    "team": "HUL",
+    "team": "COV",
     "price": 38,
-    "xpts": 0.0
+    "xpts": 12.72
    },
    {
     "id": 426,
@@ -503,12 +489,12 @@
   ],
   "outs": [
    {
-    "id": 496,
-    "name": "Kinsky",
+    "id": 385,
+    "name": "Trafford",
     "pos": "GK",
-    "team": "TOT",
-    "price": 45,
-    "xpts": 17.05
+    "team": "LEE",
+    "price": 52,
+    "xpts": 20.32
    },
    {
     "id": 4,
@@ -519,12 +505,12 @@
     "xpts": 22.99
    },
    {
-    "id": 279,
-    "name": "Ajayi",
+    "id": 334,
+    "name": "Muharemović",
     "pos": "DEF",
-    "team": "HUL",
-    "price": 42,
-    "xpts": 16.6
+    "team": "LEE",
+    "price": 54,
+    "xpts": 20.88
    },
    {
     "id": 68,
@@ -535,22 +521,6 @@
     "xpts": 22.62
    },
    {
-    "id": 453,
-    "name": "Barnes",
-    "pos": "MID",
-    "team": "NEW",
-    "price": 65,
-    "xpts": 21.99
-   },
-   {
-    "id": 385,
-    "name": "Trafford",
-    "pos": "GK",
-    "team": "LEE",
-    "price": 52,
-    "xpts": 20.32
-   },
-   {
     "id": 79,
     "name": "Evanilson",
     "pos": "FWD",
@@ -559,12 +529,28 @@
     "xpts": 21.44
    },
    {
-    "id": 334,
-    "name": "Muharemović",
+    "id": 496,
+    "name": "Kinsky",
+    "pos": "GK",
+    "team": "TOT",
+    "price": 45,
+    "xpts": 17.05
+   },
+   {
+    "id": 453,
+    "name": "Barnes",
+    "pos": "MID",
+    "team": "NEW",
+    "price": 65,
+    "xpts": 21.99
+   },
+   {
+    "id": 279,
+    "name": "Ajayi",
     "pos": "DEF",
-    "team": "LEE",
-    "price": 54,
-    "xpts": 20.88
+    "team": "HUL",
+    "price": 42,
+    "xpts": 16.6
    }
   ],
   "squad": [
@@ -581,7 +567,7 @@
     "name": "De Cuyper",
     "pos": "DEF",
     "team": "BHA",
-    "price": 57,
+    "price": 58,
     "xpts": 21.81
    },
    {
@@ -613,7 +599,7 @@
     "name": "Haaland",
     "pos": "FWD",
     "team": "MCI",
-    "price": 158,
+    "price": 159,
     "xpts": 29.39
    },
    {
@@ -645,7 +631,7 @@
     "name": "Silva",
     "pos": "DEF",
     "team": "BOU",
-    "price": 52,
+    "price": 53,
     "xpts": 20.51
    },
    {
@@ -657,12 +643,12 @@
     "xpts": 20.45
    },
    {
-    "id": 556,
-    "name": "Targett",
+    "id": 175,
+    "name": "van Ewijk",
     "pos": "DEF",
-    "team": "HUL",
+    "team": "COV",
     "price": 38,
-    "xpts": 0.0
+    "xpts": 12.72
    },
    {
     "id": 426,
@@ -692,19 +678,19 @@
   "bb_after": [
    [
     21,
-    7.92
+    10.67
    ],
    [
     22,
-    8.45
+    10.8
    ],
    [
     23,
-    7.97
+    10.62
    ],
    [
     24,
-    7.85
+    10.24
    ]
   ]
  },
@@ -742,7 +728,7 @@
      "name": "Haaland",
      "pos": "FWD",
      "team": "MCI",
-     "price": 158,
+     "price": 159,
      "xpts": 6.15
     },
     {
@@ -762,12 +748,12 @@
      "xpts": 5.63
     },
     {
-     "id": 615,
-     "name": "Di Gregorio",
+     "id": 82,
+     "name": "Kelleher",
      "pos": "GK",
-     "team": "BOU",
-     "price": 45,
-     "xpts": 0.14
+     "team": "BRE",
+     "price": 50,
+     "xpts": 4.1
     },
     {
      "id": 449,
@@ -786,12 +772,12 @@
      "xpts": 4.39
     },
     {
-     "id": 85,
-     "name": "Van den Berg",
+     "id": 201,
+     "name": "Muñoz",
      "pos": "DEF",
-     "team": "BRE",
-     "price": 49,
-     "xpts": 3.5
+     "team": "NFO",
+     "price": 52,
+     "xpts": 3.71
     },
     {
      "id": 503,
@@ -826,12 +812,12 @@
      "xpts": 4.83
     },
     {
-     "id": 125,
-     "name": "Georginio",
+     "id": 272,
+     "name": "Kusi-Asare",
      "pos": "FWD",
-     "team": "BHA",
-     "price": 52,
-     "xpts": 2.13
+     "team": "FUL",
+     "price": 42,
+     "xpts": 0.04
     }
    ],
    "xi": [
@@ -866,7 +852,7 @@
      "name": "De Cuyper",
      "pos": "DEF",
      "team": "BHA",
-     "price": 57,
+     "price": 58,
      "xpts": 5.07
     },
     {
@@ -890,7 +876,7 @@
      "name": "Haaland",
      "pos": "FWD",
      "team": "MCI",
-     "price": 158,
+     "price": 159,
      "xpts": 5.98
     },
     {
@@ -926,20 +912,20 @@
      "xpts": 4.37
     },
     {
-     "id": 445,
-     "name": "Thiaw",
+     "id": 201,
+     "name": "Muñoz",
      "pos": "DEF",
-     "team": "NEW",
-     "price": 49,
-     "xpts": 3.5
+     "team": "NFO",
+     "price": 52,
+     "xpts": 3.47
     },
     {
-     "id": 330,
-     "name": "Bogle",
+     "id": 556,
+     "name": "Targett",
      "pos": "DEF",
-     "team": "LEE",
-     "price": 49,
-     "xpts": 3.17
+     "team": "HUL",
+     "price": 38,
+     "xpts": 0.0
     },
     {
      "id": 426,
@@ -1022,7 +1008,7 @@
      "name": "Haaland",
      "pos": "FWD",
      "team": "MCI",
-     "price": 158,
+     "price": 159,
      "xpts": 6.35
     },
     {
@@ -1034,19 +1020,19 @@
      "xpts": 4.01
     },
     {
-     "id": 111,
-     "name": "Steele",
+     "id": 567,
+     "name": "Horníček",
      "pos": "GK",
-     "team": "BHA",
-     "price": 38,
-     "xpts": 0.04
+     "team": "NEW",
+     "price": 50,
+     "xpts": 2.9
     },
     {
      "id": 566,
      "name": "Silva",
      "pos": "DEF",
      "team": "BOU",
-     "price": 52,
+     "price": 53,
      "xpts": 4.71
     },
     {
@@ -1058,20 +1044,20 @@
      "xpts": 4.17
     },
     {
-     "id": 449,
-     "name": "Hall",
-     "pos": "DEF",
-     "team": "NEW",
-     "price": 52,
-     "xpts": 3.45
-    },
-    {
      "id": 182,
      "name": "Amenda",
      "pos": "DEF",
      "team": "COV",
      "price": 38,
      "xpts": 0.1
+    },
+    {
+     "id": 556,
+     "name": "Targett",
+     "pos": "DEF",
+     "team": "HUL",
+     "price": 38,
+     "xpts": 0.0
     },
     {
      "id": 426,
@@ -1090,19 +1076,19 @@
      "xpts": 5.21
     },
     {
-     "id": 601,
-     "name": "Williams-Barnett",
+     "id": 51,
+     "name": "George Hemmings",
      "pos": "MID",
-     "team": "TOT",
-     "price": 44,
-     "xpts": 3.23
+     "team": "AVL",
+     "price": 42,
+     "xpts": 0.08
     },
     {
      "id": 379,
      "name": "Isak",
      "pos": "FWD",
      "team": "LIV",
-     "price": 93,
+     "price": 92,
      "xpts": 5.08
     },
     {
@@ -1343,7 +1329,7 @@
     }
    },
    "26": {
-    "value": 3.02,
+    "value": 3.01,
     "others": {
      "freehit": {
       "before": [
@@ -1361,8 +1347,8 @@
        15.52
       ],
       "after": [
-       28,
-       17.21
+       23,
+       15.52
       ]
      },
      "3xc": {
@@ -1378,7 +1364,7 @@
     }
    },
    "27": {
-    "value": 3.3,
+    "value": 3.2,
     "others": {
      "freehit": {
       "before": [
@@ -3801,16 +3787,6 @@
   }
  },
  "baseline": [
-  {
-   "gw": 16,
-   "outs": [
-    112
-   ],
-   "ins": [
-    60
-   ],
-   "hits": 0
-  },
   {
    "gw": 17,
    "outs": [],
