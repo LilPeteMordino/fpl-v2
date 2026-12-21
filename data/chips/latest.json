@@ -3,10 +3,10 @@
  "meta": {
   "season": "2026-27",
   "gw": 17,
-  "snapshot_ts": "20261220T0601Z",
-  "created_at": "2026-12-20T06:01:16+00:00",
-  "model_version": "1739ae1+48874e2ab16b",
-  "run_seconds": 7.7,
+  "snapshot_ts": "20261221T0601Z",
+  "created_at": "2026-12-21T06:01:40+00:00",
+  "model_version": "956c964+48874e2ab16b",
+  "run_seconds": 9.6,
   "unscheduled": 0,
   "far_after": 22,
   "overrides": "9a3fa21d6e79"
@@ -134,7 +134,7 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 4.79,
+    "wildcard": 4.57,
     "freehit": 2.84,
     "bboost": 14.21,
     "3xc": 5.55
@@ -148,7 +148,7 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 4.69,
+    "wildcard": 4.48,
     "freehit": 2.57,
     "bboost": 15.35,
     "3xc": 6.41
@@ -236,7 +236,7 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 3.2,
+    "wildcard": 3.02,
     "freehit": 0.92,
     "bboost": 14.85,
     "3xc": 5.99
@@ -250,8 +250,8 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 5.13,
-    "freehit": 1.95,
+    "wildcard": 4.62,
+    "freehit": 1.86,
     "bboost": 14.31,
     "3xc": 6.74
    },
@@ -282,7 +282,7 @@
    "blanks": [],
    "values": {
     "wildcard": 6.9,
-    "freehit": 1.52,
+    "freehit": 1.51,
     "bboost": 15.42,
     "3xc": 7.44
    },
@@ -418,9 +418,9 @@
  ],
  "wildcard": {
   "gw": 20,
-  "gain": 4.79,
-  "gain_next": 4.69,
-  "cost_of_waiting": 0.1,
+  "gain": 4.57,
+  "gain_next": 4.48,
+  "cost_of_waiting": 0.09,
   "ins": [
    {
     "id": 572,
@@ -431,12 +431,12 @@
     "xpts": 21.1
    },
    {
-    "id": 111,
-    "name": "Steele",
+    "id": 497,
+    "name": "Dubravka",
     "pos": "GK",
-    "team": "BHA",
+    "team": "TOT",
     "price": 38,
-    "xpts": 0.18
+    "xpts": 2.4
    },
    {
     "id": 566,
@@ -447,20 +447,12 @@
     "xpts": 20.51
    },
    {
-    "id": 533,
-    "name": "Mukiele",
-    "pos": "DEF",
-    "team": "SUN",
-    "price": 53,
-    "xpts": 20.45
-   },
-   {
-    "id": 175,
-    "name": "van Ewijk",
+    "id": 182,
+    "name": "Amenda",
     "pos": "DEF",
     "team": "COV",
     "price": 38,
-    "xpts": 12.72
+    "xpts": 0.54
    },
    {
     "id": 426,
@@ -471,19 +463,19 @@
     "xpts": 27.45
    },
    {
-    "id": 368,
-    "name": "Szoboszlai",
+    "id": 270,
+    "name": "Reed",
     "pos": "MID",
-    "team": "LIV",
-    "price": 69,
-    "xpts": 23.38
+    "team": "FUL",
+    "price": 42,
+    "xpts": 0.21
    },
    {
     "id": 346,
     "name": "Calvert-Lewin",
     "pos": "FWD",
     "team": "LEE",
-    "price": 64,
+    "price": 65,
     "xpts": 23.48
    }
   ],
@@ -497,20 +489,12 @@
     "xpts": 20.32
    },
    {
-    "id": 4,
-    "name": "Gabriel",
+    "id": 115,
+    "name": "De Cuyper",
     "pos": "DEF",
-    "team": "ARS",
-    "price": 83,
-    "xpts": 22.99
-   },
-   {
-    "id": 334,
-    "name": "Muharemović",
-    "pos": "DEF",
-    "team": "LEE",
-    "price": 54,
-    "xpts": 20.88
+    "team": "BHA",
+    "price": 58,
+    "xpts": 21.81
    },
    {
     "id": 68,
@@ -555,20 +539,20 @@
   ],
   "squad": [
    {
+    "id": 4,
+    "name": "Gabriel",
+    "pos": "DEF",
+    "team": "ARS",
+    "price": 83,
+    "xpts": 22.99
+   },
+   {
     "id": 60,
     "name": "Hill",
     "pos": "DEF",
     "team": "BOU",
     "price": 59,
     "xpts": 22.49
-   },
-   {
-    "id": 115,
-    "name": "De Cuyper",
-    "pos": "DEF",
-    "team": "BHA",
-    "price": 58,
-    "xpts": 21.81
    },
    {
     "id": 124,
@@ -585,6 +569,14 @@
     "team": "EVE",
     "price": 57,
     "xpts": 23.35
+   },
+   {
+    "id": 334,
+    "name": "Muharemović",
+    "pos": "DEF",
+    "team": "LEE",
+    "price": 54,
+    "xpts": 20.88
    },
    {
     "id": 366,
@@ -619,12 +611,12 @@
     "xpts": 21.1
    },
    {
-    "id": 111,
-    "name": "Steele",
+    "id": 497,
+    "name": "Dubravka",
     "pos": "GK",
-    "team": "BHA",
+    "team": "TOT",
     "price": 38,
-    "xpts": 0.18
+    "xpts": 2.4
    },
    {
     "id": 566,
@@ -635,20 +627,12 @@
     "xpts": 20.51
    },
    {
-    "id": 533,
-    "name": "Mukiele",
-    "pos": "DEF",
-    "team": "SUN",
-    "price": 53,
-    "xpts": 20.45
-   },
-   {
-    "id": 175,
-    "name": "van Ewijk",
+    "id": 182,
+    "name": "Amenda",
     "pos": "DEF",
     "team": "COV",
     "price": 38,
-    "xpts": 12.72
+    "xpts": 0.54
    },
    {
     "id": 426,
@@ -659,38 +643,38 @@
     "xpts": 27.45
    },
    {
-    "id": 368,
-    "name": "Szoboszlai",
+    "id": 270,
+    "name": "Reed",
     "pos": "MID",
-    "team": "LIV",
-    "price": 69,
-    "xpts": 23.38
+    "team": "FUL",
+    "price": 42,
+    "xpts": 0.21
    },
    {
     "id": 346,
     "name": "Calvert-Lewin",
     "pos": "FWD",
     "team": "LEE",
-    "price": 64,
+    "price": 65,
     "xpts": 23.48
    }
   ],
   "bb_after": [
    [
     21,
-    10.67
+    4.64
    ],
    [
     22,
-    10.8
+    4.34
    ],
    [
     23,
-    10.62
+    4.54
    ],
    [
     24,
-    10.24
+    4.48
    ]
   ]
  },
@@ -748,12 +732,12 @@
      "xpts": 5.63
     },
     {
-     "id": 82,
-     "name": "Kelleher",
+     "id": 58,
+     "name": "Forster",
      "pos": "GK",
-     "team": "BRE",
-     "price": 50,
-     "xpts": 4.1
+     "team": "BOU",
+     "price": 39,
+     "xpts": 0.04
     },
     {
      "id": 449,
@@ -800,7 +784,7 @@
      "name": "Mbeumo",
      "pos": "MID",
      "team": "MUN",
-     "price": 76,
+     "price": 75,
      "xpts": 4.85
     },
     {
@@ -812,12 +796,12 @@
      "xpts": 4.83
     },
     {
-     "id": 272,
-     "name": "Kusi-Asare",
+     "id": 125,
+     "name": "Georginio",
      "pos": "FWD",
-     "team": "FUL",
-     "price": 42,
-     "xpts": 0.04
+     "team": "BHA",
+     "price": 52,
+     "xpts": 2.13
     }
    ],
    "xi": [
@@ -956,7 +940,7 @@
      "name": "Calvert-Lewin",
      "pos": "FWD",
      "team": "LEE",
-     "price": 64,
+     "price": 65,
      "xpts": 4.79
     }
    ],
@@ -1020,12 +1004,12 @@
      "xpts": 4.01
     },
     {
-     "id": 567,
-     "name": "Horníček",
+     "id": 497,
+     "name": "Dubravka",
      "pos": "GK",
-     "team": "NEW",
-     "price": 50,
-     "xpts": 2.9
+     "team": "TOT",
+     "price": 38,
+     "xpts": 0.47
     },
     {
      "id": 566,
@@ -1044,20 +1028,20 @@
      "xpts": 4.17
     },
     {
-     "id": 182,
-     "name": "Amenda",
+     "id": 534,
+     "name": "Hume",
      "pos": "DEF",
-     "team": "COV",
-     "price": 38,
-     "xpts": 0.1
+     "team": "SUN",
+     "price": 41,
+     "xpts": 3.56
     },
     {
-     "id": 556,
-     "name": "Targett",
+     "id": 201,
+     "name": "Muñoz",
      "pos": "DEF",
-     "team": "HUL",
-     "price": 38,
-     "xpts": 0.0
+     "team": "NFO",
+     "price": 52,
+     "xpts": 3.09
     },
     {
      "id": 426,
@@ -1076,12 +1060,12 @@
      "xpts": 5.21
     },
     {
-     "id": 51,
-     "name": "George Hemmings",
+     "id": 270,
+     "name": "Reed",
      "pos": "MID",
-     "team": "AVL",
+     "team": "FUL",
      "price": 42,
-     "xpts": 0.08
+     "xpts": 0.04
     },
     {
      "id": 379,
@@ -1096,7 +1080,7 @@
      "name": "Calvert-Lewin",
      "pos": "FWD",
      "team": "LEE",
-     "price": 64,
+     "price": 65,
      "xpts": 4.77
     }
    ],
@@ -1119,7 +1103,7 @@
  "whatif": {
   "wildcard": {
    "20": {
-    "value": 4.79,
+    "value": 4.57,
     "others": {
      "freehit": {
       "before": [
@@ -1154,7 +1138,7 @@
     }
    },
    "21": {
-    "value": 4.69,
+    "value": 4.48,
     "others": {
      "freehit": {
       "before": [
@@ -1364,7 +1348,7 @@
     }
    },
    "27": {
-    "value": 3.2,
+    "value": 3.02,
     "others": {
      "freehit": {
       "before": [
@@ -1382,8 +1366,8 @@
        15.52
       ],
       "after": [
-       23,
-       15.52
+       28,
+       16.4
       ]
      },
      "3xc": {
@@ -1399,7 +1383,7 @@
     }
    },
    "28": {
-    "value": 5.13,
+    "value": 4.62,
     "others": {
      "freehit": {
       "before": [
@@ -1662,8 +1646,8 @@
        15.52
       ],
       "after": [
-       23,
-       15.52
+       37,
+       16.24
       ]
      },
      "3xc": {
@@ -2066,7 +2050,7 @@
     }
    },
    "28": {
-    "value": 1.95,
+    "value": 1.86,
     "others": {
      "wildcard": {
       "before": [
@@ -2136,7 +2120,7 @@
     }
    },
    "30": {
-    "value": 1.52,
+    "value": 1.51,
     "others": {
      "wildcard": {
       "before": [
