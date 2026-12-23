@@ -2,11 +2,11 @@
  "schema": 1,
  "meta": {
   "season": "2026-27",
-  "snapshot_ts": "20261222T0916Z",
-  "created_at": "2026-12-22T09:16:02+00:00",
-  "model_version": "a45ec53+48874e2ab16b",
+  "snapshot_ts": "20261223T0601Z",
+  "created_at": "2026-12-23T06:01:30+00:00",
+  "model_version": "d4c6876+48874e2ab16b",
   "fixtures_from": "2026-12-09",
-  "run_seconds": 25.2
+  "run_seconds": 33.6
  },
  "gws": [
   1,
@@ -23,7 +23,8 @@
   12,
   13,
   14,
-  15
+  15,
+  16
  ],
  "replay_gws": [
   1,
@@ -61,14 +62,15 @@
     44,
     47,
     59,
-    47
+    47,
+    81
    ],
-   "total": 811
+   "total": 892
   },
   {
    "key": "model",
    "name": "Model's own team",
-   "source": "Frozen model with the live chip rule, picking from GW1 under real rules (model a45ec53+48874e2ab16b)",
+   "source": "Frozen model with the live chip rule, picking from GW1 under real rules (model d4c6876+48874e2ab16b)",
    "points": [
     25,
     74,
@@ -84,9 +86,10 @@
     61,
     43,
     71,
-    56
+    56,
+    107
    ],
-   "total": 849
+   "total": 956
   },
   {
    "key": "advice",
@@ -107,10 +110,11 @@
     null,
     null,
     null,
-    38
+    38,
+    81
    ],
-   "total": 38,
-   "you_same_weeks": 47
+   "total": 119,
+   "you_same_weeks": 128
   },
   {
    "key": "B1_do_nothing",
@@ -131,9 +135,10 @@
     42,
     57,
     56,
-    42
+    42,
+    76
    ],
-   "total": 682
+   "total": 758
   },
   {
    "key": "B2_ppg_x_starts",
@@ -154,9 +159,10 @@
     54,
     43,
     46,
-    47
+    47,
+    93
    ],
-   "total": 713
+   "total": 806
   },
   {
    "key": "B3_last3_chaser",
@@ -177,9 +183,10 @@
     59,
     59,
     32,
-    54
+    54,
+    86
    ],
-   "total": 770
+   "total": 856
   },
   {
    "key": "avg",
@@ -200,9 +207,10 @@
     46,
     43,
     48,
-    55
+    55,
+    68
    ],
-   "total": 790
+   "total": 858
   }
  ],
  "advice_from": 15,
@@ -221,7 +229,8 @@
   4170168,
   4090286,
   3552324,
-  4134690
+  4134690,
+  3840650
  ],
  "by_gw": [
   {
@@ -403,6 +412,18 @@
    "B3_last3_chaser": 54,
    "avg": 55,
    "gap": -9
+  },
+  {
+   "gw": 16,
+   "replay": false,
+   "you": 81,
+   "model": 107,
+   "advice": 81,
+   "B1_do_nothing": 76,
+   "B2_ppg_x_starts": 93,
+   "B3_last3_chaser": 86,
+   "avg": 68,
+   "gap": -26
   }
  ],
  "accuracy": [
@@ -509,6 +530,13 @@
    "spearman": 0.71,
    "p20": 0.1,
    "captain_hit": null,
+   "kind": "live"
+  },
+  {
+   "gw": 16,
+   "spearman": 0.77,
+   "p20": 0.3,
+   "captain_hit": 0.68,
    "kind": "live"
   }
  ],
