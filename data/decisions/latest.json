@@ -4,10 +4,10 @@
   "season": "2026-27",
   "gw": 17,
   "deadline": "2026-12-26T11:00:00Z",
-  "snapshot_ts": "20261224T0601Z",
+  "snapshot_ts": "20261225T0601Z",
   "snapshot_kind": "daily",
-  "model_version": "6ba8e4c+48874e2ab16b",
-  "created_at": "2026-12-24T06:01:32+00:00",
+  "model_version": "c1fdd04+48874e2ab16b",
+  "created_at": "2026-12-25T06:01:22+00:00",
   "horizon": [
    17,
    21
@@ -30,8 +30,8 @@
  "transfers": [
   {
    "out": {
-    "eo_near": 34.7,
-    "eo_top": 28.9,
+    "eo_near": 33.8,
+    "eo_top": 28.1,
     "id": 79,
     "name": "Evanilson",
     "pos": "FWD",
@@ -53,8 +53,8 @@
     "total": 20.3
    },
    "in": {
-    "eo_near": 30.8,
-    "eo_top": 62.9,
+    "eo_near": 31.1,
+    "eo_top": 63.5,
     "id": 346,
     "name": "Calvert-Lewin",
     "pos": "FWD",
@@ -103,7 +103,7 @@
    "captain_eo_top": 99.0,
    "rank_mean": 13000.0,
    "rank_p10": -132000.0,
-   "rank_p90": 130000.0,
+   "rank_p90": 129000.0,
    "name": "Haaland",
    "team": "MCI",
    "fixture": "new (A)"
@@ -111,13 +111,13 @@
   "chase": {
    "id": 480,
    "xpts": 5.23,
-   "eo_near": 17.1,
-   "eo_top": 39.4,
+   "eo_near": 17.0,
+   "eo_top": 39.1,
    "captain_eo_near": 2.6,
    "captain_eo_top": 0.2,
    "rank_mean": -8000.0,
-   "rank_p10": -213000.0,
-   "rank_p90": 148000.0,
+   "rank_p10": -211000.0,
+   "rank_p90": 149000.0,
    "name": "Gibbs-White",
    "team": "NFO",
    "fixture": "mun (A)"
@@ -125,8 +125,8 @@
   "recommended": "protect"
  },
  "vice": {
-  "eo_near": 17.1,
-  "eo_top": 39.4,
+  "eo_near": 17.0,
+  "eo_top": 39.1,
   "id": 480,
   "name": "Gibbs-White",
   "pos": "MID",
@@ -156,8 +156,8 @@
    "why": "xMins 80 · appearance 1.8 · saves 0.9 · clean sheet 0.8"
   },
   {
-   "eo_near": 64.9,
-   "eo_top": 82.4,
+   "eo_near": 65.1,
+   "eo_top": 82.7,
    "id": 115,
    "name": "De Cuyper",
    "pos": "DEF",
@@ -171,8 +171,8 @@
    "why": "xMins 77 · appearance 1.8 · goals and assists 1.8 · clean sheet 0.8"
   },
   {
-   "eo_near": 30.7,
-   "eo_top": 32.3,
+   "eo_near": 30.8,
+   "eo_top": 32.4,
    "id": 4,
    "name": "Gabriel",
    "pos": "DEF",
@@ -201,8 +201,8 @@
    "why": "xMins 84 · appearance 1.9 · defensive contributions 1.2 · clean sheet 0.9"
   },
   {
-   "eo_near": 17.1,
-   "eo_top": 39.4,
+   "eo_near": 17.0,
+   "eo_top": 39.1,
    "id": 480,
    "name": "Gibbs-White",
    "pos": "MID",
@@ -246,8 +246,8 @@
    "why": "xMins 88 · appearance 2.0 · goals and assists 1.9 · bonus 0.7"
   },
   {
-   "eo_near": 19.8,
-   "eo_top": 34.7,
+   "eo_near": 19.9,
+   "eo_top": 34.8,
    "id": 453,
    "name": "Barnes",
    "pos": "MID",
@@ -276,8 +276,8 @@
    "why": "xMins 88 · goals and assists 3.1 · appearance 2.0 · bonus 1.3"
   },
   {
-   "eo_near": 30.8,
-   "eo_top": 62.9,
+   "eo_near": 31.1,
+   "eo_top": 63.5,
    "id": 346,
    "name": "Calvert-Lewin",
    "pos": "FWD",
@@ -292,7 +292,7 @@
   },
   {
    "eo_near": 8.6,
-   "eo_top": 5.5,
+   "eo_top": 5.6,
    "id": 249,
    "name": "Barry",
    "pos": "FWD",
@@ -308,7 +308,7 @@
  ],
  "bench": [
   {
-   "eo_near": 5.5,
+   "eo_near": 5.4,
    "eo_top": 2.0,
    "id": 496,
    "name": "Kinsky",
@@ -323,8 +323,8 @@
    "why": "xMins 81 · appearance 1.8 · clean sheet 1.0 · saves 0.8"
   },
   {
-   "eo_near": 39.0,
-   "eo_top": 63.2,
+   "eo_near": 38.2,
+   "eo_top": 61.9,
    "id": 68,
    "name": "Tavernier",
    "pos": "MID",
@@ -338,8 +338,8 @@
    "why": "xMins 74 · appearance 1.8 · goals and assists 1.2 · bonus 0.8"
   },
   {
-   "eo_near": 11.0,
-   "eo_top": 74.2,
+   "eo_near": 11.1,
+   "eo_top": 74.7,
    "id": 334,
    "name": "Muharemović",
    "pos": "DEF",
@@ -410,6 +410,11 @@
   {
    "level": "warn",
    "tag": "unvalidated",
+   "text": "Selling Evanilson? Likely to fall in price soon."
+  },
+  {
+   "level": "warn",
+   "tag": "unvalidated",
    "text": "Gibbs-White, Tavernier and Ajayi likely to fall in price."
   },
   {
@@ -435,7 +440,7 @@
    "pos": "MID",
    "team": "BHA",
    "price": 51,
-   "eo_near": 6.5,
+   "eo_near": 6.8,
    "xpts5": 21.5,
    "xpts": 4.22,
    "xmins": 77.0,
@@ -486,7 +491,7 @@
    "pos": "MID",
    "team": "EVE",
    "price": 67,
-   "eo_near": 7.1,
+   "eo_near": 7.0,
    "xpts5": 20.1,
    "xpts": 4.27,
    "xmins": 83.5,
