@@ -1,0 +1,3921 @@
+{
+ "schema": 1,
+ "meta": {
+  "season": "2026-27",
+  "gw": 17,
+  "snapshot_ts": "20261226T0601Z",
+  "created_at": "2026-12-26T06:01:27+00:00",
+  "model_version": "617e595+48874e2ab16b",
+  "run_seconds": 4.1,
+  "unscheduled": 0,
+  "far_after": 22,
+  "overrides": "9a3fa21d6e79"
+ },
+ "chips": [
+  {
+   "chip": "bboost",
+   "name": "Bench Boost",
+   "window": [
+    1,
+    19
+   ],
+   "used_gw": 14
+  },
+  {
+   "chip": "3xc",
+   "name": "Triple Captain",
+   "window": [
+    1,
+    19
+   ],
+   "used_gw": 3
+  },
+  {
+   "chip": "wildcard",
+   "name": "Wildcard",
+   "window": [
+    2,
+    19
+   ],
+   "used_gw": 13
+  },
+  {
+   "chip": "freehit",
+   "name": "Free Hit",
+   "window": [
+    2,
+    19
+   ],
+   "used_gw": 9
+  },
+  {
+   "chip": "wildcard",
+   "name": "Wildcard",
+   "window": [
+    20,
+    38
+   ],
+   "used_gw": null
+  },
+  {
+   "chip": "freehit",
+   "name": "Free Hit",
+   "window": [
+    20,
+    38
+   ],
+   "used_gw": null
+  },
+  {
+   "chip": "bboost",
+   "name": "Bench Boost",
+   "window": [
+    20,
+    38
+   ],
+   "used_gw": null
+  },
+  {
+   "chip": "3xc",
+   "name": "Triple Captain",
+   "window": [
+    20,
+    38
+   ],
+   "used_gw": null
+  }
+ ],
+ "weeks": [
+  {
+   "gw": 17,
+   "far": false,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": null,
+    "freehit": null,
+    "bboost": null,
+    "3xc": null
+   },
+   "top": {},
+   "clash": false
+  },
+  {
+   "gw": 18,
+   "far": false,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": null,
+    "freehit": null,
+    "bboost": null,
+    "3xc": null
+   },
+   "top": {},
+   "clash": false
+  },
+  {
+   "gw": 19,
+   "far": false,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": null,
+    "freehit": null,
+    "bboost": null,
+    "3xc": null
+   },
+   "top": {},
+   "clash": false
+  },
+  {
+   "gw": 20,
+   "far": false,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 6.73,
+    "freehit": 3.0,
+    "bboost": 14.02,
+    "3xc": 5.67
+   },
+   "top": {
+    "wildcard": 3
+   },
+   "clash": false
+  },
+  {
+   "gw": 21,
+   "far": false,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 6.64,
+    "freehit": 3.26,
+    "bboost": 15.01,
+    "3xc": 6.71
+   },
+   "top": {
+    "freehit": 2,
+    "bboost": 1
+   },
+   "clash": false
+  },
+  {
+   "gw": 22,
+   "far": false,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 6.66,
+    "freehit": 2.38,
+    "bboost": 14.75,
+    "3xc": 6.04
+   },
+   "top": {},
+   "clash": false
+  },
+  {
+   "gw": 23,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 7.44,
+    "freehit": 1.93,
+    "bboost": 14.86,
+    "3xc": 6.29
+   },
+   "top": {
+    "wildcard": 1
+   },
+   "clash": false
+  },
+  {
+   "gw": 24,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 7.06,
+    "freehit": 3.11,
+    "bboost": 14.09,
+    "3xc": 6.43
+   },
+   "top": {
+    "wildcard": 2,
+    "freehit": 3
+   },
+   "clash": false
+  },
+  {
+   "gw": 25,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 4.55,
+    "freehit": 2.65,
+    "bboost": 15.01,
+    "3xc": 5.65
+   },
+   "top": {
+    "bboost": 2
+   },
+   "clash": false
+  },
+  {
+   "gw": 26,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 4.26,
+    "freehit": 1.03,
+    "bboost": 13.91,
+    "3xc": 7.15
+   },
+   "top": {},
+   "clash": false
+  },
+  {
+   "gw": 27,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 5.13,
+    "freehit": 1.47,
+    "bboost": 14.51,
+    "3xc": 6.31
+   },
+   "top": {},
+   "clash": false
+  },
+  {
+   "gw": 28,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 6.5,
+    "freehit": 1.43,
+    "bboost": 14.02,
+    "3xc": 7.21
+   },
+   "top": {},
+   "clash": false
+  },
+  {
+   "gw": 29,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 2.46,
+    "freehit": 3.61,
+    "bboost": 14.24,
+    "3xc": 6.63
+   },
+   "top": {
+    "freehit": 1
+   },
+   "clash": false
+  },
+  {
+   "gw": 30,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 2.68,
+    "freehit": 1.47,
+    "bboost": 13.73,
+    "3xc": 7.76
+   },
+   "top": {
+    "3xc": 2
+   },
+   "clash": false
+  },
+  {
+   "gw": 31,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 2.59,
+    "freehit": 1.86,
+    "bboost": 14.61,
+    "3xc": 6.32
+   },
+   "top": {},
+   "clash": false
+  },
+  {
+   "gw": 32,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 2.4,
+    "freehit": 1.46,
+    "bboost": 14.96,
+    "3xc": 8.04
+   },
+   "top": {
+    "bboost": 3,
+    "3xc": 1
+   },
+   "clash": false
+  },
+  {
+   "gw": 33,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 1.51,
+    "freehit": 0.96,
+    "bboost": 14.19,
+    "3xc": 7.08
+   },
+   "top": {},
+   "clash": false
+  },
+  {
+   "gw": 34,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 1.76,
+    "freehit": 0.45,
+    "bboost": 14.26,
+    "3xc": 7.3
+   },
+   "top": {
+    "3xc": 3
+   },
+   "clash": false
+  },
+  {
+   "gw": 35,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 1.95,
+    "freehit": 1.39,
+    "bboost": 14.0,
+    "3xc": 6.63
+   },
+   "top": {},
+   "clash": false
+  },
+  {
+   "gw": 36,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 1.53,
+    "freehit": 1.42,
+    "bboost": 14.62,
+    "3xc": 6.92
+   },
+   "top": {},
+   "clash": false
+  },
+  {
+   "gw": 37,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 1.14,
+    "freehit": 0.38,
+    "bboost": 13.18,
+    "3xc": 7.07
+   },
+   "top": {},
+   "clash": false
+  },
+  {
+   "gw": 38,
+   "far": true,
+   "doubles": [],
+   "blanks": [],
+   "values": {
+    "wildcard": 1.59,
+    "freehit": 1.59,
+    "bboost": 14.19,
+    "3xc": 6.4
+   },
+   "top": {},
+   "clash": false
+  }
+ ],
+ "wildcard": {
+  "gw": 20,
+  "gain": 6.73,
+  "gain_next": 6.64,
+  "cost_of_waiting": 0.09,
+  "ins": [
+   {
+    "id": 109,
+    "name": "Verbruggen",
+    "pos": "GK",
+    "team": "BHA",
+    "price": 50,
+    "xpts": 20.59
+   },
+   {
+    "id": 572,
+    "name": "Tzolakis",
+    "pos": "GK",
+    "team": "HUL",
+    "price": 47,
+    "xpts": 19.72
+   },
+   {
+    "id": 566,
+    "name": "Silva",
+    "pos": "DEF",
+    "team": "BOU",
+    "price": 53,
+    "xpts": 22.43
+   },
+   {
+    "id": 533,
+    "name": "Mukiele",
+    "pos": "DEF",
+    "team": "SUN",
+    "price": 53,
+    "xpts": 20.31
+   },
+   {
+    "id": 534,
+    "name": "Hume",
+    "pos": "DEF",
+    "team": "SUN",
+    "price": 41,
+    "xpts": 18.75
+   },
+   {
+    "id": 426,
+    "name": "B.Fernandes",
+    "pos": "MID",
+    "team": "MUN",
+    "price": 117,
+    "xpts": 29.75
+   },
+   {
+    "id": 272,
+    "name": "Kusi-Asare",
+    "pos": "FWD",
+    "team": "FUL",
+    "price": 42,
+    "xpts": 0.21
+   }
+  ],
+  "outs": [
+   {
+    "id": 385,
+    "name": "Trafford",
+    "pos": "GK",
+    "team": "LEE",
+    "price": 52,
+    "xpts": 19.83
+   },
+   {
+    "id": 4,
+    "name": "Gabriel",
+    "pos": "DEF",
+    "team": "ARS",
+    "price": 83,
+    "xpts": 21.27
+   },
+   {
+    "id": 334,
+    "name": "Muharemović",
+    "pos": "DEF",
+    "team": "LEE",
+    "price": 55,
+    "xpts": 21.05
+   },
+   {
+    "id": 68,
+    "name": "Tavernier",
+    "pos": "MID",
+    "team": "BOU",
+    "price": 68,
+    "xpts": 22.38
+   },
+   {
+    "id": 496,
+    "name": "Kinsky",
+    "pos": "GK",
+    "team": "TOT",
+    "price": 45,
+    "xpts": 17.23
+   },
+   {
+    "id": 249,
+    "name": "Barry",
+    "pos": "FWD",
+    "team": "EVE",
+    "price": 57,
+    "xpts": 21.68
+   },
+   {
+    "id": 279,
+    "name": "Ajayi",
+    "pos": "DEF",
+    "team": "HUL",
+    "price": 42,
+    "xpts": 16.2
+   }
+  ],
+  "squad": [
+   {
+    "id": 60,
+    "name": "Hill",
+    "pos": "DEF",
+    "team": "BOU",
+    "price": 60,
+    "xpts": 21.53
+   },
+   {
+    "id": 115,
+    "name": "De Cuyper",
+    "pos": "DEF",
+    "team": "BHA",
+    "price": 58,
+    "xpts": 23.02
+   },
+   {
+    "id": 124,
+    "name": "Groß",
+    "pos": "MID",
+    "team": "BHA",
+    "price": 64,
+    "xpts": 24.88
+   },
+   {
+    "id": 346,
+    "name": "Calvert-Lewin",
+    "pos": "FWD",
+    "team": "LEE",
+    "price": 65,
+    "xpts": 27.28
+   },
+   {
+    "id": 366,
+    "name": "Wirtz",
+    "pos": "MID",
+    "team": "LIV",
+    "price": 81,
+    "xpts": 25.52
+   },
+   {
+    "id": 411,
+    "name": "Haaland",
+    "pos": "FWD",
+    "team": "MCI",
+    "price": 159,
+    "xpts": 31.14
+   },
+   {
+    "id": 453,
+    "name": "Barnes",
+    "pos": "MID",
+    "team": "NEW",
+    "price": 66,
+    "xpts": 23.33
+   },
+   {
+    "id": 480,
+    "name": "Gibbs-White",
+    "pos": "MID",
+    "team": "NFO",
+    "price": 80,
+    "xpts": 26.07
+   },
+   {
+    "id": 109,
+    "name": "Verbruggen",
+    "pos": "GK",
+    "team": "BHA",
+    "price": 50,
+    "xpts": 20.59
+   },
+   {
+    "id": 572,
+    "name": "Tzolakis",
+    "pos": "GK",
+    "team": "HUL",
+    "price": 47,
+    "xpts": 19.72
+   },
+   {
+    "id": 566,
+    "name": "Silva",
+    "pos": "DEF",
+    "team": "BOU",
+    "price": 53,
+    "xpts": 22.43
+   },
+   {
+    "id": 533,
+    "name": "Mukiele",
+    "pos": "DEF",
+    "team": "SUN",
+    "price": 53,
+    "xpts": 20.31
+   },
+   {
+    "id": 534,
+    "name": "Hume",
+    "pos": "DEF",
+    "team": "SUN",
+    "price": 41,
+    "xpts": 18.75
+   },
+   {
+    "id": 426,
+    "name": "B.Fernandes",
+    "pos": "MID",
+    "team": "MUN",
+    "price": 117,
+    "xpts": 29.75
+   },
+   {
+    "id": 272,
+    "name": "Kusi-Asare",
+    "pos": "FWD",
+    "team": "FUL",
+    "price": 42,
+    "xpts": 0.21
+   }
+  ],
+  "bb_after": [
+   [
+    21,
+    10.94
+   ],
+   [
+    22,
+    11.87
+   ],
+   [
+    23,
+    11.09
+   ],
+   [
+    24,
+    11.38
+   ]
+  ]
+ },
+ "freehit": [
+  {
+   "gw": 29,
+   "gain": 3.61,
+   "squad": [
+    {
+     "id": 60,
+     "name": "Hill",
+     "pos": "DEF",
+     "team": "BOU",
+     "price": 60,
+     "xpts": 4.93
+    },
+    {
+     "id": 68,
+     "name": "Tavernier",
+     "pos": "MID",
+     "team": "BOU",
+     "price": 68,
+     "xpts": 4.86
+    },
+    {
+     "id": 566,
+     "name": "Silva",
+     "pos": "DEF",
+     "team": "BOU",
+     "price": 53,
+     "xpts": 5.18
+    },
+    {
+     "id": 346,
+     "name": "Calvert-Lewin",
+     "pos": "FWD",
+     "team": "LEE",
+     "price": 65,
+     "xpts": 5.59
+    },
+    {
+     "id": 366,
+     "name": "Wirtz",
+     "pos": "MID",
+     "team": "LIV",
+     "price": 81,
+     "xpts": 5.8
+    },
+    {
+     "id": 411,
+     "name": "Haaland",
+     "pos": "FWD",
+     "team": "MCI",
+     "price": 159,
+     "xpts": 6.63
+    },
+    {
+     "id": 529,
+     "name": "Roefs",
+     "pos": "GK",
+     "team": "SUN",
+     "price": 48,
+     "xpts": 3.85
+    },
+    {
+     "id": 686,
+     "name": "Benetton",
+     "pos": "GK",
+     "team": "CRY",
+     "price": 40,
+     "xpts": 0.36
+    },
+    {
+     "id": 533,
+     "name": "Mukiele",
+     "pos": "DEF",
+     "team": "SUN",
+     "price": 53,
+     "xpts": 4.19
+    },
+    {
+     "id": 539,
+     "name": "O'Nien",
+     "pos": "DEF",
+     "team": "SUN",
+     "price": 39,
+     "xpts": 3.57
+    },
+    {
+     "id": 503,
+     "name": "Van de Ven",
+     "pos": "DEF",
+     "team": "TOT",
+     "price": 50,
+     "xpts": 3.1
+    },
+    {
+     "id": 426,
+     "name": "B.Fernandes",
+     "pos": "MID",
+     "team": "MUN",
+     "price": 117,
+     "xpts": 6.38
+    },
+    {
+     "id": 368,
+     "name": "Szoboszlai",
+     "pos": "MID",
+     "team": "LIV",
+     "price": 69,
+     "xpts": 5.12
+    },
+    {
+     "id": 51,
+     "name": "George Hemmings",
+     "pos": "MID",
+     "team": "AVL",
+     "price": 42,
+     "xpts": 0.03
+    },
+    {
+     "id": 379,
+     "name": "Isak",
+     "pos": "FWD",
+     "team": "LIV",
+     "price": 92,
+     "xpts": 5.03
+    }
+   ],
+   "xi": [
+    529,
+    566,
+    60,
+    533,
+    426,
+    366,
+    411,
+    346,
+    368,
+    379,
+    68
+   ],
+   "captain": 411
+  },
+  {
+   "gw": 21,
+   "gain": 3.26,
+   "squad": [
+    {
+     "id": 60,
+     "name": "Hill",
+     "pos": "DEF",
+     "team": "BOU",
+     "price": 60,
+     "xpts": 5.12
+    },
+    {
+     "id": 68,
+     "name": "Tavernier",
+     "pos": "MID",
+     "team": "BOU",
+     "price": 68,
+     "xpts": 5.23
+    },
+    {
+     "id": 366,
+     "name": "Wirtz",
+     "pos": "MID",
+     "team": "LIV",
+     "price": 81,
+     "xpts": 5.89
+    },
+    {
+     "id": 411,
+     "name": "Haaland",
+     "pos": "FWD",
+     "team": "MCI",
+     "price": 159,
+     "xpts": 6.71
+    },
+    {
+     "id": 453,
+     "name": "Barnes",
+     "pos": "MID",
+     "team": "NEW",
+     "price": 66,
+     "xpts": 5.14
+    },
+    {
+     "id": 572,
+     "name": "Tzolakis",
+     "pos": "GK",
+     "team": "HUL",
+     "price": 47,
+     "xpts": 4.04
+    },
+    {
+     "id": 111,
+     "name": "Steele",
+     "pos": "GK",
+     "team": "BHA",
+     "price": 38,
+     "xpts": 0.03
+    },
+    {
+     "id": 566,
+     "name": "Silva",
+     "pos": "DEF",
+     "team": "BOU",
+     "price": 53,
+     "xpts": 5.46
+    },
+    {
+     "id": 449,
+     "name": "Hall",
+     "pos": "DEF",
+     "team": "NEW",
+     "price": 52,
+     "xpts": 4.43
+    },
+    {
+     "id": 586,
+     "name": "Mendy",
+     "pos": "DEF",
+     "team": "HUL",
+     "price": 41,
+     "xpts": 3.27
+    },
+    {
+     "id": 112,
+     "name": "Van Hecke",
+     "pos": "DEF",
+     "team": "TOT",
+     "price": 52,
+     "xpts": 3.21
+    },
+    {
+     "id": 426,
+     "name": "B.Fernandes",
+     "pos": "MID",
+     "team": "MUN",
+     "price": 117,
+     "xpts": 5.52
+    },
+    {
+     "id": 368,
+     "name": "Szoboszlai",
+     "pos": "MID",
+     "team": "LIV",
+     "price": 69,
+     "xpts": 5.18
+    },
+    {
+     "id": 379,
+     "name": "Isak",
+     "pos": "FWD",
+     "team": "LIV",
+     "price": 92,
+     "xpts": 5.14
+    },
+    {
+     "id": 272,
+     "name": "Kusi-Asare",
+     "pos": "FWD",
+     "team": "FUL",
+     "price": 42,
+     "xpts": 0.04
+    }
+   ],
+   "xi": [
+    572,
+    566,
+    60,
+    449,
+    366,
+    426,
+    411,
+    68,
+    368,
+    379,
+    453
+   ],
+   "captain": 411
+  },
+  {
+   "gw": 24,
+   "gain": 3.11,
+   "squad": [
+    {
+     "id": 4,
+     "name": "Gabriel",
+     "pos": "DEF",
+     "team": "ARS",
+     "price": 83,
+     "xpts": 4.17
+    },
+    {
+     "id": 115,
+     "name": "De Cuyper",
+     "pos": "DEF",
+     "team": "BHA",
+     "price": 58,
+     "xpts": 5.43
+    },
+    {
+     "id": 124,
+     "name": "Groß",
+     "pos": "MID",
+     "team": "BHA",
+     "price": 64,
+     "xpts": 5.34
+    },
+    {
+     "id": 249,
+     "name": "Barry",
+     "pos": "FWD",
+     "team": "EVE",
+     "price": 57,
+     "xpts": 4.52
+    },
+    {
+     "id": 346,
+     "name": "Calvert-Lewin",
+     "pos": "FWD",
+     "team": "LEE",
+     "price": 65,
+     "xpts": 5.6
+    },
+    {
+     "id": 411,
+     "name": "Haaland",
+     "pos": "FWD",
+     "team": "MCI",
+     "price": 159,
+     "xpts": 6.43
+    },
+    {
+     "id": 453,
+     "name": "Barnes",
+     "pos": "MID",
+     "team": "NEW",
+     "price": 66,
+     "xpts": 4.58
+    },
+    {
+     "id": 480,
+     "name": "Gibbs-White",
+     "pos": "MID",
+     "team": "NFO",
+     "price": 80,
+     "xpts": 5.64
+    },
+    {
+     "id": 109,
+     "name": "Verbruggen",
+     "pos": "GK",
+     "team": "BHA",
+     "price": 50,
+     "xpts": 4.77
+    },
+    {
+     "id": 497,
+     "name": "Dubravka",
+     "pos": "GK",
+     "team": "TOT",
+     "price": 38,
+     "xpts": 0.48
+    },
+    {
+     "id": 230,
+     "name": "Branthwaite",
+     "pos": "DEF",
+     "team": "EVE",
+     "price": 55,
+     "xpts": 4.35
+    },
+    {
+     "id": 201,
+     "name": "Muñoz",
+     "pos": "DEF",
+     "team": "NFO",
+     "price": 52,
+     "xpts": 3.69
+    },
+    {
+     "id": 112,
+     "name": "Van Hecke",
+     "pos": "DEF",
+     "team": "TOT",
+     "price": 52,
+     "xpts": 3.29
+    },
+    {
+     "id": 426,
+     "name": "B.Fernandes",
+     "pos": "MID",
+     "team": "MUN",
+     "price": 117,
+     "xpts": 6.38
+    },
+    {
+     "id": 51,
+     "name": "George Hemmings",
+     "pos": "MID",
+     "team": "AVL",
+     "price": 42,
+     "xpts": 0.03
+    }
+   ],
+   "xi": [
+    109,
+    115,
+    230,
+    4,
+    426,
+    480,
+    411,
+    346,
+    124,
+    453,
+    249
+   ],
+   "captain": 411
+  }
+ ],
+ "whatif": {
+  "wildcard": {
+   "20": {
+    "value": 6.73,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       25,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "21": {
+    "value": 6.64,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       32,
+       14.96
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "22": {
+    "value": 6.66,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "23": {
+    "value": 7.44,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "24": {
+    "value": 7.06,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "25": {
+    "value": 4.55,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "26": {
+    "value": 4.26,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "27": {
+    "value": 5.13,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "28": {
+    "value": 6.5,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "29": {
+    "value": 2.46,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       21,
+       3.26
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "30": {
+    "value": 2.68,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "31": {
+    "value": 2.59,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       34,
+       16.5
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "32": {
+    "value": 2.4,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       30,
+       7.76
+      ]
+     }
+    }
+   },
+   "33": {
+    "value": 1.51,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "34": {
+    "value": 1.76,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "35": {
+    "value": 1.95,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "36": {
+    "value": 1.53,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "37": {
+    "value": 1.14,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "38": {
+    "value": 1.59,
+    "others": {
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   }
+  },
+  "freehit": {
+   "20": {
+    "value": 3.0,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "21": {
+    "value": 3.26,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       25,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "22": {
+    "value": 2.38,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "23": {
+    "value": 1.93,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       24,
+       7.06
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "24": {
+    "value": 3.11,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "25": {
+    "value": 2.65,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "26": {
+    "value": 1.03,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "27": {
+    "value": 1.47,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "28": {
+    "value": 1.43,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "29": {
+    "value": 3.61,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "30": {
+    "value": 1.47,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "31": {
+    "value": 1.86,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "32": {
+    "value": 1.46,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       30,
+       7.76
+      ]
+     }
+    }
+   },
+   "33": {
+    "value": 0.96,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "34": {
+    "value": 0.45,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "35": {
+    "value": 1.39,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "36": {
+    "value": 1.42,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "37": {
+    "value": 0.38,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "38": {
+    "value": 1.59,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   }
+  },
+  "bboost": {
+   "20": {
+    "value": 14.02,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "21": {
+    "value": 15.01,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "22": {
+    "value": 14.75,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "23": {
+    "value": 14.86,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       24,
+       7.06
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "24": {
+    "value": 14.09,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "25": {
+    "value": 15.01,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "26": {
+    "value": 13.91,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "27": {
+    "value": 14.51,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "28": {
+    "value": 14.02,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "29": {
+    "value": 14.24,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       21,
+       3.26
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "30": {
+    "value": 13.73,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "31": {
+    "value": 14.61,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "32": {
+    "value": 14.96,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       30,
+       7.76
+      ]
+     }
+    }
+   },
+   "33": {
+    "value": 14.19,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "34": {
+    "value": 14.26,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "35": {
+    "value": 14.0,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "36": {
+    "value": 14.62,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "37": {
+    "value": 13.18,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   },
+   "38": {
+    "value": 14.19,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "3xc": {
+      "before": [
+       32,
+       8.04
+      ],
+      "after": [
+       32,
+       8.04
+      ]
+     }
+    }
+   }
+  },
+  "3xc": {
+   "20": {
+    "value": 5.67,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "21": {
+    "value": 6.71,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       25,
+       15.01
+      ]
+     }
+    }
+   },
+   "22": {
+    "value": 6.04,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "23": {
+    "value": 6.29,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       24,
+       7.06
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "24": {
+    "value": 6.43,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "25": {
+    "value": 5.65,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "26": {
+    "value": 7.15,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "27": {
+    "value": 6.31,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "28": {
+    "value": 7.21,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "29": {
+    "value": 6.63,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       21,
+       3.26
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "30": {
+    "value": 7.76,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "31": {
+    "value": 6.32,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "32": {
+    "value": 8.04,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "33": {
+    "value": 7.08,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "34": {
+    "value": 7.3,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "35": {
+    "value": 6.63,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "36": {
+    "value": 6.92,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "37": {
+    "value": 7.07,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   },
+   "38": {
+    "value": 6.4,
+    "others": {
+     "wildcard": {
+      "before": [
+       23,
+       7.44
+      ],
+      "after": [
+       23,
+       7.44
+      ]
+     },
+     "freehit": {
+      "before": [
+       29,
+       3.61
+      ],
+      "after": [
+       29,
+       3.61
+      ]
+     },
+     "bboost": {
+      "before": [
+       21,
+       15.01
+      ],
+      "after": [
+       21,
+       15.01
+      ]
+     }
+    }
+   }
+  }
+ },
+ "baseline": [
+  {
+   "gw": 17,
+   "outs": [
+    79
+   ],
+   "ins": [
+    346
+   ],
+   "hits": 0
+  },
+  {
+   "gw": 18,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 19,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 20,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 21,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 22,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 23,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 24,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 25,
+   "outs": [
+    334
+   ],
+   "ins": [
+    566
+   ],
+   "hits": 0
+  },
+  {
+   "gw": 26,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 27,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 28,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 29,
+   "outs": [
+    4,
+    68
+   ],
+   "ins": [
+    539,
+    426
+   ],
+   "hits": 0
+  },
+  {
+   "gw": 30,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 31,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 32,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 33,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 34,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 35,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 36,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 37,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  },
+  {
+   "gw": 38,
+   "outs": [],
+   "ins": [],
+   "hits": 0
+  }
+ ]
+}
