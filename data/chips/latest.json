@@ -3,9 +3,9 @@
  "meta": {
   "season": "2026-27",
   "gw": 17,
-  "snapshot_ts": "20261226T0601Z",
-  "created_at": "2026-12-26T06:01:27+00:00",
-  "model_version": "617e595+48874e2ab16b",
+  "snapshot_ts": "20261226T0831Z",
+  "created_at": "2026-12-26T08:31:19+00:00",
+  "model_version": "0552738+48874e2ab16b",
   "run_seconds": 4.1,
   "unscheduled": 0,
   "far_after": 22,
