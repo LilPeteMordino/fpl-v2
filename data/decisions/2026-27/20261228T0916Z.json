@@ -1,0 +1,580 @@
+{
+ "schema": 2,
+ "meta": {
+  "season": "2026-27",
+  "gw": 18,
+  "deadline": "2026-12-29T18:00:00Z",
+  "snapshot_ts": "20261228T0916Z",
+  "snapshot_kind": "post_gw",
+  "model_version": "b722ff7+48874e2ab16b",
+  "created_at": "2026-12-28T09:16:40+00:00",
+  "horizon": [
+   18,
+   22
+  ],
+  "overrides": "9a3fa21d6e79"
+ },
+ "summary": {
+  "n_transfers": 2,
+  "hits": 0,
+  "gain": 2.6,
+  "gain_points": 13.9,
+  "ft_before": 2,
+  "ft_after": 1,
+  "bank_after": 14,
+  "projected_points": 59.1,
+  "headline": "Make 2 transfers. Captain Haaland.",
+  "made": 0,
+  "made_hits": 0
+ },
+ "transfers": [
+  {
+   "out": {
+    "eo_near": 26.4,
+    "eo_top": 3.6,
+    "id": 79,
+    "name": "Evanilson",
+    "pos": "FWD",
+    "team": "BOU",
+    "fixture": "cry (A)",
+    "price": 66,
+    "xpts": 3.49,
+    "xmins": 65.0,
+    "new": false,
+    "role": "",
+    "why": "xMins 65 · appearance 1.7 · goals and assists 1.4 · bonus 0.4",
+    "xpts_by_gw": [
+     3.49,
+     3.43,
+     3.09,
+     3.71,
+     3.09
+    ],
+    "total": 16.8
+   },
+   "in": {
+    "eo_near": 34.7,
+    "eo_top": 52.6,
+    "id": 346,
+    "name": "Calvert-Lewin",
+    "pos": "FWD",
+    "team": "LEE",
+    "fixture": "hul (A)",
+    "price": 65,
+    "xpts": 5.11,
+    "xmins": 84.9,
+    "new": true,
+    "role": "",
+    "why": "xMins 85 · goals and assists 2.5 · appearance 1.9 · bonus 0.8",
+    "xpts_by_gw": [
+     5.11,
+     5.57,
+     5.12,
+     4.49,
+     5.58
+    ],
+    "total": 25.9
+   },
+   "gain": 9.1,
+   "why": "Calvert-Lewin 25.9 vs Evanilson 16.8 over GW18–22 (per GW: +1.6 +2.1 +2.0 +0.8 +2.5)."
+  },
+  {
+   "out": {
+    "eo_near": 45.9,
+    "eo_top": 75.0,
+    "id": 366,
+    "name": "Wirtz",
+    "pos": "MID",
+    "team": "LIV",
+    "fixture": "avl (A)",
+    "price": 81,
+    "xpts": 3.78,
+    "xmins": 67.0,
+    "new": false,
+    "role": "",
+    "why": "xMins 67 · appearance 1.7 · goals and assists 1.4 · bonus 0.6",
+    "xpts_by_gw": [
+     3.78,
+     4.42,
+     3.86,
+     4.6,
+     4.02
+    ],
+    "total": 20.7
+   },
+   "in": {
+    "eo_near": 6.4,
+    "eo_top": 5.3,
+    "id": 368,
+    "name": "Szoboszlai",
+    "pos": "MID",
+    "team": "LIV",
+    "fixture": "avl (A)",
+    "price": 69,
+    "xpts": 4.68,
+    "xmins": 86.4,
+    "new": true,
+    "role": "",
+    "why": "xMins 86 · appearance 2.0 · goals and assists 1.6 · bonus 0.7",
+    "xpts_by_gw": [
+     4.68,
+     5.44,
+     4.77,
+     5.63,
+     4.94
+    ],
+    "total": 25.5
+   },
+   "gain": 4.8,
+   "why": "Szoboszlai 25.5 vs Wirtz 20.7 over GW18–22 (per GW: +0.9 +1.0 +0.9 +1.0 +0.9)."
+  }
+ ],
+ "made": [],
+ "captain": {
+  "eo_near": 184.1,
+  "eo_top": 197.8,
+  "id": 411,
+  "name": "Haaland",
+  "pos": "FWD",
+  "team": "MCI",
+  "fixture": "eve (A)",
+  "price": 159,
+  "xpts": 6.59,
+  "xmins": 87.6,
+  "new": false,
+  "role": "C",
+  "why": "Top projections in your XI: Haaland 6.6, Gibbs-White 5.2, Calvert-Lewin 5.1.",
+  "protect": {
+   "id": 411,
+   "xpts": 6.59,
+   "eo_near": 184.1,
+   "eo_top": 197.8,
+   "captain_eo_near": 91.8,
+   "captain_eo_top": 98.7,
+   "rank_mean": 232000.0,
+   "rank_p10": -26000.0,
+   "rank_p90": 523000.0,
+   "name": "Haaland",
+   "team": "MCI",
+   "fixture": "eve (A)"
+  },
+  "chase": {
+   "id": 480,
+   "xpts": 5.23,
+   "eo_near": 10.5,
+   "eo_top": 34.0,
+   "captain_eo_near": 0.4,
+   "captain_eo_top": 0.0,
+   "rank_mean": 198000.0,
+   "rank_p10": -98000.0,
+   "rank_p90": 567000.0,
+   "name": "Gibbs-White",
+   "team": "NFO",
+   "fixture": "new (A)"
+  },
+  "recommended": "protect"
+ },
+ "vice": {
+  "eo_near": 10.5,
+  "eo_top": 34.0,
+  "id": 480,
+  "name": "Gibbs-White",
+  "pos": "MID",
+  "team": "NFO",
+  "fixture": "new (A)",
+  "price": 79,
+  "xpts": 5.23,
+  "xmins": 87.8,
+  "new": false,
+  "role": "VC",
+  "why": "xMins 88 · goals and assists 2.4 · appearance 2.0 · bonus 0.6"
+ },
+ "xi": [
+  {
+   "eo_near": 6.5,
+   "eo_top": 7.0,
+   "id": 385,
+   "name": "Trafford",
+   "pos": "GK",
+   "team": "LEE",
+   "fixture": "hul (A)",
+   "price": 52,
+   "xpts": 4.16,
+   "xmins": 80.2,
+   "new": false,
+   "role": "",
+   "why": "xMins 80 · appearance 1.8 · clean sheet 1.2 · saves 0.9"
+  },
+  {
+   "eo_near": 16.5,
+   "eo_top": 11.7,
+   "id": 60,
+   "name": "Hill",
+   "pos": "DEF",
+   "team": "BOU",
+   "fixture": "cry (A)",
+   "price": 60,
+   "xpts": 4.41,
+   "xmins": 84.1,
+   "new": false,
+   "role": "",
+   "why": "xMins 84 · appearance 1.9 · defensive contributions 1.2 · clean sheet 0.9"
+  },
+  {
+   "eo_near": 12.2,
+   "eo_top": 26.3,
+   "id": 334,
+   "name": "Muharemović",
+   "pos": "DEF",
+   "team": "LEE",
+   "fixture": "hul (A)",
+   "price": 55,
+   "xpts": 4.33,
+   "xmins": 83.8,
+   "new": false,
+   "role": "",
+   "why": "xMins 84 · appearance 1.9 · clean sheet 1.3 · defensive contributions 1.0"
+  },
+  {
+   "eo_near": 30.1,
+   "eo_top": 30.8,
+   "id": 4,
+   "name": "Gabriel",
+   "pos": "DEF",
+   "team": "ARS",
+   "fixture": "ful (A)",
+   "price": 84,
+   "xpts": 4.25,
+   "xmins": 86.4,
+   "new": false,
+   "role": "",
+   "why": "xMins 86 · appearance 1.9 · clean sheet 1.2 · goals and assists 0.7"
+  },
+  {
+   "eo_near": 10.5,
+   "eo_top": 34.0,
+   "id": 480,
+   "name": "Gibbs-White",
+   "pos": "MID",
+   "team": "NFO",
+   "fixture": "new (A)",
+   "price": 79,
+   "xpts": 5.23,
+   "xmins": 87.8,
+   "new": false,
+   "role": "VC",
+   "why": "xMins 88 · goals and assists 2.4 · appearance 2.0 · bonus 0.6"
+  },
+  {
+   "eo_near": 32.5,
+   "eo_top": 12.4,
+   "id": 68,
+   "name": "Tavernier",
+   "pos": "MID",
+   "team": "BOU",
+   "fixture": "cry (A)",
+   "price": 67,
+   "xpts": 4.69,
+   "xmins": 76.0,
+   "new": false,
+   "role": "",
+   "why": "xMins 76 · goals and assists 1.9 · appearance 1.9 · bonus 0.7"
+  },
+  {
+   "eo_near": 28.7,
+   "eo_top": 32.9,
+   "id": 453,
+   "name": "Barnes",
+   "pos": "MID",
+   "team": "NEW",
+   "fixture": "NFO (H)",
+   "price": 67,
+   "xpts": 4.68,
+   "xmins": 80.8,
+   "new": false,
+   "role": "",
+   "why": "xMins 81 · goals and assists 2.0 · appearance 1.9 · bonus 0.7"
+  },
+  {
+   "eo_near": 6.4,
+   "eo_top": 5.3,
+   "id": 368,
+   "name": "Szoboszlai",
+   "pos": "MID",
+   "team": "LIV",
+   "fixture": "avl (A)",
+   "price": 69,
+   "xpts": 4.68,
+   "xmins": 86.4,
+   "new": true,
+   "role": "",
+   "why": "xMins 86 · appearance 2.0 · goals and assists 1.6 · bonus 0.7"
+  },
+  {
+   "eo_near": 65.4,
+   "eo_top": 88.8,
+   "id": 124,
+   "name": "Groß",
+   "pos": "MID",
+   "team": "BHA",
+   "fixture": "tot (A)",
+   "price": 64,
+   "xpts": 4.38,
+   "xmins": 88.0,
+   "new": false,
+   "role": "",
+   "why": "xMins 88 · appearance 2.0 · goals and assists 1.5 · bonus 0.7"
+  },
+  {
+   "eo_near": 184.1,
+   "eo_top": 197.8,
+   "id": 411,
+   "name": "Haaland",
+   "pos": "FWD",
+   "team": "MCI",
+   "fixture": "eve (A)",
+   "price": 159,
+   "xpts": 6.59,
+   "xmins": 87.6,
+   "new": false,
+   "role": "C",
+   "why": "xMins 88 · goals and assists 3.2 · appearance 2.0 · bonus 1.5"
+  },
+  {
+   "eo_near": 34.7,
+   "eo_top": 52.6,
+   "id": 346,
+   "name": "Calvert-Lewin",
+   "pos": "FWD",
+   "team": "LEE",
+   "fixture": "hul (A)",
+   "price": 65,
+   "xpts": 5.11,
+   "xmins": 84.9,
+   "new": true,
+   "role": "",
+   "why": "xMins 85 · goals and assists 2.5 · appearance 1.9 · bonus 0.8"
+  }
+ ],
+ "bench": [
+  {
+   "eo_near": 7.6,
+   "eo_top": 7.7,
+   "id": 496,
+   "name": "Kinsky",
+   "pos": "GK",
+   "team": "TOT",
+   "fixture": "BHA (H)",
+   "price": 45,
+   "xpts": 3.3,
+   "xmins": 81.1,
+   "new": false,
+   "role": "",
+   "why": "xMins 81 · appearance 1.8 · clean sheet 0.9 · saves 0.8"
+  },
+  {
+   "eo_near": 9.1,
+   "eo_top": 11.3,
+   "id": 249,
+   "name": "Barry",
+   "pos": "FWD",
+   "team": "EVE",
+   "fixture": "MCI (H)",
+   "price": 57,
+   "xpts": 4.29,
+   "xmins": 79.4,
+   "new": false,
+   "role": "",
+   "why": "xMins 79 · goals and assists 2.0 · appearance 1.9 · bonus 0.5"
+  },
+  {
+   "eo_near": 70.8,
+   "eo_top": 91.0,
+   "id": 115,
+   "name": "De Cuyper",
+   "pos": "DEF",
+   "team": "BHA",
+   "fixture": "tot (A)",
+   "price": 58,
+   "xpts": 4.15,
+   "xmins": 75.9,
+   "new": false,
+   "role": "",
+   "why": "xMins 76 · appearance 1.8 · goals and assists 1.3 · clean sheet 0.9"
+  },
+  {
+   "eo_near": 3.6,
+   "eo_top": 0.1,
+   "id": 279,
+   "name": "Ajayi",
+   "pos": "DEF",
+   "team": "HUL",
+   "fixture": "LEE (H)",
+   "price": 42,
+   "xpts": 3.46,
+   "xmins": 81.0,
+   "new": false,
+   "role": "",
+   "why": "xMins 81 · appearance 1.8 · defensive contributions 0.9 · clean sheet 0.8"
+  }
+ ],
+ "near_ties": [
+  "Gabriel / Barry"
+ ],
+ "chip": {
+  "state": "none_left",
+  "best": [
+   {
+    "chip": "freehit",
+    "name": "Free Hit",
+    "gw": 33,
+    "value": 6.2
+   },
+   {
+    "chip": "bboost",
+    "name": "Bench Boost",
+    "gw": 32,
+    "value": 15.8
+   },
+   {
+    "chip": "3xc",
+    "name": "Triple Captain",
+    "gw": 32,
+    "value": 8.1
+   }
+  ],
+  "text": "None this week. All chips for this half are used; the next set opens in GW20."
+ },
+ "alerts": [
+  {
+   "level": "ok",
+   "text": "No injuries or doubts in your squad."
+  },
+  {
+   "level": "warn",
+   "text": "De Cuyper, Groß and Tavernier are one yellow card from a ban."
+  },
+  {
+   "level": "warn",
+   "tag": "unvalidated",
+   "text": "Buying Calvert-Lewin? Likely to rise in price soon."
+  },
+  {
+   "level": "warn",
+   "tag": "unvalidated",
+   "text": "Selling Wirtz? Likely to fall in price soon."
+  },
+  {
+   "level": "warn",
+   "tag": "unvalidated",
+   "text": "Selling Evanilson? Likely to fall in price soon."
+  },
+  {
+   "level": "warn",
+   "tag": "unvalidated",
+   "text": "Tavernier, Barry and Ajayi likely to fall in price."
+  },
+  {
+   "level": "info",
+   "tag": "unvalidated",
+   "text": "Trafford, De Cuyper, Hill, Muharemović, Groß, Haaland and Barnes likely to rise in price."
+  }
+ ],
+ "notes": [
+  "sell prices approximated by current price (FPL only exposes them when logged in)"
+ ],
+ "ownership": {
+  "gw": 17,
+  "n_near": 1000,
+  "n_top": 1000,
+  "taken_at": "2026-12-26T15:54:23+00:00",
+  "captain_hit_rate": 0.653
+ },
+ "differentials": [
+  {
+   "id": 427,
+   "name": "Mbeumo",
+   "pos": "MID",
+   "team": "MUN",
+   "price": 75,
+   "eo_near": 7.7,
+   "xpts5": 22.1,
+   "xpts": 4.78,
+   "xmins": 75.6,
+   "haul_pct": 15.9,
+   "variance": "High",
+   "replaces": "Tavernier",
+   "replaces_id": 68,
+   "why": "22.1 pts over the next 5 GWs vs Tavernier 22.5",
+   "fixture": "SUN (H)"
+  },
+  {
+   "id": 566,
+   "name": "Silva",
+   "pos": "DEF",
+   "team": "BOU",
+   "price": 53,
+   "eo_near": 3.7,
+   "xpts5": 21.9,
+   "xpts": 4.59,
+   "xmins": 81.0,
+   "haul_pct": 9.1,
+   "variance": "Medium",
+   "replaces": "Ajayi",
+   "replaces_id": 279,
+   "why": "21.9 pts over the next 5 GWs vs Ajayi 16.5",
+   "fixture": "cry (A)"
+  },
+  {
+   "id": 236,
+   "name": "Dewsbury-Hall",
+   "pos": "MID",
+   "team": "EVE",
+   "price": 66,
+   "eo_near": 7.0,
+   "xpts5": 21.0,
+   "xpts": 4.12,
+   "xmins": 86.2,
+   "haul_pct": 10.8,
+   "variance": "Medium",
+   "replaces": "Tavernier",
+   "replaces_id": 68,
+   "why": "21.0 pts over the next 5 GWs vs Tavernier 22.5",
+   "fixture": "MCI (H)"
+  },
+  {
+   "id": 156,
+   "name": "Neto",
+   "pos": "MID",
+   "team": "CHE",
+   "price": 66,
+   "eo_near": 6.8,
+   "xpts5": 20.7,
+   "xpts": 4.2,
+   "xmins": 85.4,
+   "haul_pct": 10.8,
+   "variance": "Medium",
+   "replaces": "Tavernier",
+   "replaces_id": 68,
+   "why": "20.7 pts over the next 5 GWs vs Tavernier 22.5",
+   "fixture": "ips (A)"
+  },
+  {
+   "id": 533,
+   "name": "Mukiele",
+   "pos": "DEF",
+   "team": "SUN",
+   "price": 53,
+   "eo_near": 0.5,
+   "xpts5": 20.5,
+   "xpts": 3.52,
+   "xmins": 87.1,
+   "haul_pct": 6.4,
+   "variance": "Low",
+   "replaces": "Ajayi",
+   "replaces_id": 279,
+   "why": "20.5 pts over the next 5 GWs vs Ajayi 16.5",
+   "fixture": "mun (A)"
+  }
+ ]
+}
