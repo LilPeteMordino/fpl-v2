@@ -3,10 +3,10 @@
  "meta": {
   "season": "2026-27",
   "gw": 18,
-  "snapshot_ts": "20261227T0601Z",
-  "created_at": "2026-12-27T06:01:19+00:00",
-  "model_version": "5cb2d80+48874e2ab16b",
-  "run_seconds": 4.7,
+  "snapshot_ts": "20261228T0601Z",
+  "created_at": "2026-12-28T06:01:32+00:00",
+  "model_version": "4b75908+48874e2ab16b",
+  "run_seconds": 5.3,
   "unscheduled": 0,
   "far_after": 23,
   "overrides": "9a3fa21d6e79"
@@ -126,7 +126,8 @@
     "3xc": 5.67
    },
    "top": {
-    "wildcard": 3
+    "wildcard": 3,
+    "freehit": 3
    },
    "clash": false
   },
@@ -142,10 +143,10 @@
     "3xc": 6.71
    },
    "top": {
-    "freehit": 2,
+    "freehit": 1,
     "bboost": 1
    },
-   "clash": false
+   "clash": true
   },
   {
    "gw": 22,
@@ -191,7 +192,7 @@
    },
    "top": {
     "wildcard": 2,
-    "freehit": 3
+    "freehit": 2
    },
    "clash": false
   },
@@ -245,9 +246,9 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 6.5,
+    "wildcard": 2.41,
     "freehit": 1.43,
-    "bboost": 14.02,
+    "bboost": 11.98,
     "3xc": 7.21
    },
    "top": {},
@@ -259,14 +260,12 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 2.27,
-    "freehit": 3.61,
-    "bboost": 12.94,
+    "wildcard": 2.53,
+    "freehit": 1.82,
+    "bboost": 12.96,
     "3xc": 6.63
    },
-   "top": {
-    "freehit": 1
-   },
+   "top": {},
    "clash": false
   },
   {
@@ -275,8 +274,8 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 2.69,
-    "freehit": 1.47,
+    "wildcard": 3.7,
+    "freehit": 1.6,
     "bboost": 12.81,
     "3xc": 7.76
    },
@@ -291,9 +290,9 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 2.6,
-    "freehit": 1.87,
-    "bboost": 12.92,
+    "wildcard": 3.77,
+    "freehit": 1.82,
+    "bboost": 13.13,
     "3xc": 6.32
    },
    "top": {},
@@ -305,8 +304,8 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 2.4,
-    "freehit": 1.46,
+    "wildcard": 3.87,
+    "freehit": 1.61,
     "bboost": 14.35,
     "3xc": 8.04
    },
@@ -321,8 +320,8 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 1.51,
-    "freehit": 0.96,
+    "wildcard": 3.45,
+    "freehit": 2.14,
     "bboost": 13.43,
     "3xc": 7.08
    },
@@ -335,8 +334,8 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 1.76,
-    "freehit": 0.45,
+    "wildcard": 2.79,
+    "freehit": 0.61,
     "bboost": 12.75,
     "3xc": 7.3
    },
@@ -351,8 +350,8 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 1.95,
-    "freehit": 1.39,
+    "wildcard": 2.98,
+    "freehit": 1.63,
     "bboost": 13.75,
     "3xc": 6.63
    },
@@ -365,8 +364,8 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 1.52,
-    "freehit": 1.42,
+    "wildcard": 2.44,
+    "freehit": 1.52,
     "bboost": 14.03,
     "3xc": 6.92
    },
@@ -379,8 +378,8 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 1.14,
-    "freehit": 0.38,
+    "wildcard": 2.1,
+    "freehit": 1.13,
     "bboost": 12.62,
     "3xc": 7.07
    },
@@ -393,9 +392,9 @@
    "doubles": [],
    "blanks": [],
    "values": {
-    "wildcard": 1.59,
-    "freehit": 1.59,
-    "bboost": 13.42,
+    "wildcard": 1.85,
+    "freehit": 1.85,
+    "bboost": 13.21,
     "3xc": 6.4
    },
    "top": {},
@@ -577,7 +576,7 @@
     "name": "Barnes",
     "pos": "MID",
     "team": "NEW",
-    "price": 66,
+    "price": 67,
     "xpts": 23.33
    },
    {
@@ -585,7 +584,7 @@
     "name": "Gibbs-White",
     "pos": "MID",
     "team": "NFO",
-    "price": 80,
+    "price": 79,
     "xpts": 26.07
    },
    {
@@ -666,146 +665,6 @@
  },
  "freehit": [
   {
-   "gw": 29,
-   "gain": 3.61,
-   "squad": [
-    {
-     "id": 60,
-     "name": "Hill",
-     "pos": "DEF",
-     "team": "BOU",
-     "price": 60,
-     "xpts": 4.93
-    },
-    {
-     "id": 68,
-     "name": "Tavernier",
-     "pos": "MID",
-     "team": "BOU",
-     "price": 67,
-     "xpts": 4.86
-    },
-    {
-     "id": 566,
-     "name": "Silva",
-     "pos": "DEF",
-     "team": "BOU",
-     "price": 53,
-     "xpts": 5.18
-    },
-    {
-     "id": 346,
-     "name": "Calvert-Lewin",
-     "pos": "FWD",
-     "team": "LEE",
-     "price": 65,
-     "xpts": 5.59
-    },
-    {
-     "id": 366,
-     "name": "Wirtz",
-     "pos": "MID",
-     "team": "LIV",
-     "price": 81,
-     "xpts": 5.8
-    },
-    {
-     "id": 411,
-     "name": "Haaland",
-     "pos": "FWD",
-     "team": "MCI",
-     "price": 159,
-     "xpts": 6.63
-    },
-    {
-     "id": 529,
-     "name": "Roefs",
-     "pos": "GK",
-     "team": "SUN",
-     "price": 48,
-     "xpts": 3.85
-    },
-    {
-     "id": 301,
-     "name": "Palmer",
-     "pos": "GK",
-     "team": "IPS",
-     "price": 38,
-     "xpts": 0.11
-    },
-    {
-     "id": 533,
-     "name": "Mukiele",
-     "pos": "DEF",
-     "team": "SUN",
-     "price": 53,
-     "xpts": 4.19
-    },
-    {
-     "id": 630,
-     "name": "Harwood-Bellis",
-     "pos": "DEF",
-     "team": "AVL",
-     "price": 45,
-     "xpts": 3.1
-    },
-    {
-     "id": 182,
-     "name": "Amenda",
-     "pos": "DEF",
-     "team": "COV",
-     "price": 38,
-     "xpts": 0.68
-    },
-    {
-     "id": 426,
-     "name": "B.Fernandes",
-     "pos": "MID",
-     "team": "MUN",
-     "price": 117,
-     "xpts": 6.38
-    },
-    {
-     "id": 368,
-     "name": "Szoboszlai",
-     "pos": "MID",
-     "team": "LIV",
-     "price": 69,
-     "xpts": 5.12
-    },
-    {
-     "id": 605,
-     "name": "Yalcouyé",
-     "pos": "MID",
-     "team": "BHA",
-     "price": 42,
-     "xpts": 0.0
-    },
-    {
-     "id": 379,
-     "name": "Isak",
-     "pos": "FWD",
-     "team": "LIV",
-     "price": 91,
-     "xpts": 5.03
-    }
-   ],
-   "xi": [
-    529,
-    566,
-    60,
-    533,
-    426,
-    366,
-    411,
-    346,
-    368,
-    379,
-    68
-   ],
-   "captain": 411
-  },
-  {
    "gw": 21,
    "gain": 3.26,
    "squad": [
@@ -846,7 +705,7 @@
      "name": "Barnes",
      "pos": "MID",
      "team": "NEW",
-     "price": 66,
+     "price": 67,
      "xpts": 5.14
     },
     {
@@ -858,12 +717,12 @@
      "xpts": 4.04
     },
     {
-     "id": 111,
-     "name": "Steele",
+     "id": 497,
+     "name": "Dubravka",
      "pos": "GK",
-     "team": "BHA",
+     "team": "TOT",
      "price": 38,
-     "xpts": 0.03
+     "xpts": 0.48
     },
     {
      "id": 566,
@@ -1002,7 +861,7 @@
      "name": "Barnes",
      "pos": "MID",
      "team": "NEW",
-     "price": 66,
+     "price": 67,
      "xpts": 4.58
     },
     {
@@ -1010,7 +869,7 @@
      "name": "Gibbs-White",
      "pos": "MID",
      "team": "NFO",
-     "price": 80,
+     "price": 79,
      "xpts": 5.64
     },
     {
@@ -1022,12 +881,12 @@
      "xpts": 4.77
     },
     {
-     "id": 676,
-     "name": "G. Pickford",
+     "id": 671,
+     "name": "Gunter",
      "pos": "GK",
-     "team": "EVE",
-     "price": 40,
-     "xpts": 0.18
+     "team": "TOT",
+     "price": 39,
+     "xpts": 0.16
     },
     {
      "id": 230,
@@ -1046,12 +905,12 @@
      "xpts": 3.29
     },
     {
-     "id": 556,
-     "name": "Targett",
+     "id": 503,
+     "name": "Van de Ven",
      "pos": "DEF",
-     "team": "HUL",
-     "price": 38,
-     "xpts": 0.0
+     "team": "TOT",
+     "price": 50,
+     "xpts": 3.19
     },
     {
      "id": 426,
@@ -1084,6 +943,146 @@
     249
    ],
    "captain": 411
+  },
+  {
+   "gw": 20,
+   "gain": 3.0,
+   "squad": [
+    {
+     "id": 4,
+     "name": "Gabriel",
+     "pos": "DEF",
+     "team": "ARS",
+     "price": 84,
+     "xpts": 4.46
+    },
+    {
+     "id": 115,
+     "name": "De Cuyper",
+     "pos": "DEF",
+     "team": "BHA",
+     "price": 58,
+     "xpts": 4.59
+    },
+    {
+     "id": 124,
+     "name": "Groß",
+     "pos": "MID",
+     "team": "BHA",
+     "price": 64,
+     "xpts": 5.01
+    },
+    {
+     "id": 346,
+     "name": "Calvert-Lewin",
+     "pos": "FWD",
+     "team": "LEE",
+     "price": 65,
+     "xpts": 5.5
+    },
+    {
+     "id": 366,
+     "name": "Wirtz",
+     "pos": "MID",
+     "team": "LIV",
+     "price": 81,
+     "xpts": 4.82
+    },
+    {
+     "id": 411,
+     "name": "Haaland",
+     "pos": "FWD",
+     "team": "MCI",
+     "price": 159,
+     "xpts": 5.67
+    },
+    {
+     "id": 453,
+     "name": "Barnes",
+     "pos": "MID",
+     "team": "NEW",
+     "price": 67,
+     "xpts": 4.78
+    },
+    {
+     "id": 480,
+     "name": "Gibbs-White",
+     "pos": "MID",
+     "team": "NFO",
+     "price": 79,
+     "xpts": 5.59
+    },
+    {
+     "id": 109,
+     "name": "Verbruggen",
+     "pos": "GK",
+     "team": "BHA",
+     "price": 50,
+     "xpts": 4.04
+    },
+    {
+     "id": 671,
+     "name": "Gunter",
+     "pos": "GK",
+     "team": "TOT",
+     "price": 39,
+     "xpts": 0.15
+    },
+    {
+     "id": 201,
+     "name": "Muñoz",
+     "pos": "DEF",
+     "team": "NFO",
+     "price": 52,
+     "xpts": 4.21
+    },
+    {
+     "id": 656,
+     "name": "Mfuni",
+     "pos": "DEF",
+     "team": "COV",
+     "price": 40,
+     "xpts": 3.41
+    },
+    {
+     "id": 539,
+     "name": "O'Nien",
+     "pos": "DEF",
+     "team": "SUN",
+     "price": 39,
+     "xpts": 3.3
+    },
+    {
+     "id": 426,
+     "name": "B.Fernandes",
+     "pos": "MID",
+     "team": "MUN",
+     "price": 117,
+     "xpts": 6.35
+    },
+    {
+     "id": 272,
+     "name": "Kusi-Asare",
+     "pos": "FWD",
+     "team": "FUL",
+     "price": 42,
+     "xpts": 0.04
+    }
+   ],
+   "xi": [
+    109,
+    115,
+    4,
+    201,
+    426,
+    480,
+    411,
+    346,
+    124,
+    366,
+    453
+   ],
+   "captain": 426
   }
  ],
  "whatif": {
@@ -1093,12 +1092,12 @@
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1128,12 +1127,12 @@
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       24,
+       3.11
       ]
      },
      "bboost": {
@@ -1163,12 +1162,12 @@
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1198,12 +1197,12 @@
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1233,12 +1232,12 @@
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1268,12 +1267,12 @@
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1303,12 +1302,12 @@
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1338,12 +1337,12 @@
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1369,16 +1368,16 @@
     }
    },
    "28": {
-    "value": 6.5,
+    "value": 2.41,
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1404,12 +1403,12 @@
     }
    },
    "29": {
-    "value": 2.27,
+    "value": 2.53,
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
        21,
@@ -1439,16 +1438,16 @@
     }
    },
    "30": {
-    "value": 2.69,
+    "value": 3.7,
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1474,16 +1473,16 @@
     }
    },
    "31": {
-    "value": 2.6,
+    "value": 3.77,
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1509,16 +1508,16 @@
     }
    },
    "32": {
-    "value": 2.4,
+    "value": 3.87,
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1544,16 +1543,16 @@
     }
    },
    "33": {
-    "value": 1.51,
+    "value": 3.45,
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1579,16 +1578,16 @@
     }
    },
    "34": {
-    "value": 1.76,
+    "value": 2.79,
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1614,16 +1613,16 @@
     }
    },
    "35": {
-    "value": 1.95,
+    "value": 2.98,
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1649,16 +1648,16 @@
     }
    },
    "36": {
-    "value": 1.52,
+    "value": 2.44,
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1684,16 +1683,16 @@
     }
    },
    "37": {
-    "value": 1.14,
+    "value": 2.1,
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -1719,16 +1718,16 @@
     }
    },
    "38": {
-    "value": 1.59,
+    "value": 1.85,
     "others": {
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -2071,7 +2070,7 @@
     }
    },
    "29": {
-    "value": 3.61,
+    "value": 1.82,
     "others": {
      "wildcard": {
       "before": [
@@ -2106,7 +2105,7 @@
     }
    },
    "30": {
-    "value": 1.47,
+    "value": 1.6,
     "others": {
      "wildcard": {
       "before": [
@@ -2141,7 +2140,7 @@
     }
    },
    "31": {
-    "value": 1.87,
+    "value": 1.82,
     "others": {
      "wildcard": {
       "before": [
@@ -2176,7 +2175,7 @@
     }
    },
    "32": {
-    "value": 1.46,
+    "value": 1.61,
     "others": {
      "wildcard": {
       "before": [
@@ -2211,7 +2210,7 @@
     }
    },
    "33": {
-    "value": 0.96,
+    "value": 2.14,
     "others": {
      "wildcard": {
       "before": [
@@ -2246,7 +2245,7 @@
     }
    },
    "34": {
-    "value": 0.45,
+    "value": 0.61,
     "others": {
      "wildcard": {
       "before": [
@@ -2281,7 +2280,7 @@
     }
    },
    "35": {
-    "value": 1.39,
+    "value": 1.63,
     "others": {
      "wildcard": {
       "before": [
@@ -2316,7 +2315,7 @@
     }
    },
    "36": {
-    "value": 1.42,
+    "value": 1.52,
     "others": {
      "wildcard": {
       "before": [
@@ -2351,7 +2350,7 @@
     }
    },
    "37": {
-    "value": 0.38,
+    "value": 1.13,
     "others": {
      "wildcard": {
       "before": [
@@ -2386,7 +2385,7 @@
     }
    },
    "38": {
-    "value": 1.59,
+    "value": 1.85,
     "others": {
      "wildcard": {
       "before": [
@@ -2437,12 +2436,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2472,12 +2471,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       24,
+       3.11
       ]
      },
      "3xc": {
@@ -2507,12 +2506,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2542,12 +2541,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2577,12 +2576,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2612,12 +2611,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2647,12 +2646,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2682,12 +2681,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2703,7 +2702,7 @@
     }
    },
    "28": {
-    "value": 14.02,
+    "value": 11.98,
     "others": {
      "wildcard": {
       "before": [
@@ -2717,12 +2716,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2738,7 +2737,7 @@
     }
    },
    "29": {
-    "value": 12.94,
+    "value": 12.96,
     "others": {
      "wildcard": {
       "before": [
@@ -2752,8 +2751,8 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
        21,
@@ -2787,12 +2786,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2808,7 +2807,7 @@
     }
    },
    "31": {
-    "value": 12.92,
+    "value": 13.13,
     "others": {
      "wildcard": {
       "before": [
@@ -2822,12 +2821,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2857,12 +2856,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2892,12 +2891,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2927,12 +2926,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2962,12 +2961,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -2997,12 +2996,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -3032,12 +3031,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -3053,7 +3052,7 @@
     }
    },
    "38": {
-    "value": 13.42,
+    "value": 13.21,
     "others": {
      "wildcard": {
       "before": [
@@ -3067,12 +3066,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "3xc": {
@@ -3104,12 +3103,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3139,12 +3138,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       24,
+       3.11
       ]
      },
      "bboost": {
@@ -3174,12 +3173,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3209,12 +3208,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3244,12 +3243,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3279,12 +3278,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3314,12 +3313,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3349,12 +3348,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3384,12 +3383,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3419,8 +3418,8 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
        21,
@@ -3454,12 +3453,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3489,12 +3488,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3524,12 +3523,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3559,12 +3558,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3594,12 +3593,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3629,12 +3628,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3664,12 +3663,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3699,12 +3698,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3734,12 +3733,12 @@
      },
      "freehit": {
       "before": [
-       29,
-       3.61
+       21,
+       3.26
       ],
       "after": [
-       29,
-       3.61
+       21,
+       3.26
       ]
      },
      "bboost": {
@@ -3827,20 +3826,20 @@
   },
   {
    "gw": 28,
-   "outs": [],
-   "ins": [],
-   "hits": 0
-  },
-  {
-   "gw": 29,
    "outs": [
     4,
-    68
+    453
    ],
    "ins": [
     175,
     426
    ],
+   "hits": 0
+  },
+  {
+   "gw": 29,
+   "outs": [],
+   "ins": [],
    "hits": 0
   },
   {
