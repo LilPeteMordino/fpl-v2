@@ -3,10 +3,10 @@
  "meta": {
   "season": "2026-27",
   "gw": 18,
-  "snapshot_ts": "20261228T0916Z",
-  "created_at": "2026-12-28T09:16:40+00:00",
-  "model_version": "b722ff7+48874e2ab16b",
-  "run_seconds": 6.9,
+  "snapshot_ts": "20261229T0600Z",
+  "created_at": "2026-12-29T06:00:51+00:00",
+  "model_version": "c77892d+48874e2ab16b",
+  "run_seconds": 9.8,
   "unscheduled": 0,
   "far_after": 23,
   "overrides": "9a3fa21d6e79"
@@ -767,12 +767,12 @@
      "xpts": 4.81
     },
     {
-     "id": 51,
-     "name": "George Hemmings",
+     "id": 212,
+     "name": "Hughes",
      "pos": "MID",
-     "team": "AVL",
-     "price": 42,
-     "xpts": 0.29
+     "team": "CRY",
+     "price": 41,
+     "xpts": 0.27
     }
    ],
    "xi": [
@@ -899,12 +899,12 @@
      "xpts": 4.82
     },
     {
-     "id": 605,
-     "name": "Yalcouyé",
+     "id": 51,
+     "name": "George Hemmings",
      "pos": "MID",
-     "team": "BHA",
+     "team": "AVL",
      "price": 42,
-     "xpts": 0.0
+     "xpts": 0.3
     },
     {
      "id": 379,
