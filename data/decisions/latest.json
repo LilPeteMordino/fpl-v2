@@ -4,10 +4,10 @@
   "season": "2026-27",
   "gw": 18,
   "deadline": "2026-12-29T18:00:00Z",
-  "snapshot_ts": "20261229T0600Z",
-  "snapshot_kind": "daily",
-  "model_version": "c77892d+48874e2ab16b",
-  "created_at": "2026-12-29T06:00:51+00:00",
+  "snapshot_ts": "20261229T1531Z",
+  "snapshot_kind": "pre_deadline",
+  "model_version": "c72e592+48874e2ab16b",
+  "created_at": "2026-12-29T15:31:15+00:00",
   "horizon": [
    18,
    22
@@ -30,8 +30,8 @@
  "transfers": [
   {
    "out": {
-    "eo_near": 24.9,
-    "eo_top": 3.4,
+    "eo_near": 23.7,
+    "eo_top": 3.2,
     "id": 79,
     "name": "Evanilson",
     "pos": "FWD",
@@ -53,8 +53,8 @@
     "total": 16.8
    },
    "in": {
-    "eo_near": 35.0,
-    "eo_top": 53.1,
+    "eo_near": 35.3,
+    "eo_top": 53.7,
     "id": 346,
     "name": "Calvert-Lewin",
     "pos": "FWD",
@@ -80,8 +80,8 @@
   },
   {
    "out": {
-    "eo_near": 44.4,
-    "eo_top": 72.5,
+    "eo_near": 42.8,
+    "eo_top": 69.8,
     "id": 366,
     "name": "Wirtz",
     "pos": "MID",
@@ -131,8 +131,8 @@
  ],
  "made": [],
  "captain": {
-  "eo_near": 184.2,
-  "eo_top": 198.0,
+  "eo_near": 184.3,
+  "eo_top": 198.1,
   "id": 411,
   "name": "Haaland",
   "pos": "FWD",
@@ -147,13 +147,13 @@
   "protect": {
    "id": 411,
    "xpts": 6.59,
-   "eo_near": 184.2,
-   "eo_top": 198.0,
+   "eo_near": 184.3,
+   "eo_top": 198.1,
    "captain_eo_near": 91.8,
    "captain_eo_top": 98.7,
-   "rank_mean": 237000.0,
-   "rank_p10": -32000.0,
-   "rank_p90": 525000.0,
+   "rank_mean": 231000.0,
+   "rank_p10": -30000.0,
+   "rank_p90": 524000.0,
    "name": "Haaland",
    "team": "MCI",
    "fixture": "eve (A)"
@@ -161,13 +161,13 @@
   "chase": {
    "id": 480,
    "xpts": 5.23,
-   "eo_near": 10.1,
-   "eo_top": 32.4,
+   "eo_near": 9.6,
+   "eo_top": 30.7,
    "captain_eo_near": 0.4,
    "captain_eo_top": 0.0,
-   "rank_mean": 203000.0,
-   "rank_p10": -96000.0,
-   "rank_p90": 568000.0,
+   "rank_mean": 199000.0,
+   "rank_p10": -97000.0,
+   "rank_p90": 571000.0,
    "name": "Gibbs-White",
    "team": "NFO",
    "fixture": "new (A)"
@@ -175,8 +175,8 @@
   "recommended": "protect"
  },
  "vice": {
-  "eo_near": 10.1,
-  "eo_top": 32.4,
+  "eo_near": 9.6,
+  "eo_top": 30.7,
   "id": 480,
   "name": "Gibbs-White",
   "pos": "MID",
@@ -191,8 +191,8 @@
  },
  "xi": [
   {
-   "eo_near": 6.6,
-   "eo_top": 7.1,
+   "eo_near": 6.7,
+   "eo_top": 7.2,
    "id": 385,
    "name": "Trafford",
    "pos": "GK",
@@ -221,8 +221,8 @@
    "why": "xMins 84 · appearance 1.9 · defensive contributions 1.2 · clean sheet 0.9"
   },
   {
-   "eo_near": 12.2,
-   "eo_top": 26.3,
+   "eo_near": 12.3,
+   "eo_top": 26.5,
    "id": 334,
    "name": "Muharemović",
    "pos": "DEF",
@@ -251,8 +251,8 @@
    "why": "xMins 86 · appearance 1.9 · clean sheet 1.2 · goals and assists 0.7"
   },
   {
-   "eo_near": 10.1,
-   "eo_top": 32.4,
+   "eo_near": 9.6,
+   "eo_top": 30.7,
    "id": 480,
    "name": "Gibbs-White",
    "pos": "MID",
@@ -266,8 +266,8 @@
    "why": "xMins 88 · goals and assists 2.4 · appearance 2.0 · bonus 0.6"
   },
   {
-   "eo_near": 31.3,
-   "eo_top": 11.9,
+   "eo_near": 30.3,
+   "eo_top": 11.5,
    "id": 68,
    "name": "Tavernier",
    "pos": "MID",
@@ -281,8 +281,8 @@
    "why": "xMins 76 · goals and assists 1.9 · appearance 1.9 · bonus 0.7"
   },
   {
-   "eo_near": 29.8,
-   "eo_top": 34.2,
+   "eo_near": 31.0,
+   "eo_top": 35.6,
    "id": 453,
    "name": "Barnes",
    "pos": "MID",
@@ -311,8 +311,8 @@
    "why": "xMins 86 · appearance 2.0 · goals and assists 1.6 · bonus 0.7"
   },
   {
-   "eo_near": 64.8,
-   "eo_top": 87.9,
+   "eo_near": 64.0,
+   "eo_top": 86.9,
    "id": 124,
    "name": "Groß",
    "pos": "MID",
@@ -326,8 +326,8 @@
    "why": "xMins 88 · appearance 2.0 · goals and assists 1.5 · bonus 0.7"
   },
   {
-   "eo_near": 184.2,
-   "eo_top": 198.0,
+   "eo_near": 184.3,
+   "eo_top": 198.1,
    "id": 411,
    "name": "Haaland",
    "pos": "FWD",
@@ -341,8 +341,8 @@
    "why": "xMins 88 · goals and assists 3.2 · appearance 2.0 · bonus 1.5"
   },
   {
-   "eo_near": 35.0,
-   "eo_top": 53.1,
+   "eo_near": 35.3,
+   "eo_top": 53.7,
    "id": 346,
    "name": "Calvert-Lewin",
    "pos": "FWD",
@@ -358,8 +358,8 @@
  ],
  "bench": [
   {
-   "eo_near": 7.5,
-   "eo_top": 7.6,
+   "eo_near": 7.4,
+   "eo_top": 7.5,
    "id": 496,
    "name": "Kinsky",
    "pos": "GK",
@@ -373,8 +373,8 @@
    "why": "xMins 81 · appearance 1.8 · clean sheet 0.9 · saves 0.8"
   },
   {
-   "eo_near": 8.6,
-   "eo_top": 10.7,
+   "eo_near": 8.2,
+   "eo_top": 10.2,
    "id": 249,
    "name": "Barry",
    "pos": "FWD",
@@ -388,8 +388,8 @@
    "why": "xMins 79 · goals and assists 2.0 · appearance 1.9 · bonus 0.5"
   },
   {
-   "eo_near": 71.0,
-   "eo_top": 91.4,
+   "eo_near": 71.1,
+   "eo_top": 91.5,
    "id": 115,
    "name": "De Cuyper",
    "pos": "DEF",
@@ -472,7 +472,12 @@
   {
    "level": "warn",
    "tag": "unvalidated",
-   "text": "Gibbs-White, Tavernier and Barry likely to fall in price."
+   "text": "Barry very likely to fall in price soon."
+  },
+  {
+   "level": "warn",
+   "tag": "unvalidated",
+   "text": "Gibbs-White and Tavernier likely to fall in price."
   },
   {
    "level": "info",
@@ -531,7 +536,7 @@
    "pos": "MID",
    "team": "EVE",
    "price": 66,
-   "eo_near": 6.6,
+   "eo_near": 6.3,
    "xpts5": 21.0,
    "xpts": 4.12,
    "xmins": 86.2,
@@ -548,7 +553,7 @@
    "pos": "MID",
    "team": "CHE",
    "price": 66,
-   "eo_near": 7.0,
+   "eo_near": 7.1,
    "xpts5": 20.7,
    "xpts": 4.2,
    "xmins": 85.4,

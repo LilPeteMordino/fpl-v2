@@ -3,10 +3,10 @@
  "meta": {
   "season": "2026-27",
   "gw": 18,
-  "snapshot_ts": "20261229T0600Z",
-  "created_at": "2026-12-29T06:00:51+00:00",
-  "model_version": "c77892d+48874e2ab16b",
-  "run_seconds": 9.8,
+  "snapshot_ts": "20261229T1531Z",
+  "created_at": "2026-12-29T15:31:15+00:00",
+  "model_version": "c72e592+48874e2ab16b",
+  "run_seconds": 7.1,
   "unscheduled": 0,
   "far_after": 23,
   "overrides": "9a3fa21d6e79"
