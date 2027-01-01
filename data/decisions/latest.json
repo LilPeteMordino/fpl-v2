@@ -4,10 +4,10 @@
   "season": "2026-27",
   "gw": 19,
   "deadline": "2027-01-01T18:30:00Z",
-  "snapshot_ts": "20270101T0601Z",
-  "snapshot_kind": "daily",
-  "model_version": "2264755+48874e2ab16b",
-  "created_at": "2027-01-01T06:01:28+00:00",
+  "snapshot_ts": "20270101T1601Z",
+  "snapshot_kind": "pre_deadline",
+  "model_version": "10debba+48874e2ab16b",
+  "created_at": "2027-01-01T16:01:27+00:00",
   "horizon": [
    19,
    23
@@ -30,8 +30,8 @@
  "transfers": [
   {
    "out": {
-    "eo_near": 17.1,
-    "eo_top": 3.9,
+    "eo_near": 15.8,
+    "eo_top": 3.6,
     "id": 79,
     "name": "Evanilson",
     "pos": "FWD",
@@ -53,8 +53,8 @@
     "total": 17.6
    },
    "in": {
-    "eo_near": 32.0,
-    "eo_top": 75.3,
+    "eo_near": 32.5,
+    "eo_top": 76.4,
     "id": 346,
     "name": "Calvert-Lewin",
     "pos": "FWD",
@@ -80,8 +80,8 @@
   },
   {
    "out": {
-    "eo_near": 24.5,
-    "eo_top": 21.5,
+    "eo_near": 22.5,
+    "eo_top": 19.8,
     "id": 68,
     "name": "Tavernier",
     "pos": "MID",
@@ -103,8 +103,8 @@
     "total": 19.1
    },
    "in": {
-    "eo_near": 15.4,
-    "eo_top": 5.3,
+    "eo_near": 16.1,
+    "eo_top": 5.6,
     "id": 368,
     "name": "Szoboszlai",
     "pos": "MID",
@@ -130,8 +130,8 @@
   },
   {
    "out": {
-    "eo_near": 10.4,
-    "eo_top": 79.8,
+    "eo_near": 10.5,
+    "eo_top": 81.2,
     "id": 334,
     "name": "Muharemović",
     "pos": "DEF",
@@ -181,8 +181,8 @@
  ],
  "made": [],
  "captain": {
-  "eo_near": 187.3,
-  "eo_top": 197.1,
+  "eo_near": 187.1,
+  "eo_top": 196.9,
   "id": 411,
   "name": "Haaland",
   "pos": "FWD",
@@ -197,12 +197,12 @@
   "protect": {
    "id": 411,
    "xpts": 6.07,
-   "eo_near": 187.3,
-   "eo_top": 197.1,
+   "eo_near": 187.1,
+   "eo_top": 196.9,
    "captain_eo_near": 93.9,
    "captain_eo_top": 98.9,
-   "rank_mean": -3000.0,
-   "rank_p10": -65000.0,
+   "rank_mean": -4000.0,
+   "rank_p10": -66000.0,
    "rank_p90": 40000.0,
    "name": "Haaland",
    "team": "MCI",
@@ -211,13 +211,13 @@
   "chase": {
    "id": 368,
    "xpts": 5.62,
-   "eo_near": 15.4,
-   "eo_top": 5.3,
+   "eo_near": 16.1,
+   "eo_top": 5.6,
    "captain_eo_near": 0.6,
    "captain_eo_top": 0.0,
-   "rank_mean": -10000.0,
-   "rank_p10": -94000.0,
-   "rank_p90": 47000.0,
+   "rank_mean": -12000.0,
+   "rank_p10": -97000.0,
+   "rank_p90": 46000.0,
    "name": "Szoboszlai",
    "team": "LIV",
    "fixture": "COV (H)"
@@ -225,8 +225,8 @@
   "recommended": "protect"
  },
  "vice": {
-  "eo_near": 11.6,
-  "eo_top": 22.8,
+  "eo_near": 12.1,
+  "eo_top": 23.9,
   "id": 480,
   "name": "Gibbs-White",
   "pos": "MID",
@@ -241,8 +241,8 @@
  },
  "xi": [
   {
-   "eo_near": 5.8,
-   "eo_top": 17.5,
+   "eo_near": 6.0,
+   "eo_top": 18.0,
    "id": 385,
    "name": "Trafford",
    "pos": "GK",
@@ -256,8 +256,8 @@
    "why": "xMins 80 · appearance 1.8 · clean sheet 1.3 · saves 0.9"
   },
   {
-   "eo_near": 31.2,
-   "eo_top": 28.8,
+   "eo_near": 31.4,
+   "eo_top": 29.0,
    "id": 4,
    "name": "Gabriel",
    "pos": "DEF",
@@ -271,8 +271,8 @@
    "why": "xMins 86 · appearance 1.9 · clean sheet 1.6 · goals and assists 1.0"
   },
   {
-   "eo_near": 59.9,
-   "eo_top": 85.6,
+   "eo_near": 59.8,
+   "eo_top": 85.4,
    "id": 115,
    "name": "De Cuyper",
    "pos": "DEF",
@@ -301,8 +301,8 @@
    "why": "xMins 81 · appearance 1.8 · goals and assists 1.1 · defensive contributions 1.0"
   },
   {
-   "eo_near": 11.6,
-   "eo_top": 22.8,
+   "eo_near": 12.1,
+   "eo_top": 23.9,
    "id": 480,
    "name": "Gibbs-White",
    "pos": "MID",
@@ -316,8 +316,8 @@
    "why": "xMins 88 · goals and assists 3.1 · appearance 2.0 · bonus 0.7"
   },
   {
-   "eo_near": 15.4,
-   "eo_top": 5.3,
+   "eo_near": 16.1,
+   "eo_top": 5.6,
    "id": 368,
    "name": "Szoboszlai",
    "pos": "MID",
@@ -331,8 +331,8 @@
    "why": "xMins 86 · goals and assists 2.3 · appearance 2.0 · bonus 0.6"
   },
   {
-   "eo_near": 60.0,
-   "eo_top": 66.0,
+   "eo_near": 59.4,
+   "eo_top": 65.3,
    "id": 124,
    "name": "Groß",
    "pos": "MID",
@@ -346,8 +346,8 @@
    "why": "xMins 88 · goals and assists 2.7 · appearance 2.0 · bonus 0.7"
   },
   {
-   "eo_near": 31.6,
-   "eo_top": 65.3,
+   "eo_near": 32.9,
+   "eo_top": 67.9,
    "id": 366,
    "name": "Wirtz",
    "pos": "MID",
@@ -361,8 +361,8 @@
    "why": "xMins 70 · goals and assists 2.2 · appearance 1.7 · bonus 0.8"
   },
   {
-   "eo_near": 26.5,
-   "eo_top": 47.7,
+   "eo_near": 26.6,
+   "eo_top": 47.9,
    "id": 453,
    "name": "Barnes",
    "pos": "MID",
@@ -376,8 +376,8 @@
    "why": "xMins 81 · goals and assists 1.9 · appearance 1.9 · bonus 0.8"
   },
   {
-   "eo_near": 187.3,
-   "eo_top": 197.1,
+   "eo_near": 187.1,
+   "eo_top": 196.9,
    "id": 411,
    "name": "Haaland",
    "pos": "FWD",
@@ -391,8 +391,8 @@
    "why": "xMins 88 · goals and assists 2.8 · appearance 2.0 · bonus 1.3"
   },
   {
-   "eo_near": 32.0,
-   "eo_top": 75.3,
+   "eo_near": 32.5,
+   "eo_top": 76.4,
    "id": 346,
    "name": "Calvert-Lewin",
    "pos": "FWD",
@@ -408,8 +408,8 @@
  ],
  "bench": [
   {
-   "eo_near": 7.6,
-   "eo_top": 7.3,
+   "eo_near": 7.4,
+   "eo_top": 7.2,
    "id": 496,
    "name": "Kinsky",
    "pos": "GK",
@@ -438,7 +438,7 @@
    "why": "xMins 81 · appearance 1.8 · defensive contributions 0.8 · clean sheet 0.7"
   },
   {
-   "eo_near": 5.6,
+   "eo_near": 5.4,
    "eo_top": 0.6,
    "id": 249,
    "name": "Barry",
@@ -453,8 +453,8 @@
    "why": "xMins 60 · appearance 1.6 · goals and assists 1.1 · bonus 0.4"
   },
   {
-   "eo_near": 9.7,
-   "eo_top": 14.1,
+   "eo_near": 8.8,
+   "eo_top": 12.8,
    "id": 60,
    "name": "Hill",
    "pos": "DEF",
@@ -512,6 +512,11 @@
   {
    "level": "warn",
    "tag": "unvalidated",
+   "text": "Buying Szoboszlai? Likely to rise in price soon."
+  },
+  {
+   "level": "warn",
+   "tag": "unvalidated",
    "text": "Buying Calvert-Lewin? Likely to rise in price soon."
   },
   {
@@ -527,12 +532,17 @@
   {
    "level": "warn",
    "tag": "unvalidated",
-   "text": "Gibbs-White, Hill and Barry likely to fall in price."
+   "text": "Hill very likely to fall in price soon."
+  },
+  {
+   "level": "warn",
+   "tag": "unvalidated",
+   "text": "Barry likely to fall in price."
   },
   {
    "level": "info",
    "tag": "unvalidated",
-   "text": "Barnes, Groß, Wirtz and Haaland likely to rise in price."
+   "text": "Barnes, Groß and Wirtz likely to rise in price."
   }
  ],
  "notes": [
@@ -552,7 +562,7 @@
    "pos": "MID",
    "team": "CHE",
    "price": 66,
-   "eo_near": 5.3,
+   "eo_near": 5.1,
    "xpts5": 21.0,
    "xpts": 4.44,
    "xmins": 84.6,
@@ -586,7 +596,7 @@
    "pos": "MID",
    "team": "BHA",
    "price": 51,
-   "eo_near": 7.6,
+   "eo_near": 7.7,
    "xpts5": 20.6,
    "xpts": 4.42,
    "xmins": 77.1,
@@ -603,7 +613,7 @@
    "pos": "MID",
    "team": "EVE",
    "price": 66,
-   "eo_near": 4.7,
+   "eo_near": 4.6,
    "xpts5": 20.4,
    "xpts": 3.69,
    "xmins": 86.4,
@@ -620,7 +630,7 @@
    "pos": "MID",
    "team": "BRE",
    "price": 59,
-   "eo_near": 0.3,
+   "eo_near": 0.4,
    "xpts5": 20.1,
    "xpts": 4.6,
    "xmins": 80.1,
